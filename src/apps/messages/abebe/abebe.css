@@ -355,6 +355,26 @@
 /* =========================================================
    通用按钮体系（明确高权重，防止背景与颜色丢失）
    ========================================================= */
+.abebe-root .btn-interactive {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.abebe-root .ripple {
+  position: absolute !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+  transform: scale(0) !important;
+  animation: abebeRipple 0.65s cubic-bezier(0.2, 0.8, 0.25, 1) forwards !important;
+  pointer-events: none !important;
+  z-index: 5 !important;
+}
+
+@keyframes abebeRipple {
+  0% { transform: scale(0); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
 .abebe-root .btn-luxe,
 .abebe-root button.btn-luxe,
 .abebe-root .btn-primary,
@@ -556,15 +576,68 @@
 }
 
 /* =========================================================
-   右上角双面玩具吊牌（悬挂在外侧边缘，不遮挡画面主体）
+   摸摸它反馈气泡（优雅悬浮在拍立得上空，带小三角与呼吸微弹）
+   ========================================================= */
+.abebe-root .pat-speech {
+  position: absolute !important;
+  top: -14px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 45 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 14px !important;
+  border-radius: 99px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(228, 121, 150, 0.38) !important;
+  box-shadow:
+    0 10px 24px -6px rgba(180, 80, 110, 0.26),
+    0 2px 6px -1px rgba(180, 80, 110, 0.10) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--rose-deep) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  animation: abebeSpeechBounce 0.45s cubic-bezier(0.18, 1.25, 0.4, 1.1) both !important;
+}
+
+.abebe-root .pat-speech::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: -4px !important;
+  left: 50% !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+  width: 8px !important;
+  height: 8px !important;
+  background: #FFFFFF !important;
+  border-right: 1px solid rgba(228, 121, 150, 0.38) !important;
+  border-bottom: 1px solid rgba(228, 121, 150, 0.38) !important;
+}
+
+@keyframes abebeSpeechBounce {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   右上角双面玩具吊牌（悬挂在外侧边缘，不遮挡画面主体，严禁右侧溢出截断）
    ========================================================= */
 .abebe-root .hangtag-anchor {
   position: absolute;
   top: 10px;
-  right: -24px;
+  right: -8px;
   z-index: 25;
-  width: 86px;
-  transform-origin: 43px 0px;
+  width: 80px;
+  transform-origin: 40px 0px;
   animation: abebeTagPendulum 5.2s ease-in-out infinite;
   pointer-events: auto;
 }
@@ -572,9 +645,9 @@
 @media (max-width: 410px) {
   .abebe-root .hangtag-anchor {
     top: 6px;
-    right: -16px;
-    transform: scale(0.82) rotate(4deg);
-    transform-origin: 43px 0px;
+    right: -2px;
+    transform: scale(0.82) rotate(2deg);
+    transform-origin: 40px 0px;
   }
 }
 
@@ -587,16 +660,16 @@
   position: absolute;
   top: -4px;
   left: 0;
-  width: 86px;
-  height: 50px;
+  width: 80px;
+  height: 48px;
   pointer-events: none;
   z-index: 3;
 }
 
 .abebe-root .hangtag-perspective {
-  margin-top: 24px;
-  width: 86px;
-  height: 122px;
+  margin-top: 22px;
+  width: 80px;
+  height: 114px;
   perspective: 900px;
 }
 
@@ -1061,16 +1134,22 @@
   display: grid;
   gap: 12px;
   margin-top: 14px;
+  width: 100%;
+  min-width: 0;
 }
 
 .abebe-root .pearl-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   border-radius: 20px !important;
   background: var(--surface) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
   border: 1px solid var(--line-soft) !important;
   box-shadow: var(--shadow-card) !important;
-  padding: 14px !important;
+  padding: 14px 12px !important;
+  box-sizing: border-box !important;
 }
 
 /* 羁绊线轴卡片 */
@@ -1143,63 +1222,85 @@
 }
 
 .abebe-root .spool-ctrl {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  display: flex !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
 }
 
 .abebe-root .spool-ctrl .btn-luxe {
-  flex: 1.2;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
 }
 
 .abebe-root .spool-ctrl .btn-ghost {
-  flex: 1;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+}
+
+.abebe-root .spool-ctrl span {
+  white-space: nowrap !important;
 }
 
 .abebe-root .lv-tuner {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  margin-top: 10px !important;
+  padding-top: 10px !important;
+  border-top: 1px dashed var(--line) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
 }
 
 .abebe-root .lv-tuner span {
-  font-size: 11px;
-  color: var(--ink-3);
+  font-size: 11px !important;
+  color: var(--ink-3) !important;
+  white-space: nowrap !important;
+  flex: none !important;
 }
 
 .abebe-root .lv-dots {
-  display: flex;
-  gap: 4px;
+  display: flex !important;
+  gap: 4px !important;
+  flex: none !important;
 }
 
 .abebe-root .lv-dot {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-2);
-  background: var(--rose-soft);
-  border: 0;
-  cursor: pointer;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--ink-2) !important;
+  background: var(--rose-soft) !important;
+  border: 1px solid var(--line-soft) !important;
+  cursor: pointer !important;
+  display: grid !important;
+  place-items: center !important;
+  transition: all 0.18s ease !important;
 }
 
 .abebe-root .lv-dot.on {
-  background: var(--rose);
-  color: #FFFFFF;
-  box-shadow: 0 4px 8px -2px rgba(223, 111, 142, 0.6);
+  background: linear-gradient(135deg, #F093AC, #DF6F8E) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 8px -2px rgba(223, 111, 142, 0.6) !important;
 }
 
 /* 四格用料规格条（严禁挤压截断，4列等分自适应） */
 .abebe-root .spec-tray {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-  padding: 12px 6px !important;
+  gap: 4px !important;
+  padding: 10px 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
 }
 
 .abebe-root .spec-cell {

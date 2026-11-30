@@ -633,10 +633,11 @@ export const AbebePolaroidCard = ({
           ))}
         </div>
 
-        {/* 摸摸它反馈气泡 */}
+        {/* 摸摸它反馈气泡（手账半透明悬浮气泡，带微弹动效） */}
         {patMsg && (
           <div key={patMsg.key} className="pat-speech">
-            {patMsg.text}
+            <AbebeIcon n="Sparkles" size={12} />
+            <span>{patMsg.text}</span>
           </div>
         )}
 
@@ -870,11 +871,19 @@ export const SpoolCard = ({ doll, bondStatus, onPat, onSetDebugLevel, notify }) 
       </div>
 
       <div className="spool-ctrl">
-        <AbebeBtn className="btn-luxe" onClick={onPat}>
+        <AbebeBtn
+          className="btn-luxe"
+          onClick={onPat}
+          style={{ flex: '1 1 0', minWidth: 0 }}
+        >
           <AbebeIcon n="Hand" size={15} />
           <span>摸摸它</span>
         </AbebeBtn>
-        <AbebeBtn className="btn-ghost" onClick={() => setShowTuner((t) => !t)}>
+        <AbebeBtn
+          className="btn-ghost"
+          onClick={() => setShowTuner((t) => !t)}
+          style={{ flex: '1 1 0', minWidth: 0 }}
+        >
           <AbebeIcon n="SlidersHorizontal" size={14} />
           <span>测试等级</span>
         </AbebeBtn>
