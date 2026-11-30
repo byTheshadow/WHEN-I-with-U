@@ -390,12 +390,13 @@ const AbebePage = ({ chatId, character, onBack }) => {
           />
         ) : (
           <>
-            {/* 接口波动兜底横幅 */}
+            {/* 接口波动兜底横幅（轻量单行胶囊，节省高度） */}
             {doll.isFallback && (
               <div className="fallback-banner">
-                <span>
-                  缝制时网络或接口有些波动，当前展示的是基础手账，可随时让{characterName}重新生成一份：
-                </span>
+                <div className="fb-left">
+                  <AbebeIcon n="Sparkles" size={12} />
+                  <span>当前为基础手账</span>
+                </div>
                 <AbebeBtn
                   className="fallback-reroll-btn"
                   disabled={isRerollingProfile}
@@ -403,10 +404,10 @@ const AbebePage = ({ chatId, character, onBack }) => {
                 >
                   <AbebeIcon
                     n="RefreshCw"
-                    size={12}
+                    size={11}
                     className={isRerollingProfile ? 'spin' : ''}
                   />
-                  <span>{isRerollingProfile ? '重写中…' : '重 roll'}</span>
+                  <span>{isRerollingProfile ? '重写中…' : '重新生成'}</span>
                 </AbebeBtn>
               </div>
             )}

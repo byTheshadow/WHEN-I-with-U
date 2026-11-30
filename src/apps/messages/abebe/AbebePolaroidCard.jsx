@@ -912,40 +912,40 @@ export const PartsTray = ({ doll }) => {
 
   return (
     <section className="pearl-card spec-tray" aria-label="手作规格">
-      <div className="spec-cell">
+      <div className="spec-cell" style={{ minWidth: 0 }}>
         <div className="spec-icon-box">
           <div
             style={{
-              width: '20px',
-              height: '20px',
-              borderRadius: '6px',
+              width: '18px',
+              height: '18px',
+              borderRadius: '5px',
               backgroundColor: f.body,
             }}
           />
         </div>
         <small>外皮</small>
-        <b>{f.name}</b>
+        <b title={f.name}>{f.name}</b>
       </div>
-      <div className="spec-cell">
+      <div className="spec-cell" style={{ minWidth: 0 }}>
         <div className="spec-icon-box" style={{ color: 'var(--gold)' }}>
-          <AbebeIcon n="Ruler" size={15} />
+          <AbebeIcon n="Ruler" size={14} />
         </div>
         <small>尺寸</small>
-        <b>{size}</b>
+        <b title={size}>{size}</b>
       </div>
-      <div className="spec-cell">
+      <div className="spec-cell" style={{ minWidth: 0 }}>
         <div className="spec-icon-box" style={{ color: 'var(--ink-2)' }}>
-          <AbebeIcon n="CircleDot" size={15} />
+          <AbebeIcon n="CircleDot" size={14} />
         </div>
         <small>眼睛</small>
-        <b>{eyes}</b>
+        <b title={eyes}>{eyes}</b>
       </div>
-      <div className="spec-cell">
+      <div className="spec-cell" style={{ minWidth: 0 }}>
         <div className="spec-icon-box" style={{ color: 'var(--rose-deep)' }}>
-          <AbebeIcon n="Calendar" size={15} />
+          <AbebeIcon n="Calendar" size={14} />
         </div>
         <small>诞生</small>
-        <b>{bornDate}</b>
+        <b title={bornDate}>{bornDate}</b>
       </div>
     </section>
   );
