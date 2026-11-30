@@ -1,11 +1,11 @@
 // src/apps/messages/abebe/AbebeArtParts.jsx
 //
-// 角色的玩偶阿贝贝 —— 共享 SVG 插图与基础交互按钮组件：
-//   - AbebeIcon：统一映射 Lucide 矢量图标
-//   - AbebeBtn：带水波纹与微震动反馈的按钮
+// 角色的玩偶阿贝贝 —— 共享 SVG 插图与基础交互按钮组件（v2 纯净柔光升级版）：
+//   - AbebeIcon：统一映射 Lucide 细线条矢量图标（零 Emoji）
+//   - AbebeBtn：带水波纹与微震动反馈的精致按钮
 //   - AbebeGlobalDefs：全局 SVG 滤镜、渐变与图案定义
-//   - AbebePlushArt：5 套场景 + 2 种玩偶（刺猬/猫咪）+ 5 种布料 + 4 种配饰的手绘布偶 SVG
-//   - AbebeWaxSealArt：立体火漆蜡封 SVG
+//   - AbebePlushArt：5 套场景 + 2 种玩偶（刺猬/猫咪）+ 5 种布料 + 4 种配饰的手绘毛绒布偶 SVG
+//   - AbebeWaxSealArt：双层凹凸微浮雕质感火漆蜡封 SVG（支持爪印 / 针线纹样）
 //   - abebeClothStyle：锯齿剪刀布料样片样式生成
 
 import React, { useMemo, useRef } from 'react';
@@ -13,11 +13,14 @@ import {
   AlarmClock,
   AlertTriangle,
   ArrowLeft,
+  ArrowLeftRight,
   Award,
   Ban,
   BookOpen,
+  Calendar,
   Camera,
   Check,
+  ChevronRight,
   CircleDot,
   Clock,
   Cloud,
@@ -41,9 +44,12 @@ import {
   RefreshCw,
   RotateCcw,
   RotateCw,
+  Ruler,
   Scissors,
+  SlidersHorizontal,
   Sparkles,
   Sun,
+  Tag,
   Undo2,
   Unlock,
   Users,
@@ -58,12 +64,15 @@ const ICON_MAP = {
   AlertTriangle,
   TriangleAlert: AlertTriangle,
   ArrowLeft,
+  ArrowLeftRight,
   Award,
   Ban,
   BookOpen,
   NotebookPen: BookOpen,
+  Calendar,
   Camera,
   Check,
+  ChevronRight,
   CircleDot,
   Clock,
   Cloud,
@@ -90,9 +99,12 @@ const ICON_MAP = {
   RefreshCw,
   RotateCcw,
   RotateCw,
+  Ruler,
   Scissors,
+  SlidersHorizontal,
   Sparkles,
   Sun,
+  Tag,
   Undo2,
   Users,
   Wind,
@@ -110,7 +122,7 @@ export const buzz = (ms = 8) => {
   }
 };
 
-export const AbebeIcon = ({ n, size = 18, sw = 2, className = '', style }) => {
+export const AbebeIcon = ({ n, size = 18, sw = 1.65, className = '', style }) => {
   const Component = ICON_MAP[n] || Sparkles;
   return (
     <Component
@@ -177,27 +189,27 @@ export const abebeClothStyle = (fabricId) => {
     return {
       ...base,
       backgroundImage:
-        'linear-gradient(90deg, rgba(79,174,147,.28) 50%, transparent 50%), linear-gradient(rgba(79,174,147,.28) 50%, transparent 50%)',
-      backgroundSize: '12px 12px',
+        'linear-gradient(90deg, rgba(90,163,141,.22) 50%, transparent 50%), linear-gradient(rgba(90,163,141,.22) 50%, transparent 50%)',
+      backgroundSize: '10px 10px',
     };
   }
   if (f.pattern === 'cord') {
     return {
       ...base,
-      backgroundImage: 'repeating-linear-gradient(90deg, rgba(220,120,100,.25) 0 3px, transparent 3px 7px)',
+      backgroundImage: 'repeating-linear-gradient(90deg, rgba(220,130,118,.20) 0 2px, transparent 2px 6px)',
     };
   }
   if (f.pattern === 'dots') {
     return {
       ...base,
-      backgroundImage: 'radial-gradient(circle, rgba(140,118,211,.45) 2px, transparent 2.5px)',
-      backgroundSize: '10px 10px',
+      backgroundImage: 'radial-gradient(rgba(148,128,202,.32) 1.6px, transparent 2px)',
+      backgroundSize: '9px 9px',
     };
   }
   return {
     ...base,
     backgroundImage:
-      'radial-gradient(circle at 30% 30%, rgba(255,255,255,.6), transparent 60%), radial-gradient(circle, rgba(190,150,110,.25) 1px, transparent 1.5px)',
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,.7), transparent 60%), radial-gradient(rgba(195,155,125,.22) 1px, transparent 1.2px)',
     backgroundSize: '100% 100%, 6px 6px',
   };
 };
@@ -206,48 +218,50 @@ export const AbebeGlobalDefs = () => (
   <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
     <defs>
       <linearGradient id="abebe-sc-blanket" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#FFEBEE" />
-        <stop offset="1" stopColor="#FFD2DD" />
+        <stop offset="0" stopColor="#FFF2F6" />
+        <stop offset="1" stopColor="#FBE0E8" />
       </linearGradient>
       <linearGradient id="abebe-sc-window" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#E3F3F9" />
-        <stop offset="1" stopColor="#F6FBFD" />
+        <stop offset="0" stopColor="#E7F3FA" />
+        <stop offset="1" stopColor="#FAFBFD" />
       </linearGradient>
       <linearGradient id="abebe-sc-picnic" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#E9F7EF" />
-        <stop offset="1" stopColor="#CDEEDD" />
+        <stop offset="0" stopColor="#EDF7F1" />
+        <stop offset="1" stopColor="#DDF1E5" />
       </linearGradient>
       <linearGradient id="abebe-sc-night" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#3F3A66" />
-        <stop offset="1" stopColor="#6E5F98" />
+        <stop offset="0" stopColor="#4A426E" />
+        <stop offset="1" stopColor="#76689F" />
       </linearGradient>
-      <radialGradient id="abebe-plush-shade" cx=".35" cy=".3" r=".8">
-        <stop offset="0" stopColor="#fff" stopOpacity=".55" />
-        <stop offset=".5" stopColor="#fff" stopOpacity="0" />
-        <stop offset="1" stopColor="#3a2030" stopOpacity=".22" />
+      <radialGradient id="abebe-plush-shade" cx=".35" cy=".3" r=".78">
+        <stop offset="0" stopColor="#FFFFFF" stopOpacity=".48" />
+        <stop offset=".55" stopColor="#FFFFFF" stopOpacity="0" />
+        <stop offset="1" stopColor="#4A2D38" stopOpacity=".16" />
       </radialGradient>
-      <radialGradient id="abebe-wax-grad" cx=".38" cy=".32" r=".75">
-        <stop offset="0" stopColor="#F28C9E" />
-        <stop offset=".5" stopColor="#D2566B" />
-        <stop offset="1" stopColor="#9E344B" />
+      <radialGradient id="abebe-wax-outer" cx=".34" cy=".28" r=".74">
+        <stop offset="0" stopColor="#F29DB0" />
+        <stop offset=".52" stopColor="#D6627C" />
+        <stop offset="1" stopColor="#A1364F" />
+      </radialGradient>
+      <radialGradient id="abebe-wax-inner" cx=".62" cy=".65" r=".68">
+        <stop offset="0" stopColor="#E77B94" />
+        <stop offset=".65" stopColor="#C9526D" />
+        <stop offset="1" stopColor="#9A314A" />
       </radialGradient>
       <pattern id="abebe-pt-gingham" width="20" height="20" patternUnits="userSpaceOnUse">
         <rect width="20" height="20" fill="#FFFFFF" />
-        <rect width="10" height="20" fill="#9AD7C2" opacity=".55" />
-        <rect width="20" height="10" fill="#9AD7C2" opacity=".55" />
+        <rect width="10" height="20" fill="#9ED5BE" opacity=".4" />
+        <rect width="20" height="10" fill="#9ED5BE" opacity=".4" />
       </pattern>
       <pattern id="abebe-pt-plaid" width="26" height="26" patternUnits="userSpaceOnUse">
-        <rect width="26" height="26" fill="#F7B3C2" />
-        <rect x="10" width="6" height="26" fill="#fff" opacity=".45" />
-        <rect y="10" width="26" height="6" fill="#fff" opacity=".45" />
-        <rect x="22" width="1.5" height="26" fill="#E07F95" opacity=".5" />
-      </pattern>
-      <pattern id="abebe-thread-lines" width="8" height="4" patternUnits="userSpaceOnUse">
-        <rect width="8" height="1.3" fill="#fff" opacity=".4" />
+        <rect width="26" height="26" fill="#F6C5D3" />
+        <rect x="10" width="6" height="26" fill="#FFFFFF" opacity=".45" />
+        <rect y="10" width="26" height="6" fill="#FFFFFF" opacity=".45" />
+        <rect x="22" width="1.5" height="26" fill="#E47996" opacity=".5" />
       </pattern>
       <filter id="abebe-fuzz" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" />
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="1" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" />
       </filter>
     </defs>
   </svg>
@@ -259,17 +273,17 @@ const SceneBg = ({ scene }) => {
     return (
       <g>
         <rect width="240" height="240" fill="url(#abebe-sc-window)" />
-        <rect x="26" y="18" width="128" height="104" rx="6" fill="#BFE3F2" stroke="#fff" strokeWidth="8" />
-        <path d="M90 18 V122 M26 70 H154" stroke="#fff" strokeWidth="6" />
-        <g fill="#fff" opacity=".9">
-          <circle cx="58" cy="46" r="9" />
-          <circle cx="70" cy="42" r="12" />
-          <circle cx="82" cy="47" r="8" />
-          <circle cx="122" cy="96" r="7" />
-          <circle cx="132" cy="92" r="9" />
+        <rect x="28" y="20" width="124" height="106" rx="8" fill="#CBE6F5" stroke="#FFFFFF" strokeWidth="7" />
+        <path d="M90 20 V126 M28 73 H152" stroke="#FFFFFF" strokeWidth="5" />
+        <g fill="#FFFFFF" opacity="0.92">
+          <circle cx="58" cy="48" r="9" />
+          <circle cx="70" cy="44" r="12" />
+          <circle cx="82" cy="49" r="8" />
+          <circle cx="122" cy="98" r="7" />
+          <circle cx="132" cy="94" r="9" />
         </g>
-        <rect x="0" y="182" width="240" height="58" fill="#F6E6EC" />
-        <rect x="0" y="182" width="240" height="5" fill="#EBD2DC" />
+        <rect x="0" y="182" width="240" height="58" fill="#FAF0F4" />
+        <rect x="0" y="182" width="240" height="3" fill="#EEDAE2" />
       </g>
     );
   }
@@ -277,14 +291,14 @@ const SceneBg = ({ scene }) => {
     return (
       <g>
         <rect width="240" height="240" fill="url(#abebe-sc-picnic)" />
-        <g fill="#fff" opacity=".85">
+        <g fill="#FFFFFF" opacity="0.85">
           <circle cx="40" cy="40" r="3" />
           <circle cx="200" cy="56" r="2.5" />
           <circle cx="170" cy="28" r="2" />
         </g>
-        <path d="M0 178 Q120 160 240 178 V240 H0 Z" fill="url(#abebe-pt-gingham)" />
-        <circle cx="196" cy="190" r="10" fill="#F49AAE" />
-        <path d="M196 180 q3 -6 8 -6" stroke="#6BB08F" strokeWidth="2" fill="none" />
+        <path d="M0 176 Q120 162 240 176 V240 H0 Z" fill="url(#abebe-pt-gingham)" />
+        <circle cx="196" cy="186" r="7" fill="#F29EB3" />
+        <circle cx="196" cy="186" r="2.2" fill="#FFF3C4" />
       </g>
     );
   }
@@ -292,27 +306,27 @@ const SceneBg = ({ scene }) => {
     return (
       <g>
         <rect width="240" height="240" fill="url(#abebe-sc-night)" />
-        <g fill="#FFF3C4">
-          <circle cx="34" cy="34" r="1.8" />
-          <circle cx="70" cy="22" r="1.4" />
-          <circle cx="110" cy="44" r="1.6" />
+        <g fill="#FFF4CC" opacity="0.88">
+          <circle cx="38" cy="36" r="1.6" />
+          <circle cx="76" cy="24" r="1.2" />
+          <circle cx="118" cy="42" r="1.5" />
           <circle cx="150" cy="18" r="1.2" />
-          <circle cx="26" cy="96" r="1.4" />
-          <circle cx="214" cy="104" r="1.6" />
-          <circle cx="90" cy="80" r="1" />
-          <circle cx="160" cy="70" r="1.2" />
+          <circle cx="30" cy="96" r="1.3" />
+          <circle cx="208" cy="102" r="1.5" />
+          <circle cx="90" cy="80" r="1.2" />
+          <circle cx="158" cy="64" r="1.2" />
         </g>
-        <path d="M200 30 a20 20 0 1 0 14 34 a16 16 0 1 1 -14 -34 Z" fill="#FFE9A8" />
-        <rect x="0" y="184" width="240" height="56" fill="#544B7E" />
-        <rect x="0" y="184" width="240" height="4" fill="#655B92" />
+        <path d="M196 30 a18 18 0 1 0 12 31 a14.5 14.5 0 1 1 -12 -31 Z" fill="#FDE9AF" />
+        <rect x="0" y="184" width="240" height="56" fill="#5E5384" />
+        <rect x="0" y="184" width="240" height="3" fill="#706499" />
       </g>
     );
   }
   return (
     <g>
       <rect width="240" height="240" fill="url(#abebe-sc-blanket)" />
-      <ellipse cx="50" cy="40" rx="70" ry="40" fill="#fff" opacity=".35" />
-      <path d="M0 172 Q60 160 120 170 T240 166 V240 H0 Z" fill="url(#abebe-pt-plaid)" />
+      <ellipse cx="64" cy="48" rx="72" ry="42" fill="#FFFFFF" opacity="0.55" />
+      <path d="M0 174 Q64 164 120 172 T240 168 V240 H0 Z" fill="url(#abebe-pt-plaid)" opacity="0.72" />
     </g>
   );
 };
@@ -324,147 +338,194 @@ export const AbebePlushArt = ({
   acc = 'none',
 }) => {
   const f = FABRICS[fabric] || FABRICS.coral;
-  const spikes = useMemo(() => {
-    const pts = [];
-    const N = 15;
-    const cx = 120;
-    const cy = 138;
-    for (let i = 0; i <= N * 2; i += 1) {
-      const a = ((150 + (240 * i) / (N * 2)) * Math.PI) / 180;
-      const r = i % 2 ? 86 : 60;
-      pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
-    }
-    return pts.join(' ');
-  }, []);
-
   const isCat = kind === 'cat';
-  const hatY = isCat ? 6 : -4;
-  const scarfY = isCat ? 160 : 176;
+
+  const crownCircles = useMemo(() => {
+    if (isCat) return null;
+    const arr = [];
+    for (let i = 0; i < 11; i += 1) {
+      const angle = ((165 + i * 21) * Math.PI) / 180;
+      const r = 64;
+      const cx = (120 + r * Math.cos(angle)).toFixed(1);
+      const cy = (138 + r * Math.sin(angle)).toFixed(1);
+      arr.push(<circle key={i} cx={cx} cy={cy} r="18" fill={f.spike || f.crown || '#CBA587'} />);
+    }
+    return arr;
+  }, [isCat, f]);
+
+  const hatY = isCat ? 4 : -4;
+  const scarfY = isCat ? 160 : 174;
+  const eyeY = isCat ? 128 : 144;
+  const lx = isCat ? 98 : 100;
+  const rx = isCat ? 142 : 140;
+  const rightEyeColor = isCat ? '#C2D9EB' : f.eye;
 
   return (
-    <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="手绘风布偶">
+    <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="手绘风毛绒玩偶">
       <SceneBg scene={scene} />
-      {scene !== 'none' && <ellipse cx="120" cy="206" rx="64" ry="9" fill="#3a2030" opacity=".14" />}
+      {scene !== 'none' && <ellipse cx="120" cy="204" rx="60" ry="8" fill="#5A3342" opacity="0.12" />}
+
       <g filter="url(#abebe-fuzz)">
         {isCat ? (
           <g>
+            {/* 猫咪尾巴 */}
             <path
-              d="M166 196 C206 192 214 150 198 130 C192 122 182 126 186 136 C198 156 190 178 166 180 Z"
+              d="M164 192 C202 188 212 152 196 132 C190 124 180 129 184 138 C194 156 186 175 164 178 Z"
               fill={f.body}
               stroke={f.shade}
-              strokeWidth="2"
+              strokeWidth="1.6"
             />
-            <ellipse cx="120" cy="180" rx="52" ry="32" fill={f.body} />
-            <path d="M70 108 L76 58 L110 88 Z" fill={f.body} stroke={f.shade} strokeWidth="2" strokeLinejoin="round" />
-            <path d="M170 108 L164 58 L130 88 Z" fill={f.body} stroke={f.shade} strokeWidth="2" strokeLinejoin="round" />
-            <path d="M80 96 L82 72 L100 88 Z" fill="#F2A7BB" opacity=".7" />
-            <path d="M160 96 L158 72 L140 88 Z" fill="#F2A7BB" opacity=".7" />
-            <ellipse cx="120" cy="128" rx="62" ry="50" fill={f.body} />
-            <ellipse cx="120" cy="184" rx="28" ry="19" fill={f.belly} opacity=".9" />
-            <path d="M120 80 V100" stroke={f.belly} strokeWidth="1.6" strokeDasharray="3 4" />
-            <ellipse cx="96" cy="206" rx="15" ry="8" fill={f.shade} />
-            <ellipse cx="144" cy="206" rx="15" ry="8" fill={f.shade} />
+            {/* 身体 */}
+            <ellipse cx="120" cy="178" rx="50" ry="32" fill={f.body} />
+            {/* 耳朵 */}
+            <path d="M72 108 L78 58 L112 88 Z" fill={f.body} stroke={f.shade} strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M168 108 L162 58 L128 88 Z" fill={f.body} stroke={f.shade} strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M82 96 L84 72 L101 88 Z" fill="#F2B2C4" opacity="0.72" />
+            <path d="M158 96 L156 72 L139 88 Z" fill="#F2B2C4" opacity="0.72" />
+            {/* 圆润头部 */}
+            <ellipse cx="120" cy="128" rx="60" ry="49" fill={f.body} />
+            <ellipse cx="120" cy="182" rx="28" ry="19" fill={f.belly} opacity="0.92" />
+            <path d="M120 82 V100" stroke={f.belly} strokeWidth="1.5" strokeDasharray="3 4" strokeLinecap="round" />
+            <ellipse cx="96" cy="204" rx="14" ry="7.5" fill={f.shade} />
+            <ellipse cx="144" cy="204" rx="14" ry="7.5" fill={f.shade} />
           </g>
         ) : (
           <g>
-            <polygon points={spikes} fill={f.spike} stroke={f.shade} strokeWidth="2" strokeLinejoin="round" />
-            <ellipse cx="120" cy="146" rx="66" ry="57" fill={f.body} />
-            <circle cx="86" cy="104" r="12" fill={f.body} />
-            <circle cx="86" cy="104" r="6" fill="#F2A7BB" opacity=".6" />
-            <circle cx="154" cy="104" r="12" fill={f.body} />
-            <circle cx="154" cy="104" r="6" fill="#F2A7BB" opacity=".6" />
-            <ellipse cx="120" cy="156" rx="45" ry="37" fill={f.belly} />
-            <ellipse cx="120" cy="156" rx="45" ry="37" fill="none" stroke={f.shade} strokeWidth="1.6" strokeDasharray="3 4" />
-            <ellipse cx="96" cy="200" rx="15" ry="8" fill={f.shade} />
-            <ellipse cx="144" cy="200" rx="15" ry="8" fill={f.shade} />
-            <g transform="rotate(-12 70 176)">
-              <rect x="58" y="168" width="22" height="16" rx="3" fill="#FFE29A" />
-              <path d="M62 172 l4 4 m0 -4 l-4 4 M72 178 l4 4 m0 -4 l-4 4" stroke="#D9A441" strokeWidth="1.4" />
+            {/* 刺猬圆润绒冠 */}
+            <g>{crownCircles}</g>
+            <ellipse cx="120" cy="144" rx="64" ry="56" fill={f.body} />
+            <circle cx="84" cy="102" r="12" fill={f.body} />
+            <circle cx="84" cy="102" r="6" fill="#F3B3C4" opacity="0.68" />
+            <circle cx="156" cy="102" r="12" fill={f.body} />
+            <circle cx="156" cy="102" r="6" fill="#F3B3C4" opacity="0.68" />
+            <ellipse cx="120" cy="154" rx="44" ry="36" fill={f.belly} />
+            <ellipse cx="120" cy="154" rx="44" ry="36" fill="none" stroke={f.shade} strokeWidth="1.4" strokeDasharray="3 4" />
+            <ellipse cx="96" cy="198" rx="14" ry="7.5" fill={f.shade} />
+            <ellipse cx="144" cy="198" rx="14" ry="7.5" fill={f.shade} />
+            {/* 精致小补丁 */}
+            <g transform="rotate(-10 72 174)">
+              <rect x="61" y="166" width="20" height="14" rx="3.5" fill="#F9E5BD" stroke="#E0BE86" strokeWidth="1" />
+              <path d="M65 170 l3 3 m0 -3 l-3 3 M74 174 l3 3 m0 -3 l-3 3" stroke="#C89F72" strokeWidth="1.2" strokeLinecap="round" />
             </g>
           </g>
         )}
-        <ellipse
-          cx="120"
-          cy={isCat ? 128 : 146}
-          rx={isCat ? 62 : 66}
-          ry={isCat ? 50 : 57}
-          fill="url(#abebe-plush-shade)"
-        />
       </g>
-      <g transform={`rotate(-14 ${isCat ? 98 : 100} ${isCat ? 128 : 146})`}>
-        <circle cx={isCat ? 98 : 100} cy={isCat ? 128 : 146} r="8" fill={f.eye} />
-        <g fill={isCat ? '#6F6A80' : '#fff'} opacity=".6">
-          <circle cx={(isCat ? 98 : 100) - 2.2} cy={(isCat ? 128 : 146) - 2.2} r="1.2" />
-          <circle cx={(isCat ? 98 : 100) + 2.2} cy={(isCat ? 128 : 146) - 2.2} r="1.2" />
-          <circle cx={(isCat ? 98 : 100) - 2.2} cy={(isCat ? 128 : 146) + 2.2} r="1.2" />
-          <circle cx={(isCat ? 98 : 100) + 2.2} cy={(isCat ? 128 : 146) + 2.2} r="1.2" />
-        </g>
-      </g>
-      <circle cx={isCat ? 142 : 140} cy={isCat ? 128 : 146} r="8" fill={isCat ? '#BFD7EA' : f.eye} />
-      <g fill={isCat ? '#6F8AA3' : '#fff'} opacity=".6">
-        <circle cx={(isCat ? 142 : 140) - 2.2} cy={isCat ? 128 : 146} r="1.2" />
-        <circle cx={(isCat ? 142 : 140) + 2.2} cy={isCat ? 128 : 146} r="1.2" />
-      </g>
-      <ellipse cx="86" cy={isCat ? 144 : 164} rx="10" ry="5.5" fill="#FF97A6" opacity=".5" />
-      <ellipse cx="154" cy={isCat ? 144 : 164} rx="10" ry="5.5" fill="#FF97A6" opacity=".5" />
-      {isCat ? (
-        <path d="M116 138 h8 l-4 5 Z" fill="#F08DA5" />
-      ) : (
-        <ellipse cx="120" cy="160" rx="6.5" ry="4.8" fill="#3A2F35" />
-      )}
+
+      {/* 柔光平针阴影层 */}
+      <ellipse
+        cx="120"
+        cy={isCat ? 128 : 144}
+        rx={62}
+        ry={52}
+        fill="url(#abebe-plush-shade)"
+      />
+
+      {/* 左纽扣眼 + 十字绣线 */}
+      <circle cx={lx} cy={eyeY} r="7.6" fill={f.eye} />
       <path
-        d={isCat ? 'M112 147 q4 5 8 0 q4 5 8 0' : 'M112 169 q4 5 8 0 q4 5 8 0'}
-        stroke="#3A2F35"
-        strokeWidth="1.8"
+        d={`M${lx - 2} ${eyeY - 2} L${lx + 2} ${eyeY + 2} M${lx + 2} ${eyeY - 2} L${lx - 2} ${eyeY + 2}`}
+        stroke={isCat ? '#D6CEDE' : '#FFFFFF'}
+        strokeWidth="1.2"
+        opacity="0.65"
+        strokeLinecap="round"
+      />
+
+      {/* 右纽扣眼 + 十字绣线 */}
+      <circle cx={rx} cy={eyeY} r="7.6" fill={rightEyeColor} />
+      <path
+        d={`M${rx - 2} ${eyeY - 2} L${rx + 2} ${eyeY + 2} M${rx + 2} ${eyeY - 2} L${rx - 2} ${eyeY + 2}`}
+        stroke={isCat ? '#7C97AD' : '#FFFFFF'}
+        strokeWidth="1.2"
+        opacity="0.65"
+        strokeLinecap="round"
+      />
+
+      {/* 腮红与嘴鼻 */}
+      <ellipse cx="86" cy={eyeY + 16} rx="9.5" ry="5" fill="#F69EB2" opacity="0.46" />
+      <ellipse cx="154" cy={eyeY + 16} rx="9.5" ry="5" fill="#F69EB2" opacity="0.46" />
+
+      {isCat ? (
+        <path d="M116 138 h8 l-4 4.8 Z" fill="#EC8CA4" />
+      ) : (
+        <ellipse cx="120" cy="158" rx="6" ry="4.4" fill="#463840" />
+      )}
+
+      <path
+        d={isCat ? 'M112 146 q4 4.5 8 0 q4 4.5 8 0' : 'M112 167 q4 4.5 8 0 q4 4.5 8 0'}
+        stroke="#463840"
+        strokeWidth="1.6"
         fill="none"
         strokeLinecap="round"
       />
+
       {isCat && (
-        <g stroke={f.belly} strokeWidth="1.4" strokeLinecap="round" opacity=".8">
-          <path d="M78 136 l-18 -3 M78 142 l-18 2" />
-          <path d="M162 136 l18 -3 M162 142 l18 2" />
-          <path d="M80 160 Q120 172 160 160" fill="none" stroke="#F4F1F8" strokeWidth="3" />
-        </g>
+        <>
+          <g stroke={f.belly} strokeWidth="1.3" strokeLinecap="round" opacity="0.82">
+            <path d="M78 136 l-16 -2.5 M78 142 l-16 2" />
+            <path d="M162 136 l16 -2.5 M162 142 l16 2" />
+          </g>
+          <path d="M84 159 Q120 170 156 159" fill="none" stroke="#F8F4FA" strokeWidth="2.6" strokeLinecap="round" />
+        </>
       )}
+
+      {/* 配饰 */}
       {acc === 'paperhat' && (
         <g transform={`translate(0 ${hatY})`}>
-          <polygon points="98,82 120,36 142,82" fill="#FFE29A" stroke="#E2B64F" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M120 36 L114 82 M120 36 L128 82" stroke="#E2B64F" strokeWidth="1.2" opacity=".7" />
-          <circle cx="120" cy="34" r="5" fill="#F49AAE" />
+          <polygon points="100,82 120,40 140,82" fill="#FBE5BA" stroke="#DFBC7B" strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="120" cy="38" r="4.5" fill="#EE92AA" />
         </g>
       )}
       {acc === 'leaf' && (
-        <g transform={`translate(${isCat ? 6 : 10} ${isCat ? 14 : 0})`}>
-          <path d="M130 74 C140 56 162 56 166 62 C160 76 142 82 130 74 Z" fill="#8CCB9F" stroke="#5DA77A" strokeWidth="1.6" />
-          <path d="M132 73 C142 68 152 64 162 62" stroke="#5DA77A" strokeWidth="1.2" fill="none" />
+        <g transform={`translate(${isCat ? 6 : 8} ${isCat ? 14 : 0})`}>
+          <path d="M132 74 C142 58 160 58 164 64 C158 76 142 82 132 74 Z" fill="#9BD0AA" stroke="#68A87E" strokeWidth="1.4" />
+          <path d="M134 73 C143 68 152 65 160 63" stroke="#68A87E" strokeWidth="1.1" fill="none" />
         </g>
       )}
       {acc === 'scarf' && (
         <g>
           <path
-            d={`M74 ${scarfY} Q120 ${scarfY + 16} 166 ${scarfY} L166 ${scarfY + 11} Q120 ${scarfY + 27} 74 ${scarfY + 11} Z`}
-            fill="#F49AAE"
+            d={`M76 ${scarfY} Q120 ${scarfY + 14} 164 ${scarfY} L164 ${scarfY + 10} Q120 ${scarfY + 24} 76 ${scarfY + 10} Z`}
+            fill="#EE92AA"
           />
-          <path d={`M146 ${scarfY + 12} l8 30 l12 -3 l-6 -28 Z`} fill="#EF8AA0" />
-          <path
-            d={`M84 ${scarfY + 4} l0 9 M100 ${scarfY + 8} l0 9 M116 ${scarfY + 10} l0 9 M132 ${scarfY + 8} l0 9 M148 ${scarfY + 4} l0 9`}
-            stroke="#fff"
-            strokeWidth="2.4"
-            opacity=".6"
-          />
+          <path d={`M144 ${scarfY + 10} l7 26 l11 -3 l-6 -24 Z`} fill="#E37C98" />
         </g>
       )}
     </svg>
   );
 };
 
-export const AbebeWaxSealArt = () => (
-  <svg viewBox="0 0 100 100">
-    <path
-      d="M50 4 C62 3 71 9 79 13 C89 18 95 27 97 39 C98 50 95 59 93 67 C90 78 82 87 71 92 C61 97 49 98 38 95 C27 92 16 86 10 76 C4 66 3 55 5 44 C7 32 12 22 21 14 C29 8 39 5 50 4 Z"
-      fill="url(#abebe-wax-grad)"
-    />
-    <circle cx="50" cy="50" r="31" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="2" />
-    <circle cx="50" cy="50" r="26" fill="none" stroke="rgba(80,10,30,.25)" strokeWidth="1.4" strokeDasharray="2 3" />
-  </svg>
-);
+// 双层凹凸质感火漆蜡印 SVG（支持猫爪 paw 或针线 needle 纹样）
+export const AbebeWaxSealArt = ({ glyph = 'paw' }) => {
+  const relief =
+    glyph === 'paw' ? (
+      <g fill="rgba(255,234,240,0.45)" stroke="rgba(120,28,48,0.38)" strokeWidth="0.8">
+        <ellipse cx="50" cy="54" rx="7.5" ry="6" />
+        <circle cx="40.5" cy="43.5" r="2.8" />
+        <circle cx="47" cy="39.5" r="2.8" />
+        <circle cx="53.5" cy="39.5" r="2.8" />
+        <circle cx="59.5" cy="43.5" r="2.8" />
+      </g>
+    ) : (
+      <g stroke="rgba(255,234,240,0.62)" strokeWidth="1.8" fill="none" strokeLinecap="round">
+        <line x1="38" y1="62" x2="62" y2="38" />
+        <path d="M38 62 C44 68 58 58 52 50 C46 42 58 34 64 42" />
+      </g>
+    );
+
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      {/* 外层有机熔蜡轮廓 */}
+      <path
+        d="M50 5 C62 4 72 9 80 14 C89 20 95 29 96 41 C97 52 94 61 91 70 C87 80 79 88 68 93 C58 97 46 97 35 94 C24 90 14 83 9 73 C4 63 3 51 6 40 C9 29 15 19 24 12 C32 6 41 5 50 5 Z"
+        fill="url(#abebe-wax-outer)"
+        stroke="rgba(255,220,230,0.45)"
+        strokeWidth="1"
+      />
+      {/* 内层凹凸环槽 */}
+      <circle cx="50" cy="50" r="32" fill="url(#abebe-wax-inner)" stroke="rgba(255,220,230,0.42)" strokeWidth="1.6" />
+      <circle cx="50" cy="50" r="29" fill="none" stroke="rgba(95,18,38,0.28)" strokeWidth="1.2" />
+      <circle cx="50" cy="50" r="24" fill="none" stroke="rgba(255,230,235,0.25)" strokeWidth="0.9" strokeDasharray="2 3" />
+      {relief}
+    </svg>
+  );
+};

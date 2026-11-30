@@ -1,12 +1,13 @@
 // src/apps/messages/abebe/AbebePolaroidCard.jsx
 //
-// 角色的玩偶阿贝贝 —— 核心视觉组件集合：
-//   - HangTag：顶部可 3D 翻转的双面玩具吊牌（正面名字+自述，背面 4 条养护须知）
-//   - BirthCeremony：三步诞生仪式（1. 挑碎布 + 塞棉花 -> 2. 36 针环形缝制动画并后台请求 AI 生成 -> 3. 拍立得显影与锁定模式盖章）
-//   - PolaroidCard：正反面 3D 翻转拍立得（正面手绘快照切换 / 本地照片上传显影 / 锁定模式印章，背面角色手写寄语）
-//   - SpoolCard：线轴羁绊卡片（展示聊天自然成长等级与进度、摸摸它互动、1~5 级调试器）
-//   - NowNote & LogCard & PartsTray：此刻便利贴、小票机入口卡片、4 格用料托盘
-//   - ArchiveFolder：牛皮纸 4 页文件夹手账档案（火漆碎裂解锁动效 + Lv.5 满级金色印章 + 重 roll 按钮）
+// 角色的玩偶阿贝贝 —— 核心视觉组件集合（v2 纯净柔光升级版）：
+//   - HangTag：右上角细绳垂挂的双面玩具吊牌（正面品牌与名字，背面养护须知，独立 3D 翻转）
+//   - BirthCeremony：选碎布 -> 塞棉花 -> 3.8s 环形缝制动画（心跳环 + 穿针引线 + 32 针逐针点亮）并请求 AI 生成 -> 拍立得显影收下
+//   - AbebePolaroidCard：双层微浮雕 3D 翻转拍立得（正面揉捏 squish 动效、场景快照/本地照片上传、闪光灯与取景框；背面手写心愿、刺绣暗记）
+//   - SpoolCard：丝线轴羁绊成长卡片（聊天等级成长、摸摸它互动、等级测试调谐器）
+//   - PartsTray：四格用料规格条（外皮、尺寸、眼睛、诞生日期）
+//   - ArchiveFolder：刺绣秘密档案册（双层凹凸火漆蜡印封存、碎裂解锁动效、满级金印）
+//   - NowNote & LogCard：独处记录便利贴与小票机入口
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -14,12 +15,10 @@ import {
   AbebeIcon,
   AbebePlushArt,
   AbebeWaxSealArt,
-  abebeClothStyle,
   buzz,
 } from './AbebeArtParts';
 import {
   ABEBE_MODES,
-  ENTRY_META,
   FABRICS,
   LEVEL_TITLES,
   PHOTO_SET,
@@ -29,98 +28,76 @@ import {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-const PUFFS = [
-  { x: 6, y: 16, d: '0s' },
-  { x: 26, y: 62, d: '.4s' },
-  { x: 44, y: 12, d: '.8s' },
-  { x: 60, y: 58, d: '.2s' },
-  { x: 14, y: 72, d: '.6s' },
-];
-
-const SEW_STEPS = [
-  { icon: 'Scissors', text: '沿着纸样剪下碎布' },
-  { icon: 'Cloud', text: '一团一团塞进棉花' },
-  { icon: 'PenLine', text: '细细缝合每一道边' },
-  { icon: 'CircleDot', text: '钉上两颗纽扣眼睛' },
-];
-
-/* ---------------------------------------------------------------
-   1. 顶部玩具吊牌
----------------------------------------------------------------- */
-export const HangTag = ({ characterName, doll, bondLevel, isBorn, accentColor = '#EC748F' }) => {
-  const [flip, setFlip] = useState(false);
+/* ===============================================================
+   1. 右上角细绳垂挂的双面玩具吊牌（独立 3D 翻转）
+   =============================================================== */
+export const HangTag = ({ characterName, doll, bondLevel = 1, isBorn = false }) => {
+  const [flipped, setFlipped] = useState(false);
 
   const tag = doll?.tag || {
-    brand: `${characterName.slice(0, 2)}·手作所`,
-    en: 'HANDMADE STUDIO',
-    bio: '还躺在针线篮里，等着被一针一针缝出来。',
+    brand: `${characterName || 'TA'} · ATELIER`,
+    bio: '喜欢晒过午后的毛毯，不喜欢被单独留在窗台吹风。',
     care: [
-      ['Droplets', '只可轻柔手洗，水温低于 30 度'],
-      ['Wind', '可以晒太阳，别放在风口'],
-      ['Heart', '每天至少需要被想起一次'],
-      ['Users', '适用年龄：所有正在想念的人'],
+      ['Droplets', '低于 30°C 轻柔手洗'],
+      ['Wind', '可晒暖阳，避开强风口'],
+      ['Heart', '每日至少被轻抚或想起一次'],
     ],
+    serial: 'NO. 2026-01',
   };
 
-  const dollName = isBorn && doll?.dollName ? doll.dollName : `${characterName}的阿贝贝`;
-  const toggle = () => {
-    setFlip((f) => !f);
+  const dollName = isBorn && doll?.dollName ? doll.dollName : `${characterName || 'TA'}的阿贝贝`;
+
+  const toggle = (e) => {
+    e?.stopPropagation?.();
+    setFlipped((f) => !f);
     buzz(8);
   };
 
   return (
-    <div className="hanger">
-      <div className="tag-swing">
-        <i className="tag-string" />
-        <i className="tag-knot" />
+    <div className="hangtag-anchor">
+      <svg className="hangtag-cord" viewBox="0 0 104 58" fill="none" aria-hidden="true">
+        <path d="M52 6 C46 18, 56 32, 52 50" stroke="#D2B09C" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M52 6 C58 18, 48 34, 52 50" stroke="#E8CFC0" strokeWidth="1" strokeLinecap="round" />
+      </svg>
+      <div className="hangtag-perspective">
         <div
-          className={`tag ${flip ? 'flipped' : ''}`}
+          className={`hangtag-card ${flipped ? 'flipped' : ''}`}
           role="button"
           tabIndex={0}
-          aria-label={flip ? '翻回吊牌正面' : '翻看吊牌背面的养护须知'}
+          aria-label={flipped ? '翻回吊牌正面' : '翻看吊牌背面的养护须知'}
           onClick={toggle}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              toggle();
+              toggle(e);
             }
           }}
         >
-          <div className="tag-face" style={{ '--c': accentColor }} aria-hidden={flip}>
-            <i className="eyelet" />
-            <div className="tg-brand">
-              {tag.brand}
-              <em>{tag.en}</em>
-            </div>
-            <div className="tg-hello">你好，我叫</div>
-            <div className={`tg-name ${dollName.length > 6 ? 'long' : ''}`}>{dollName}</div>
-            <div className="tg-bio">
-              {isBorn ? tag.bio : '还躺在针线篮里，等着被缝出来。'}
-            </div>
-            <div className="tag-band">
-              <span>
-                {isBorn
-                  ? `羁绊 Lv.${bondLevel}，${LEVEL_TITLES[bondLevel] || LEVEL_TITLES[1]}`
-                  : '待缝制'}
-              </span>
-              <AbebeIcon n="RotateCw" size={12} />
+          {/* 正面 */}
+          <div className="hangtag-face" aria-hidden={flipped}>
+            <i className="hangtag-hole" />
+            <div className="ht-brand">{tag.brand}</div>
+            <div className="ht-name">{dollName}</div>
+            <div className="ht-bio">{isBorn ? tag.bio : '还躺在针线篮里，等着被缝出来。'}</div>
+            <div className="ht-ribbon">
+              <span>{isBorn ? `Lv.${bondLevel} 伴生` : '待缝制'}</span>
+              <AbebeIcon n="RotateCw" size={10} />
             </div>
           </div>
 
-          <div className="tag-face tag-back" style={{ '--c': accentColor }} aria-hidden={!flip}>
-            <i className="eyelet" />
-            <div className="tb-title">
-              养护须知<em>CARE</em>
-            </div>
-            {(tag.care || []).slice(0, 4).map(([ic, tx], index) => (
-              <div className="tb-row" key={`${tx}-${index}`}>
-                <AbebeIcon n={ic} size={12} />
+          {/* 背面 */}
+          <div className="hangtag-face hangtag-back" aria-hidden={!flipped}>
+            <i className="hangtag-hole" />
+            <div className="ht-care-title">养护须知</div>
+            {(tag.care || []).slice(0, 3).map(([ic, tx], index) => (
+              <div className="ht-care-row" key={`${tx}-${index}`}>
+                <AbebeIcon n={ic} size={10} />
                 <span>{tx}</span>
               </div>
             ))}
-            <div className="tag-band">
-              <span>手工缝制，世上只有一只</span>
-              <AbebeIcon n="RotateCw" size={12} />
+            <div className="ht-ribbon">
+              <span>{tag.serial || 'NO. 2026-01'}</span>
+              <AbebeIcon n="RotateCw" size={10} />
             </div>
           </div>
         </div>
@@ -129,16 +106,16 @@ export const HangTag = ({ characterName, doll, bondLevel, isBorn, accentColor = 
   );
 };
 
-/* ---------------------------------------------------------------
-   2. 诞生仪式（选碎布 -> 塞棉花 -> 36 针缝制并同步调用 AI -> 拍立得揭晓）
----------------------------------------------------------------- */
+/* ===============================================================
+   2. 诞生仪式（选碎布 + 塞棉花 -> 3.8s 缝制动画 -> 拍立得显影收下）
+   =============================================================== */
 export const BirthCeremony = ({ characterName, onRequestBirth, onCompleteReveal, notify }) => {
-  const [stage, setStage] = useState('pick'); // pick | sew | reveal
-  const [fabric, setFabric] = useState(null);
-  const [used, setUsed] = useState([]);
-  const [shakeBtn, setShakeBtn] = useState(false);
+  const [stage, setStage] = useState('pick'); // 'pick' | 'crafting' | 'reveal'
+  const [selectedFabric, setSelectedFabric] = useState('coral');
+  const [cottonCount, setCottonCount] = useState(3);
   const [progress, setProgress] = useState(0);
   const [bornDoll, setBornDoll] = useState(null);
+
   const mountedRef = useRef(true);
   const rafRef = useRef(null);
 
@@ -146,686 +123,775 @@ export const BirthCeremony = ({ characterName, onRequestBirth, onCompleteReveal,
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-      }
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  const cotton = used.length;
-  const ready = Boolean(fabric) && cotton >= 3;
+  const f = FABRICS[selectedFabric] || FABRICS.coral;
 
-  const pickFabric = (id) => {
-    setFabric(id);
-    notify(`选好了：${FABRICS[id].name}`, 'Scissors');
-  };
-
-  const addCotton = (index) => {
-    if (used.includes(index)) return;
-    setUsed((prev) => [...prev, index]);
-    buzz(10);
-    if (cotton + 1 === 5) {
-      notify('棉花塞得满满的，软乎乎', 'Cloud');
-    }
-  };
-
-  const startSewing = async () => {
-    if (!ready) {
-      setShakeBtn(true);
-      setTimeout(() => setShakeBtn(false), 460);
-      notify(
-        !fabric ? '先挑一块喜欢的碎布' : `还差 ${3 - cotton} 团棉花才能开始缝制`,
-        'Info',
-      );
-      return;
-    }
-
-    setStage('sew');
+  // 开始缝制
+  const handleStartCrafting = () => {
+    buzz(16);
+    setStage('crafting');
     setProgress(0);
 
-    // 同步发起后台 AI 捏偶生成与前端 3.8 秒环形缝制动画
-    const minAnimationMs = 3800;
+    // 1. 发起 AI 请求生成档案
+    const birthPromise = onRequestBirth(selectedFabric);
+
+    // 2. 启动 3.8 秒缝制仪式时间轴
     const startTime = performance.now();
-    let aiDone = false;
-    let generatedRecord = null;
+    const duration = 3800;
 
-    const aiPromise = onRequestBirth(fabric)
-      .then((res) => {
-        generatedRecord = res?.doll || null;
-        aiDone = true;
-      })
-      .catch(() => {
-        aiDone = true;
-      });
+    const tick = (now) => {
+      if (!mountedRef.current) return;
+      const elapsed = now - startTime;
+      const p = Math.min(1, elapsed / duration);
+      setProgress(p);
 
-    // 先完整播放 3.8 秒环形一针一针缝制动画（确保无论 AI 多快返回，缝制动画都能一帧不落地完整展示）
-    await new Promise((resolve) => {
-      const tick = (now) => {
-        if (!mountedRef.current) {
-          resolve();
-          return;
-        }
-        const elapsed = Math.max(0, now - startTime);
-        const ratio = Math.min(1, elapsed / minAnimationMs);
+      if (p < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        // 等待 AI 返回结果并进入揭晓
+        birthPromise
+          .then((res) => {
+            if (!mountedRef.current) return;
+            setBornDoll(res?.doll || null);
+            setStage('reveal');
+            buzz(24);
+          })
+          .catch(() => {
+            if (!mountedRef.current) return;
+            notify('缝制完成，正在整理档案…', 'Sparkles');
+            setStage('reveal');
+          });
+      }
+    };
 
-        // 若 3.8 秒到了但 AI 还在请求中，停在 94% 等待 AI 返回；否则平滑推进到 100%
-        const displayProgress = !aiDone && ratio >= 0.94 ? 0.94 : ratio;
-        setProgress(displayProgress);
-
-        if (ratio < 1) {
-          rafRef.current = requestAnimationFrame(tick);
-        } else {
-          resolve();
-        }
-      };
-      rafRef.current = requestAnimationFrame(tick);
-    });
-
-    // 如果 3.8 秒动画走完后 AI 还没返回，继续等 AI 返回后再冲到 100%
-    if (!aiDone) {
-      await aiPromise;
-    }
-
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (!mountedRef.current) return;
-    setProgress(1);
-    await wait(380);
-    if (!mountedRef.current) return;
-
-    if (generatedRecord) {
-      setBornDoll(generatedRecord);
-    }
-    setStage('reveal');
-    buzz(20);
+    rafRef.current = requestAnimationFrame(tick);
   };
 
-  const confetti = useMemo(
-    () =>
-      Array.from({ length: 22 }, (_, i) => {
-        const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3;
-        const dist = 110 + Math.random() * 70;
-        const colors = ['#FFB8C6', '#9ADBC8', '#FFE49C', '#CDBDF3', '#F59BB0', '#FFFFFF'];
-        return {
-          '--x': `${Math.cos(a) * dist}px`,
-          '--y': `${Math.sin(a) * dist + 40}px`,
-          '--r': `${Math.random() * 540 - 270}deg`,
-          '--c': colors[i % colors.length],
-          '--w': `${6 + Math.random() * 8}px`,
-          '--h': `${5 + Math.random() * 6}px`,
-        };
-      }),
-    [stage],
-  );
-
+  // 阶段 1：挑选布料与棉花
   if (stage === 'pick') {
     return (
-      <div className="birth">
-        <div className="birth-step">
-          <AbebeIcon n="Sparkles" size={14} />
-          诞生仪式 · 第一步
+      <section className="atelier-card">
+        <div className="atelier-kicker">
+          <AbebeIcon n="Sparkles" size={12} />
+          <span>手作工坊 · 待缝制</span>
         </div>
-        <h2>帮{characterName}挑选棉花与碎布</h2>
-        <p className="lead">
-          {characterName}想亲手缝一只留在自己身边的阿贝贝。挑一块碎布做外皮，再往罐子里塞至少三团棉花。
+        <h2 className="atelier-title">为{characterName}缝制一只阿贝贝</h2>
+        <p className="atelier-lead">
+          它只属于你们的小天地。选好外皮布料与棉花分量，就可以开始这场缝制仪式。
         </p>
 
-        <div className="b-label">
-          <span>碎布</span>
-          <em>{fabric ? FABRICS[fabric].name : '轻点选择一块'}</em>
-        </div>
-        <div className="swatches">
-          {PICKABLE_FABRICS.map((id, i) => (
-            <button
-              key={id}
-              type="button"
-              className={`swatch ${fabric === id ? 'on' : ''}`}
-              style={{ '--d': `${i * 0.35}s`, '--r2': i % 2 ? '-2deg' : '2deg' }}
-              onClick={() => pickFabric(id)}
-              aria-pressed={fabric === id}
-              aria-label={FABRICS[id].name}
-            >
-              <i className="ring" />
-              <div className="cloth" style={abebeClothStyle(id)} />
-              <i className="chk">
-                <AbebeIcon n="Check" size={13} sw={3} />
-              </i>
-              <span>{FABRICS[id].name}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="b-label">
-          <span>棉花</span>
-          <em>轻点棉花团，把它放进罐子</em>
-        </div>
-        <div className="cotton-field">
-          {PUFFS.map((p, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`puff ${used.includes(i) ? 'used' : ''}`}
-              aria-label="一团棉花"
-              style={{
-                left: `${p.x}cqw`,
-                top: `${p.y}px`,
-                '--d': p.d,
-                '--tx': `calc(100cqw - 45px - ${p.x}cqw - 23px)`,
-                '--ty': `${128 - 14 - 45 - p.y - 20}px`,
-              }}
-              onClick={() => addCotton(i)}
-            >
-              <svg viewBox="0 0 46 40">
-                <g fill="#fff">
-                  <circle cx="14" cy="24" r="11" />
-                  <circle cx="24" cy="15" r="12" />
-                  <circle cx="33" cy="24" r="11" />
-                  <circle cx="23" cy="28" r="10" />
-                </g>
-                <path
-                  d="M12 24 q4 -3 8 0 M26 18 q3 -2 6 0"
-                  stroke="#F2DCE3"
-                  strokeWidth="1.6"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          ))}
-          <div className="jar" aria-live="polite">
-            <i className="jar-fill" style={{ height: `${(cotton / 5) * 82}%` }} />
-            <span className="jar-count">{cotton}/5</span>
+        <div className="unborn-preview">
+          <div className="unborn-silhouette">
+            <AbebePlushArt kind="hedgehog" fabric={selectedFabric} scene="none" />
           </div>
-          {cotton === 0 && <span className="cotton-tip">至少需要 3 团</span>}
+          <div className="unborn-meta">
+            <b>预设款型 · 伴生玩偶</b>
+            <span>
+              外皮：{f.name}
+              <br />
+              待注入棉花与心愿，唤醒心跳
+            </span>
+          </div>
         </div>
 
-        <AbebeBtn
-          className={`btn-primary btn-sew ${ready ? '' : 'dull'} ${shakeBtn ? 'shake' : ''}`}
-          onClick={startSewing}
-        >
-          <AbebeIcon n="Scissors" size={18} />
-          开始缝制
+        <div className="section-row-head">
+          <span>挑选布料样片</span>
+          <em>{f.name}</em>
+        </div>
+        <div className="fabric-grid">
+          {PICKABLE_FABRICS.map((id) => {
+            const item = FABRICS[id];
+            const isOn = selectedFabric === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`fabric-item ${isOn ? 'on' : ''}`}
+                onClick={() => {
+                  setSelectedFabric(id);
+                  buzz(6);
+                }}
+              >
+                <div
+                  className="fabric-swatch"
+                  style={{ backgroundColor: item.body }}
+                />
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="section-row-head">
+          <span>填充云朵棉</span>
+          <em>轻点增减柔软度</em>
+        </div>
+        <div className="cotton-tray">
+          <div className="cotton-puffs">
+            {[0, 1, 2, 3, 4].map((i) => {
+              const used = i < cottonCount;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`cotton-puff-btn ${used ? 'used' : ''}`}
+                  onClick={() => {
+                    setCottonCount(i + 1);
+                    buzz(6);
+                  }}
+                  aria-label={`填充 ${i + 1} 团棉花`}
+                >
+                  <svg width="22" height="20" viewBox="0 0 46 40" aria-hidden="true">
+                    <g fill={used ? '#F6DCE4' : '#FFFFFF'} stroke="#E4C6D0" strokeWidth="2">
+                      <circle cx="14" cy="24" r="9" />
+                      <circle cx="23" cy="15" r="10" />
+                      <circle cx="32" cy="24" r="9" />
+                      <circle cx="23" cy="27" r="9" />
+                    </g>
+                  </svg>
+                </button>
+              );
+            })}
+          </div>
+          <div className="cotton-meter">
+            <b>{cottonCount} / 5 团</b>
+            <small>{cottonCount >= 4 ? '蓬松饱满' : '轻软恰当'}</small>
+          </div>
+        </div>
+
+        <AbebeBtn className="btn-luxe btn-full" onClick={handleStartCrafting}>
+          <AbebeIcon n="Scissors" size={16} />
+          <span>开始缝制阿贝贝</span>
         </AbebeBtn>
-      </div>
+      </section>
     );
   }
 
-  if (stage === 'sew') {
-    const stepIdx = Math.min(3, Math.floor(progress * 4));
-    const N = 36;
-    const shown = Math.floor(progress * N);
+  // 阶段 2：3.8 秒三阶段缝制仪式
+  if (stage === 'crafting') {
+    const N = 32;
+    const stitchCount = Math.floor(progress * N);
+    const stepIdx = progress < 0.35 ? 0 : progress < 0.72 ? 1 : 2;
+
+    const phaseConfig = [
+      {
+        tag: '第一幕 · 布料裁剪',
+        copy: '沿着温柔的纸样，裁出最初的轮廓',
+        icon: 'Scissors',
+      },
+      {
+        tag: '第二幕 · 棉花填充',
+        copy: '混入蓬松的云朵棉，捏制软绵绵的手感',
+        icon: 'Cloud',
+      },
+      {
+        tag: '第三幕 · 缝入心愿',
+        copy: '穿针引线收紧最后一针，唤醒小小心跳',
+        icon: 'Heart',
+      },
+    ][stepIdx];
+
+    const perimeter = 490.09;
+    const strokeOffset = perimeter * (1 - progress);
 
     return (
-      <div className="birth">
-        <div className="birth-step">
-          <AbebeIcon n="Scissors" size={14} />
-          诞生仪式 · 第二步
+      <section className="atelier-card">
+        <div className="atelier-kicker">
+          <AbebeIcon n="Sparkles" size={12} />
+          <span>缝制仪式 · 进行中</span>
         </div>
-        <h2>{characterName}正在一针一针缝制</h2>
-        <div className="sew-stage">
-          <div className="sew-ring">
-            <div
-              className="art"
-              style={{
-                filter: `blur(${(1 - progress) * 9}px) grayscale(${1 - progress})`,
-                opacity: 0.25 + progress * 0.75,
-              }}
-            >
-              <AbebePlushArt kind="hedgehog" fabric={fabric || 'coral'} scene="none" />
+        <h2 className="atelier-title">{characterName}正在细细收针</h2>
+
+        <div className="crafting-stage">
+          <div className="craft-orbit">
+            <div className="pulse-halo" />
+            <div className="pulse-ring" />
+            <div className="pulse-ring r2" />
+
+            <svg className="craft-ring-svg" viewBox="0 0 212 212" aria-hidden="true">
+              <defs>
+                <linearGradient id="craftGradReact" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#F7C6D4" />
+                  <stop offset="55%" stopColor="#E47996" />
+                  <stop offset="100%" stopColor="#C89F72" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="106"
+                cy="106"
+                r="78"
+                fill="none"
+                stroke="rgba(228,121,150,0.14)"
+                strokeWidth="3"
+              />
+              <circle
+                cx="106"
+                cy="106"
+                r="78"
+                fill="none"
+                stroke="url(#craftGradReact)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray={perimeter}
+                strokeDashoffset={strokeOffset}
+                transform="rotate(-90 106 106)"
+              />
+              <g>
+                {Array.from({ length: N }, (_, i) => {
+                  const deg = (i / N) * 360;
+                  const rad = ((deg - 90) * Math.PI) / 180;
+                  const x1 = (106 + 86 * Math.cos(rad)).toFixed(1);
+                  const y1 = (106 + 86 * Math.sin(rad)).toFixed(1);
+                  const x2 = (106 + 94 * Math.cos(rad)).toFixed(1);
+                  const y2 = (106 + 94 * Math.sin(rad)).toFixed(1);
+                  const isOn = i < stitchCount;
+                  return (
+                    <line
+                      key={i}
+                      x1={x1}
+                      y1={y1}
+                      x2={x2}
+                      y2={y2}
+                      stroke={isOn ? '#DF6F8E' : '#F2D7E0'}
+                      strokeWidth={isOn ? 2.2 : 1.6}
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+              </g>
+            </svg>
+
+            <div className="craft-plush-core">
+              <div
+                style={{
+                  filter: `blur(${(1 - progress) * 8}px)`,
+                  opacity: 0.3 + progress * 0.7,
+                  transform: `scale(${0.9 + progress * 0.1})`,
+                  transition: 'filter 0.1s linear',
+                }}
+              >
+                <AbebePlushArt kind="hedgehog" fabric={selectedFabric} scene="none" />
+              </div>
             </div>
-            <div className="stitches">
-              {Array.from({ length: N }, (_, i) => (
-                <i
-                  key={i}
-                  className={`stitch ${i < shown ? 'on' : ''}`}
-                  style={{ transform: `rotate(${(i / N) * 360}deg)` }}
-                />
-              ))}
-            </div>
-            <div className="needle-arm" style={{ transform: `rotate(${progress * 360}deg)` }}>
-              <svg className="needle" viewBox="0 0 10 44">
-                <path d="M5 2 L7 36 Q5 43 3 36 Z" fill="#B9BED0" stroke="#8C92A8" strokeWidth="1" />
-                <ellipse cx="5" cy="7" rx="1.2" ry="3" fill="#fff" />
-                <path d="M5 6 C-6 14 16 24 4 34" stroke="#EC748F" strokeWidth="1.6" fill="none" />
-              </svg>
+
+            <div className="needle-orbit">
+              <div
+                className="needle-carrier"
+                style={{
+                  transform: `rotate(${progress * 360}deg)`,
+                }}
+              >
+                <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+                  <path
+                    d="M18 3 C23 11 26 20 18 31"
+                    stroke="#E47996"
+                    strokeWidth="1.4"
+                    fill="none"
+                    strokeDasharray="2 2"
+                  />
+                  <path d="M18 4 L20.2 26 Q18 30 15.8 26 Z" fill="#E6E1E8" stroke="#9B8E99" strokeWidth="1" />
+                  <ellipse cx="18" cy="8.5" rx="0.9" ry="2.2" fill="#FFFFFF" />
+                </svg>
+              </div>
             </div>
           </div>
-          <div className="sew-steps">
-            {SEW_STEPS.map((s, i) => (
+
+          <div className="craft-phase-box">
+            <div className="craft-phase-tag">
+              <AbebeIcon n={phaseConfig.icon} size={12} />
+              <span>{phaseConfig.tag}</span>
+            </div>
+            <div className="craft-phase-copy">{phaseConfig.copy}</div>
+          </div>
+
+          <div className="craft-stepper">
+            {['布料裁剪', '棉花填充', '缝入心愿'].map((text, i) => (
               <div
-                key={i}
-                className={`sew-step ${i < stepIdx || progress >= 1 ? 'done' : i === stepIdx ? 'cur' : ''}`}
+                key={text}
+                className={`c-step ${i === stepIdx ? 'active' : i < stepIdx ? 'done' : ''}`}
               >
-                <span className="dot">
-                  <AbebeIcon n={i < stepIdx || progress >= 1 ? 'Check' : s.icon} size={14} />
-                </span>
-                {s.text}
+                <span>{text}</span>
+                <div className="c-bar">
+                  <i
+                    style={{
+                      width: `${
+                        i < stepIdx
+                          ? 100
+                          : i === stepIdx
+                            ? Math.max(0, Math.min(100, ((progress - i * 0.33) / 0.33) * 100))
+                            : 0
+                      }%`,
+                    }}
+                  />
+                </div>
               </div>
             ))}
           </div>
-          <div className="sew-bar">
-            <i style={{ width: `${progress * 100}%` }} />
-          </div>
         </div>
-      </div>
+      </section>
     );
   }
 
+  // 阶段 3：显影揭晓，收下这张拍立得
+  const dollName = bornDoll?.dollName || `${characterName}的阿贝贝`;
   const modeKey = bornDoll?.mode || 'comfort';
   const modeInfo = ABEBE_MODES[modeKey] || ABEBE_MODES.comfort;
-  const dollName = bornDoll?.dollName || `${characterName}的小刺猬`;
-  const kind = bornDoll?.kind || 'hedgehog';
 
   return (
-    <div className="birth">
-      <div className="reveal-stage">
-        <div className="confetti">
-          {confetti.map((styleObj, i) => (
-            <i key={i} style={styleObj} />
-          ))}
-        </div>
-        <div className="mini-polaroid">
-          <div className="mp-photo">
-            <div className="photo-content developing">
-              <AbebePlushArt kind={kind} fabric={fabric || 'coral'} scene="blanket" />
-            </div>
-            <div className="photo-milk" />
-          </div>
-          <div className="mp-cap">{dollName}</div>
-          <span className={`mode-stamp tone-${modeInfo.tone}`}>
-            <AbebeIcon n="Lock" size={11} className="lk" />
-            {modeInfo.label}
-          </span>
-        </div>
-        <div className="reveal-text">
-          <h2>{dollName}诞生啦</h2>
-          <p>
-            用{FABRICS[fabric || 'coral'].name}和 {cotton} 团棉花亲手缝成。
-            <br />
-            它的身份在诞生时已由{characterName}锁定为「{modeInfo.label}」。
-          </p>
-        </div>
-        <AbebeBtn className="btn-primary" onClick={() => onCompleteReveal(bornDoll)}>
-          <AbebeIcon n="Heart" size={18} />
-          收下这张拍立得
-        </AbebeBtn>
+    <section className="atelier-card" style={{ textAlign: 'center' }}>
+      <div className="atelier-kicker" style={{ margin: '0 auto 12px' }}>
+        <AbebeIcon n="Heart" size={12} />
+        <span>缝制完成 · 诞生时刻</span>
       </div>
-    </div>
+
+      <div style={{ width: '220px', margin: '0 auto 18px' }}>
+        <div className="polaroid-front" style={{ padding: '12px 12px 14px' }}>
+          <i className="washi-tape" style={{ left: '16px', top: '-9px' }} />
+          <div className="photo-window" style={{ aspectRatio: '1/1' }}>
+            <div className="photo-layer developing">
+              <AbebePlushArt
+                kind={bornDoll?.kind || 'hedgehog'}
+                fabric={selectedFabric}
+                scene="blanket"
+              />
+            </div>
+            <div className="photo-milk-veil" />
+          </div>
+          <div style={{ marginTop: '10px' }}>
+            <b style={{ fontFamily: 'var(--font-serif)', fontSize: '16px', color: 'var(--ink)' }}>
+              {dollName}
+            </b>
+            <div style={{ marginTop: '4px' }}>
+              <span className={`mode-badge ${modeKey === 'projection' ? 'lilac' : 'mint'}`}>
+                <AbebeIcon n="Lock" size={10} />
+                <span>{modeInfo.label}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '20px', margin: '0 0 6px', color: 'var(--ink)' }}>
+        {dollName} 来到身边了
+      </h3>
+      <p style={{ fontSize: '13px', color: 'var(--ink-2)', lineHeight: 1.7, margin: '0 0 20px' }}>
+        用{f.name}和 {cottonCount} 团棉花亲手缝制。
+        <br />
+        已由{characterName}永久锁定为「{modeInfo.label}」身份。
+      </p>
+
+      <AbebeBtn className="btn-luxe btn-full" onClick={() => onCompleteReveal(bornDoll)}>
+        <AbebeIcon n="Heart" size={16} />
+        <span>收下这张拍立得</span>
+      </AbebeBtn>
+    </section>
   );
 };
 
-/* ---------------------------------------------------------------
-   3. 拍立得正反面 3D 翻转卡片
----------------------------------------------------------------- */
+/* ===============================================================
+   3. 双层微浮雕 3D 翻转拍立得卡片
+   =============================================================== */
 export const AbebePolaroidCard = ({
   characterName,
   doll,
-  bondLevel,
-  flipped,
+  bondLevel = 1,
+  flipped = false,
   onFlip,
   onUpdatePhoto,
   notify,
-  patKey,
-  patMsg,
+  patKey = 0,
+  patMsg = null,
 }) => {
-  const [tilt, setTilt] = useState({ x: 0, y: 0, gx: 50, gy: 50 });
-  const [lift, setLift] = useState(0);
-  const [shooting, setShooting] = useState(null);
-  const [developKey, setDevelopKey] = useState(0);
-  const [stampShake, setStampShake] = useState(false);
-  const [hintSeen, setHintSeen] = useState(false);
+  const [squishing, setSquishing] = useState(false);
+  const [photoDeveloping, setPhotoDeveloping] = useState(false);
+  const [showFocus, setShowFocus] = useState(false);
+  const [showFlash, setShowFlash] = useState(false);
   const [hearts, setHearts] = useState([]);
   const fileRef = useRef(null);
 
-  const modeInfo = ABEBE_MODES[doll?.mode] || ABEBE_MODES.comfort;
-  const photo = doll?.photo || { type: 'svg', ...PHOTO_SET[0] };
+  const dollName = doll?.dollName || `${characterName}的阿贝贝`;
+  const kind = doll?.kind || 'hedgehog';
+  const fabric = doll?.fabric || 'coral';
+  const modeKey = doll?.mode || 'comfort';
+  const modeInfo = ABEBE_MODES[modeKey] || ABEBE_MODES.comfort;
+  const days = doll?.companionDays || 1;
   const photoIdx = doll?.photoIdx ?? 0;
+  const currentScene = PHOTO_SET[photoIdx % PHOTO_SET.length];
+  const customPhotoUrl = doll?.customPhotoUrl || '';
+  const bornDate = doll?.bornDate || '2026.11.30';
 
+  // 摸摸它产生的飘动爱心
   useEffect(() => {
     if (!patKey) return;
+    setSquishing(true);
+    const squishTimer = setTimeout(() => setSquishing(false), 560);
+
     const batch = Array.from({ length: 5 }, (_, i) => ({
       id: uid(),
-      x: `${22 + Math.random() * 56}%`,
-      d: `${i * 80}ms`,
+      x: `${24 + Math.random() * 52}%`,
+      d: `${i * 90}ms`,
       r: `${Math.random() * 40 - 20}deg`,
-      s: 14 + Math.round(Math.random() * 10),
     }));
     setHearts((h) => [...h, ...batch]);
-    setTimeout(() => setHearts((h) => h.filter((x) => !batch.includes(x))), 1800);
+    const heartTimer = setTimeout(() => {
+      setHearts((h) => h.filter((x) => !batch.includes(x)));
+    }, 1800);
+
+    return () => {
+      clearTimeout(squishTimer);
+      clearTimeout(heartTimer);
+    };
   }, [patKey]);
 
-  const flipTo = (val) => {
-    setLift((l) => l + 1);
-    setHintSeen(true);
-    onFlip(val);
-  };
-
-  const onMove = (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    setTilt({ x: (0.5 - py) * 8, y: (px - 0.5) * 10, gx: px * 100, gy: py * 100 });
-  };
-
-  // 方案 A：点击相机播放取景对焦 + 闪光灯咔嚓 + 显影动画，切换 5 套手绘场景与小配饰组合
-  const handleShootScene = async (e) => {
+  // 拍立得相纸轻柔揉捏
+  const handlePhotoClick = (e) => {
     e.stopPropagation();
-    if (shooting) {
-      notify('正在拍摄，请稍等一下', 'Hourglass');
-      return;
+    if (!flipped) {
+      setSquishing(true);
+      buzz(10);
+      setTimeout(() => setSquishing(false), 560);
+      onFlip?.(true);
     }
-    setShooting('focus');
-    await wait(1150);
-    setShooting('flash');
-    buzz(22);
-    await wait(200);
-    const nextIdx = (photoIdx + 1) % PHOTO_SET.length;
-    const nextPhoto = { type: 'svg', ...PHOTO_SET[nextIdx] };
-    await onUpdatePhoto({ photo: nextPhoto, photoIdx: nextIdx, photoUrl: '' });
-    setDevelopKey((k) => k + 1);
-    await wait(280);
-    setShooting(null);
-    notify(`换了新快照：${PHOTO_SET[nextIdx].label}`, 'Camera');
   };
 
-  // 上传本地图片贴入拍立得
-  const handleFileUpload = (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
+  // 拍摄换一张手绘场景快照
+  const handleSnapScene = async (e) => {
+    e.stopPropagation();
+    setShowFocus(true);
+    buzz(12);
+    await wait(600);
+    setShowFocus(false);
+    setShowFlash(true);
+    buzz(20);
+    await wait(300);
+    setShowFlash(false);
+
+    const nextIdx = (photoIdx + 1) % PHOTO_SET.length;
+    setPhotoDeveloping(true);
+    await onUpdatePhoto({
+      photoIdx: nextIdx,
+      customPhotoUrl: '',
+      photo: { type: 'svg', ...PHOTO_SET[nextIdx] },
+    });
+    notify(`切换场景快照：${PHOTO_SET[nextIdx].label}`, 'Camera');
+    setTimeout(() => setPhotoDeveloping(false), 2100);
+  };
+
+  // 上传贴入本地照片
+  const handleUploadPhoto = (e) => {
+    e.stopPropagation();
+    fileRef.current?.click();
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      notify('请选择图片文件（JPG、PNG 等）', 'AlertTriangle');
+    if (file.size > 5 * 1024 * 1024) {
+      notify('照片过大，请选择 5MB 以内的图片', 'AlertTriangle');
       return;
     }
     const reader = new FileReader();
     reader.onload = async () => {
-      const dataUrl = String(reader.result || '');
+      const base64 = reader.result;
+      setShowFlash(true);
+      buzz(24);
+      setTimeout(() => setShowFlash(false), 350);
+
+      setPhotoDeveloping(true);
       await onUpdatePhoto({
-        photo: { type: 'img', src: dataUrl },
-        photoUrl: dataUrl,
+        customPhotoUrl: base64,
+        photo: { type: 'custom', url: base64 },
       });
-      setDevelopKey((k) => k + 1);
-      notify('照片已贴入，正在显影', 'ImagePlus');
+      notify('已贴入新的拍立得照片', 'ImagePlus');
+      setTimeout(() => setPhotoDeveloping(false), 2100);
     };
-    reader.onerror = () => notify('图片读取失败，请换一张试试', 'AlertTriangle');
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
-
-  const handleStampClick = (e) => {
-    e.stopPropagation();
-    setStampShake(true);
-    setTimeout(() => setStampShake(false), 520);
-    notify('模式在诞生时已由角色锁定，无法手动切换', 'Lock');
-  };
-
-  const liftCls = lift === 0 ? '' : lift % 2 ? 'lift-a' : 'lift-b';
 
   return (
-    <div
-      className="card-stage"
-      onPointerMove={onMove}
-      onPointerLeave={() => setTilt({ x: 0, y: 0, gx: 50, gy: 50 })}
-    >
-      <div className={`card-shadow ${liftCls}`} />
-      {patMsg && (
-        <div key={patMsg.key} className="pat-bubble">
-          {patMsg.text}
+    <section className="hero-polaroid-zone">
+      <div className="polaroid-stage">
+        <div className="polaroid-floor-shadow" />
+
+        {/* 飘落爱心 */}
+        <div className="floating-hearts">
+          {hearts.map((item) => (
+            <i
+              key={item.id}
+              style={{
+                '--x': item.x,
+                '--d': item.d,
+                '--r': item.r,
+              }}
+            >
+              <AbebeIcon n="Heart" size={15} />
+            </i>
+          ))}
         </div>
-      )}
-      <div className="hearts" aria-hidden="true">
-        {hearts.map((h) => (
-          <i key={h.id} style={{ '--x': h.x, '--d': h.d, '--r': h.r }}>
-            <AbebeIcon n="Heart" size={h.s} style={{ fill: 'currentColor' }} />
-          </i>
-        ))}
-      </div>
 
-      <div className="card-tilt" style={{ transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
-        <div className={`card-lift ${liftCls}`}>
-          <div className={`card-flip ${flipped ? 'is-flipped' : ''}`}>
-            {/* 正面：拍立得相纸 */}
-            <div className="face face-front" aria-hidden={flipped}>
-              <i className="tape tape-front" />
-              <div className="polaroid">
-                <div
-                  className="photo"
-                  role="button"
-                  tabIndex={flipped ? -1 : 0}
-                  aria-label="翻到照片背面"
-                  onClick={() => flipTo(true)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      flipTo(true);
-                    }
-                  }}
-                >
-                  <div key={`p${patKey}`} className={`pat-wrap ${patKey ? 'squish' : ''}`}>
-                    <div key={developKey} className={`photo-content ${developKey ? 'developing' : ''}`}>
-                      {photo.type === 'img' && photo.src ? (
-                        <img src={photo.src} alt={`${doll.dollName}的照片`} />
-                      ) : (
-                        <AbebePlushArt
-                          kind={doll.kind || 'hedgehog'}
-                          fabric={doll.fabric || 'coral'}
-                          scene={photo.scene || 'blanket'}
-                          acc={photo.acc || 'none'}
-                        />
-                      )}
-                    </div>
-                  </div>
-                  {developKey > 0 && <div key={`m${developKey}`} className="photo-milk" />}
-                  <div className="photo-gloss" />
-                  <div className="photo-tools" onClick={(e) => e.stopPropagation()}>
-                    <AbebeBtn
-                      className="tool-btn"
-                      onClick={handleShootScene}
-                      aria-label="拍摄新快照"
-                      title="换一张手绘场景快照"
-                    >
-                      <AbebeIcon
-                        n={shooting ? 'LoaderCircle' : 'Camera'}
-                        size={17}
-                        className={shooting ? 'spin' : ''}
-                      />
-                    </AbebeBtn>
-                    <AbebeBtn
-                      className="tool-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        fileRef.current?.click();
-                      }}
-                      aria-label="上传本地图片"
-                      title="上传本地图片贴入"
-                    >
-                      <AbebeIcon n="ImagePlus" size={17} />
-                    </AbebeBtn>
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={handleFileUpload}
-                    />
-                  </div>
-                  {shooting === 'focus' && (
-                    <div className="focus-ui">
-                      <i className="tl" />
-                      <i className="tr" />
-                      <i className="bl" />
-                      <i className="br" />
-                      <span className="shoot-chip">
-                        <AbebeIcon n="LoaderCircle" size={13} className="spin" />
-                        对焦中，别动哦
-                      </span>
-                    </div>
-                  )}
-                  {shooting === 'flash' && <div className="flash" />}
-                  {!hintSeen && !shooting && (
-                    <div className="tap-hint">
-                      <AbebeIcon n="MousePointerClick" size={13} />
-                      轻点照片看背面
-                    </div>
-                  )}
-                </div>
+        {/* 摸摸它反馈气泡 */}
+        {patMsg && (
+          <div key={patMsg.key} className="pat-speech">
+            {patMsg.text}
+          </div>
+        )}
 
-                <div className="caption">
-                  <div className="doll-name">
-                    {doll.dollName}
-                    <svg viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true">
-                      <path
-                        d="M2 5 Q20 1 40 5 T80 5 T120 5 T160 5 T198 4"
-                        stroke="#F4A0B5"
-                        strokeWidth="2"
-                        fill="none"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-                  <button
-                    type="button"
-                    className={`mode-stamp tone-${modeInfo.tone} ${stampShake ? 'shake' : ''}`}
-                    onClick={handleStampClick}
-                    title={modeInfo.tip}
-                  >
-                    <AbebeIcon n="Lock" size={11} className="lk" />
-                    {modeInfo.label}
-                  </button>
-                  <div className="signature">
-                    {doll.bornDate} 由 <b>{characterName}</b> 亲手缝制
-                  </div>
-                </div>
-              </div>
-              <div className="glare" style={{ '--gx': `${tilt.gx}%`, '--gy': `${tilt.gy}%` }} />
-            </div>
+        {/* 右上角细绳垂挂双面吊牌 */}
+        <HangTag
+          characterName={characterName}
+          doll={doll}
+          bondLevel={bondLevel}
+          isBorn={true}
+        />
 
-            {/* 背面：角色手写寄语 */}
-            <div className="face face-back" aria-hidden={!flipped}>
-              <i className="tape tape-back" />
+        <div className="polaroid-tilt">
+          <div className={`polaroid-flipper ${flipped ? 'is-flipped' : ''}`}>
+            {/* 正面 */}
+            <div className="polaroid-face polaroid-front">
+              <i className="washi-tape" />
+              <i className="corner-eyelet" />
+
               <div
-                className="photo-back"
+                className="photo-window"
                 role="button"
-                tabIndex={flipped ? 0 : -1}
-                aria-label="翻回照片正面"
-                onClick={() => flipTo(false)}
+                tabIndex={0}
+                aria-label="轻点相纸翻看背面刺绣手账"
+                onClick={handlePhotoClick}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    flipTo(false);
+                    handlePhotoClick(e);
                   }
                 }}
               >
-                <div className="pb-date">{doll.bornDate}</div>
-                <div className="pb-stamp">
+                <div className={`plush-squish ${squishing ? 'squishing' : ''}`}>
+                  <div className={`photo-layer ${photoDeveloping ? 'developing' : ''}`}>
+                    {customPhotoUrl ? (
+                      <img src={customPhotoUrl} alt={`${dollName}的照片`} />
+                    ) : (
+                      <AbebePlushArt
+                        kind={kind}
+                        fabric={fabric}
+                        scene={currentScene.scene}
+                        acc={currentScene.acc}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {photoDeveloping && <div className="photo-milk-veil" />}
+                <div className="photo-sheen" />
+
+                <div className="companion-pill">
+                  <i />
+                  <span>
+                    伴生第 {days} 天 · {LEVEL_TITLES[bondLevel] || LEVEL_TITLES[1]}
+                  </span>
+                </div>
+
+                <div className="flip-cue">
+                  <AbebeIcon n="MousePointerClick" size={11} />
+                  <span>轻点翻看背面</span>
+                </div>
+
+                <div className="photo-actions">
+                  <button
+                    type="button"
+                    className="photo-tool-btn"
+                    title="换一张场景快照"
+                    aria-label="换一张场景快照"
+                    onClick={handleSnapScene}
+                  >
+                    <AbebeIcon n="Camera" size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="photo-tool-btn"
+                    title="贴入本地照片"
+                    aria-label="贴入本地照片"
+                    onClick={handleUploadPhoto}
+                  >
+                    <AbebeIcon n="ImagePlus" size={14} />
+                  </button>
+                </div>
+
+                {showFocus && (
+                  <div className="focus-reticle">
+                    <i className="tl" />
+                    <i className="tr" />
+                    <i className="bl" />
+                    <i className="br" />
+                  </div>
+                )}
+                {showFlash && <div className="camera-flash" />}
+              </div>
+
+              <div className="polaroid-caption">
+                <div className="cap-top">
+                  <span className="doll-title">{dollName}</span>
+                  <span className="bond-medal">
+                    <AbebeIcon n="Award" size={12} />
+                    <span>羁绊 Lv.{bondLevel}</span>
+                  </span>
+                </div>
+                <div className="cap-mid">
+                  <span className={`mode-badge ${modeKey === 'projection' ? 'lilac' : 'mint'}`}>
+                    <AbebeIcon n="Lock" size={10} />
+                    <span>{modeInfo.label}</span>
+                  </span>
+                </div>
+                <div className="cap-sign">
+                  <span>{bornDate} · 手工缝制</span>
+                  <em>{characterName}</em>
+                </div>
+              </div>
+            </div>
+
+            {/* 背面：刺绣秘密档案 */}
+            <div
+              className="polaroid-face polaroid-back"
+              role="button"
+              tabIndex={0}
+              aria-label="翻回拍立得正面"
+              onClick={() => onFlip?.(false)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onFlip?.(false);
+                }
+              }}
+            >
+              <div className="back-header">
+                <div>
+                  <div className="back-kicker">
+                    <AbebeIcon n="Feather" size={11} />
+                    <span>刺绣秘密档案</span>
+                  </div>
+                  <div className="back-days">
+                    相伴 {days} 天 · {doll?.msgCount || 0} 句对话
+                  </div>
+                </div>
+                <div className="back-stamp">
                   羁绊
                   <br />
                   Lv.{bondLevel}
                 </div>
-                <div className="pb-text">{doll.backNote}</div>
-                <div className="pb-sign">{characterName}</div>
-                <div className="pb-hint">轻点翻回正面</div>
+              </div>
+
+              <div className="back-ruled">
+                <div className="back-wish-label">缝入的心愿寄语</div>
+                <div className="back-wish-text">
+                  {doll?.backWish ||
+                    '照片刚洗出来的时候，\n它坐得还有点歪。\n没关系，反正它在等的人，\n也总是慢半拍才会推门进来。'}
+                </div>
+
+                <div className="back-embroidered-box">
+                  <span style={{ flex: 'none', color: 'var(--rose-deep)' }}>
+                    <AbebeIcon n={bondLevel >= 2 ? 'Unlock' : 'Lock'} size={14} />
+                  </span>
+                  <p>
+                    {bondLevel >= 2
+                      ? doll?.backSecretTip ||
+                        '肚皮内侧藏着一行极小的平针绣：祝你今晚也睡个好觉。'
+                      : '羁绊到达 Lv.2 时，这里会显出藏在内衬的平针刺绣暗记。'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="back-foot">
+                <span>轻点相纸翻回正面</span>
+                <span className="back-sign">{characterName}</span>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-};
 
-/* ---------------------------------------------------------------
-   4. 桌面小物：线轴羁绊卡（自然成长 + 摸摸它互动 + 调试器）、此刻便利贴、小票机入口、用料托盘
----------------------------------------------------------------- */
-const SpoolSvg = ({ p }) => {
-  const w = 16 + p * 34;
-  const x = 36 - w / 2;
-  const tx = 36 + w / 2;
-  return (
-    <svg className="spool-svg" viewBox="0 0 72 84" aria-hidden="true">
-      <rect x="28" y="14" width="16" height="56" fill="#EBD5B2" />
-      <rect x={x} y="15" width={w} height="54" rx="4" fill="#EC8EA0" />
-      <rect x={x} y="15" width={w} height="54" rx="4" fill="url(#abebe-thread-lines)" />
-      <rect x="6" y="5" width="60" height="11" rx="5" fill="#E4C597" stroke="#C9A26D" strokeWidth="1.5" />
-      <rect x="6" y="68" width="60" height="11" rx="5" fill="#E4C597" stroke="#C9A26D" strokeWidth="1.5" />
-      <path
-        d={`M${tx - 1} 50 C ${tx + 8} 56, ${tx + 1} 66, ${Math.min(70, tx + 9)} 80`}
-        stroke="#EC8EA0"
-        strokeWidth="1.6"
-        fill="none"
-        strokeLinecap="round"
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
       />
-    </svg>
+    </section>
   );
 };
 
-export const SpoolCard = ({
-  doll,
-  bondStatus,
-  onPat,
-  onSetDebugLevel,
-  notify,
-}) => {
-  const [dbg, setDbg] = useState(false);
-  const level = bondStatus.effectiveLevel || 1;
-  const maxed = level >= 5;
-  const progress = bondStatus.progressPercent || 0;
-  const spoolRatio = Math.min(1, (level - 1 + (maxed ? 0 : progress / 100)) / 4);
+/* ===============================================================
+   4. 羁绊线轴互动卡片（聊天自然成长、摸摸它、等级调谐器）
+   =============================================================== */
+export const SpoolCard = ({ doll, bondStatus, onPat, onSetDebugLevel, notify }) => {
+  const [showTuner, setShowTuner] = useState(false);
+  const lv = bondStatus?.effectiveLevel || 1;
+  const prog = bondStatus?.progressPercent || 0;
+  const dollName = doll?.dollName || '阿贝贝';
+
+  const spoolFill = Math.min(1, (lv - 1 + (lv >= 5 ? 0 : prog / 100)) / 4);
+  const spoolWidth = (14 + spoolFill * 30).toFixed(1);
+  const spoolX = (32 - Number(spoolWidth) / 2).toFixed(1);
 
   return (
-    <section className="spool-card" aria-label="羁绊">
-      <div className="spool-main">
-        <SpoolSvg p={spoolRatio} />
-        <div className="spool-info">
-          <small>你和「{doll.dollName}」之间的线</small>
-          <div className="sp-lv">
-            <b key={level}>Lv.{level}</b>
-            <span>{LEVEL_TITLES[level] || LEVEL_TITLES[1]}</span>
+    <section className="pearl-card" aria-label="羁绊成长">
+      <div className="spool-row">
+        <svg className="spool-art" viewBox="0 0 64 76" aria-hidden="true">
+          <rect x="24" y="12" width="16" height="52" fill="#F2DFD0" />
+          <rect x={spoolX} y="13" width={spoolWidth} height="50" rx="4" fill="#EB92AA" />
+          <rect x="8" y="4" width="48" height="10" rx="5" fill="#E8CFB8" stroke="#CCA889" strokeWidth="1.2" />
+          <rect x="8" y="62" width="48" height="10" rx="5" fill="#E8CFB8" stroke="#CCA889" strokeWidth="1.2" />
+          <path
+            d={`M${Number(spoolX) + Number(spoolWidth) - 1} 44 C56 50 50 60 58 72`}
+            stroke="#EB92AA"
+            strokeWidth="1.5"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        <div className="spool-meta">
+          <small>你和「{dollName}」之间的线</small>
+          <div className="spool-lv-line">
+            <b>Lv.{lv}</b>
+            <span>{LEVEL_TITLES[lv] || LEVEL_TITLES[1]}</span>
           </div>
-          <div className="sp-bar">
-            <i style={{ width: maxed ? '100%' : `${progress}%` }} />
+          <div className="spool-track">
+            <i style={{ width: `${lv >= 5 ? 100 : prog}%` }} />
           </div>
-          <em>{bondStatus.nextHintText}</em>
+          <div className="spool-hint">
+            {lv >= 5
+              ? '丝线已绕满，所有秘密已为你展开'
+              : bondStatus?.nextHintText || '日常多和 TA 聊聊，线轴会一圈一圈慢慢绕满'}
+          </div>
         </div>
       </div>
 
-      <div className="spool-actions">
-        <AbebeBtn className="btn-primary" onClick={onPat}>
-          <AbebeIcon n="Hand" size={17} />
-          摸摸它
+      <div className="spool-ctrl">
+        <AbebeBtn className="btn-luxe" onClick={onPat}>
+          <AbebeIcon n="Hand" size={15} />
+          <span>摸摸它</span>
         </AbebeBtn>
-        <button
-          type="button"
-          className={`dbg-btn ${dbg ? 'on' : ''}`}
-          onClick={() => setDbg((d) => !d)}
-          aria-expanded={dbg}
-        >
-          <AbebeIcon n="Wrench" size={13} />
-          调试
-        </button>
+        <AbebeBtn className="btn-ghost" onClick={() => setShowTuner((t) => !t)}>
+          <AbebeIcon n="SlidersHorizontal" size={14} />
+          <span>测试等级</span>
+        </AbebeBtn>
       </div>
 
-      {dbg && (
-        <div className="tuner">
-          <span className="tuner-label">调试预览等级</span>
-          <div className="tuner-dots">
-            {[1, 2, 3, 4, 5].map((i) => (
+      {showTuner && (
+        <div className="lv-tuner">
+          <span>切换预览羁绊等级</span>
+          <div className="lv-dots">
+            {[1, 2, 3, 4, 5].map((n) => (
               <button
-                key={i}
+                key={n}
                 type="button"
-                className={`tdot ${i <= level ? 'fill' : ''} ${i === level ? 'cur' : ''}`}
-                onClick={() => {
-                  if (i === level && doll.debugLevel === i) {
-                    onSetDebugLevel(null);
-                    notify(`已恢复自然成长等级 Lv.${bondStatus.naturalLevel}`, 'Info');
-                    return;
-                  }
-                  onSetDebugLevel(i);
-                }}
+                className={`lv-dot ${n === lv ? 'on' : ''}`}
+                onClick={() => onSetDebugLevel?.(n)}
               >
-                {i}
+                {n}
               </button>
             ))}
           </div>
@@ -835,361 +901,273 @@ export const SpoolCard = ({
   );
 };
 
-export const NowNote = ({ doll, latestLog, onOpen }) => (
-  <button type="button" className="now-note" onClick={onOpen} aria-label="查看此刻的独处记录">
-    <i className="note-tape" />
-    <small>
-      <AbebeIcon n="Clock" size={11} />
-      此刻 · {latestLog ? latestLog.timeLabel : '安静中'}
-    </small>
-    <p>{latestLog ? latestLog.action : `${doll.dollName}安安静静地待在原地。`}</p>
-    {latestLog?.dollStatus && <em>{latestLog.dollStatus}</em>}
-  </button>
-);
-
-export const LogCard = ({ logCount, unreadCount, onOpen }) => (
-  <button type="button" className="log-card" onClick={onOpen}>
-    <div className="mini-printer" aria-hidden="true">
-      <i />
-      <div className="mini-paper">
-        <b />
-        <b />
-        <b />
-      </div>
-    </div>
-    <b>独处记录</b>
-    <small>
-      {logCount} 张小票{unreadCount ? `，${unreadCount} 张未读` : ''}
-    </small>
-    {unreadCount > 0 && <span className="badge">{unreadCount}</span>}
-  </button>
-);
-
+/* ===============================================================
+   5. 四格用料规格条
+   =============================================================== */
 export const PartsTray = ({ doll }) => {
-  const parts = String(doll.bornDate || '2026.11.30').split('.');
-  const y = parts[0] || '2026';
-  const m = parts[1] || '11';
-  const d = parts[2] || '30';
-  const fabricObj = FABRICS[doll.fabric] || FABRICS.coral;
+  const f = FABRICS[doll?.fabric || 'coral'] || FABRICS.coral;
+  const size = doll?.size || '18 cm';
+  const eyes = doll?.eyes || '哑光纽扣 x2';
+  const bornDate = (doll?.bornDate || '2026.11.30').slice(5);
 
   return (
-    <div className="tray" aria-label="用料">
-      <div className="part">
-        <div className="pv">
-          <div className="sw" style={abebeClothStyle(doll.fabric)} />
+    <section className="pearl-card spec-tray" aria-label="手作规格">
+      <div className="spec-cell">
+        <div className="spec-icon-box">
+          <div
+            style={{
+              width: '20px',
+              height: '20px',
+              borderRadius: '6px',
+              backgroundColor: f.body,
+            }}
+          />
         </div>
-        <small>布料</small>
-        <b>{fabricObj.name}</b>
+        <small>外皮</small>
+        <b>{f.name}</b>
       </div>
-      <div className="part">
-        <div className="pv">
-          <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
-            <g transform="rotate(-24 22 22)">
-              <rect x="2" y="15" width="40" height="14" rx="2" fill="#FFE29A" stroke="#D9A441" strokeWidth="1.2" />
-              <path
-                d="M7 15v5M12 15v3M17 15v5M22 15v3M27 15v5M32 15v3M37 15v5"
-                stroke="#B5852E"
-                strokeWidth="1.2"
-              />
-            </g>
-          </svg>
+      <div className="spec-cell">
+        <div className="spec-icon-box" style={{ color: 'var(--gold)' }}>
+          <AbebeIcon n="Ruler" size={15} />
         </div>
-        <small>身高</small>
-        <b>{doll.size || '约 18cm'}</b>
+        <small>尺寸</small>
+        <b>{size}</b>
       </div>
-      <div className="part">
-        <div className="pv">
-          <svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true">
-            <circle cx="22" cy="22" r="16" fill="#4A4558" />
-            <circle cx="22" cy="22" r="12" fill="none" stroke="#6F6A80" strokeWidth="1.5" />
-            <g fill="#E9E3D8">
-              <circle cx="18" cy="18" r="2.2" />
-              <circle cx="26" cy="18" r="2.2" />
-              <circle cx="18" cy="26" r="2.2" />
-              <circle cx="26" cy="26" r="2.2" />
-            </g>
-            <path d="M18 18 L26 26 M26 18 L18 26" stroke="#E9A0AE" strokeWidth="1.4" />
-          </svg>
+      <div className="spec-cell">
+        <div className="spec-icon-box" style={{ color: 'var(--ink-2)' }}>
+          <AbebeIcon n="CircleDot" size={15} />
         </div>
         <small>眼睛</small>
-        <b>{doll.eyes || '黑纽扣 x2'}</b>
+        <b>{eyes}</b>
       </div>
-      <div className="part">
-        <div className="pv">
-          <span className="date-stamp">
-            {m}.{d}
-          </span>
+      <div className="spec-cell">
+        <div className="spec-icon-box" style={{ color: 'var(--rose-deep)' }}>
+          <AbebeIcon n="Calendar" size={15} />
         </div>
         <small>诞生</small>
-        <b>{y} 年</b>
-      </div>
-    </div>
-  );
-};
-
-/* ---------------------------------------------------------------
-   5. 手账档案：牛皮纸 4 页文件夹 + 火漆碎裂动效 + Lv.5 金色满级印章
----------------------------------------------------------------- */
-const renderEntryContent = (tabIndex, archive, fabricName) => {
-  const traitColors = ['#FFE7EE', '#E1F4EC', '#EEE8FB', '#FFF3CF'];
-  const origin = archive?.origin || { paras: [], quote: '' };
-  const material = archive?.material || { rows: [], note: '' };
-  const traits = archive?.traits || { chips: [], paras: [], quirks: [] };
-  const secret = archive?.secret || { text: '', sign: '', where: '' };
-
-  if (tabIndex === 1) {
-    return (
-      <>
-        {(origin.paras || []).map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
-        {origin.quote && <div className="origin-quote">{origin.quote}</div>}
-      </>
-    );
-  }
-  if (tabIndex === 2) {
-    return (
-      <>
-        <div>
-          {(material.rows || []).map(([k, v], idx) => (
-            <div className="mat-row" key={`${k}-${idx}`}>
-              <span className="mat-k">{k}</span>
-              <span className="mat-v">{String(v || '').replace('{fabric}', fabricName)}</span>
-            </div>
-          ))}
-        </div>
-        {material.note && <p className="mat-note">{material.note}</p>}
-      </>
-    );
-  }
-  if (tabIndex === 3) {
-    return (
-      <>
-        <div className="traits">
-          {(traits.chips || []).map((c, i) => (
-            <span
-              key={`${c}-${i}`}
-              className="trait"
-              style={{ background: traitColors[i % 4], '--r': `${i % 2 ? 1.5 : -1.5}deg` }}
-            >
-              {c}
-            </span>
-          ))}
-        </div>
-        {(traits.paras || []).map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
-        {(traits.quirks || []).map(([ic, t], idx) => (
-          <div className="quirk" key={`${t}-${idx}`}>
-            <AbebeIcon n={ic} size={15} />
-            <span>{t}</span>
-          </div>
-        ))}
-      </>
-    );
-  }
-  return (
-    <>
-      <div className="secret-note">
-        <div className="secret-text">{secret.text}</div>
-        <div className="secret-sign">{secret.sign}</div>
-      </div>
-      <div className="secret-where">
-        <AbebeIcon n="Feather" size={13} />
-        {secret.where}
-      </div>
-    </>
-  );
-};
-
-const ArchiveBody = ({ req, level, initial, children }) => {
-  const unlocked = level >= req;
-  const [phase, setPhase] = useState(initial || (unlocked ? 'open' : 'locked'));
-  const prev = useRef(unlocked);
-
-  useEffect(() => {
-    if (prev.current === unlocked) return;
-    prev.current = unlocked;
-    setPhase(unlocked ? 'unlocking' : 'locking');
-  }, [unlocked]);
-
-  useEffect(() => {
-    let timer;
-    if (phase === 'unlocking') timer = setTimeout(() => setPhase('open'), 1250);
-    if (phase === 'locking') timer = setTimeout(() => setPhase('locked'), 650);
-    return () => clearTimeout(timer);
-  }, [phase]);
-
-  const crumbs = useMemo(
-    () =>
-      Array.from({ length: 8 }, (_, i) => ({
-        '--x': `${Math.cos(i) * 40 + (i % 2 ? 10 : -14)}px`,
-        '--y': `${Math.sin(i * 1.7) * 30 + 24}px`,
-        '--r': `${i * 70}deg`,
-      })),
-    [],
-  );
-
-  return (
-    <div className="entry-body">
-      {phase === 'locked' ? (
-        <div aria-hidden="true">
-          <div className="ph-line" style={{ width: '92%' }} />
-          <div className="ph-line" style={{ width: '78%' }} />
-          <div className="ph-line" style={{ width: '86%' }} />
-          <div className="ph-line" style={{ width: '54%' }} />
-        </div>
-      ) : (
-        <div
-          className={`entry-content ${phase === 'unlocking' ? 'reveal' : ''} ${
-            phase === 'locking' ? 'conceal' : ''
-          }`}
-        >
-          {children}
-        </div>
-      )}
-
-      {phase !== 'open' && (
-        <div
-          className={`seal-layer ${phase === 'unlocking' ? 'cracking' : ''} ${
-            phase === 'locking' ? 'stamping' : ''
-          }`}
-        >
-          <div className="seal-strip">羁绊达到 Lv.{req} 解锁</div>
-          <div className="wax">
-            <div className="wax-piece l">
-              <AbebeWaxSealArt />
-            </div>
-            <div className="wax-piece r">
-              <AbebeWaxSealArt />
-            </div>
-            {phase !== 'unlocking' && (
-              <div className="wax-glyph">
-                <AbebeIcon n="Heart" size={18} sw={2.4} />
-              </div>
-            )}
-          </div>
-          {phase === 'unlocking' && (
-            <div className="crumbs">
-              {crumbs.map((s, i) => (
-                <i key={i} style={s} />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
-
-export const ArchiveFolder = ({ characterName, doll, level, isRerolling, onReroll }) => {
-  const archive = doll.archive || {};
-  const [tab, setTab] = useState(() => Math.max(1, Math.min(4, level)));
-  const [initial, setInitial] = useState(null);
-  const prevLevel = useRef(level);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const old = prevLevel.current;
-    prevLevel.current = level;
-    if (level > old && level <= 4) {
-      setInitial('unlocking');
-      setTab(level);
-      ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [level]);
-
-  const meta = ENTRY_META[tab - 1];
-  const unlocked = level >= meta.req;
-  const fabricName = (FABRICS[doll.fabric] || FABRICS.coral).name;
-
-  return (
-    <section className="folder" ref={ref}>
-      <div className="sec-head">
-        <div className="sec-head-left">
-          <b>
-            <AbebeIcon n="NotebookPen" size={17} />
-            {characterName}的手账档案
-          </b>
-          <small>羁绊越深，能翻开的页就越多</small>
-        </div>
-
-        <AbebeBtn
-          className="dbg-btn"
-          style={{ height: 34, padding: '0 10px', fontSize: 11.5 }}
-          disabled={isRerolling}
-          onClick={onReroll}
-          title="重新让 TA 撰写一遍手账档案（已锁定的模式不变）"
-        >
-          <AbebeIcon n="RefreshCw" size={12} className={isRerolling ? 'spin' : ''} />
-          <span>{isRerolling ? '重写中…' : '重 roll 档案'}</span>
-        </AbebeBtn>
-      </div>
-
-      <div className="folder-tabs" role="tablist">
-        {ENTRY_META.map((m, i) => {
-          const n = i + 1;
-          const ok = level >= m.req;
-          return (
-            <button
-              key={n}
-              type="button"
-              role="tab"
-              aria-selected={tab === n}
-              className={`ftab ${tab === n ? 'on' : ''} ${ok ? '' : 'locked'}`}
-              onClick={() => {
-                setInitial(null);
-                setTab(n);
-                buzz(6);
-              }}
-            >
-              <span className="ft-no">{String(n).padStart(2, '0')}</span>
-              {m.tab}
-              {!ok && <AbebeIcon n="Lock" size={11} />}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="folder-body" role="tabpanel">
-        <article className="entry">
-          <div className="entry-head">
-            <div className="entry-titles">
-              <h4>{meta.title}</h4>
-              <span className="entry-sub">{meta.sub(characterName)}</span>
-            </div>
-            <span className={`lv-tag ${unlocked ? 'ok' : ''}`}>
-              <AbebeIcon n={unlocked ? 'LockOpen' : 'Lock'} size={11} />
-              Lv.{meta.req}
-            </span>
-          </div>
-          <ArchiveBody key={tab} req={meta.req} level={level} initial={initial}>
-            {renderEntryContent(tab, archive, fabricName)}
-          </ArchiveBody>
-        </article>
-
-        {level >= 5 ? (
-          <div className="finale">
-            <AbebeIcon n="Sparkles" size={14} className="spark" style={{ top: 10, right: 16 }} />
-            <AbebeIcon
-              n="Sparkles"
-              size={10}
-              className="spark"
-              style={{ top: 34, right: 40, animationDelay: '.6s' }}
-            />
-            <h5>
-              <AbebeIcon n="Award" size={20} />
-              满级羁绊：形影不离
-            </h5>
-            <p>{archive.finale || '它身上的每一根线头，都记得你回来的那天。'}</p>
-          </div>
-        ) : (
-          <div className="finale-hint">
-            <AbebeIcon n="Sparkles" size={14} />
-            <span>羁绊达到 Lv.5 时，文件夹最底下会出现一枚金色印章。</span>
-          </div>
-        )}
+        <b>{bornDate}</b>
       </div>
     </section>
   );
+};
+
+/* ===============================================================
+   6. 刺绣秘密档案册（双层凹凸火漆蜡印封存、碎裂解锁）
+   =============================================================== */
+export const ArchiveFolder = ({ characterName, doll, level = 1, isRerolling, onReroll }) => {
+  const [activeTab, setActiveTab] = useState('origin');
+  const [cracking, setCracking] = useState(false);
+
+  const tabs = [
+    { id: 'origin', label: '初衷', req: 1 },
+    { id: 'material', label: '材质', req: 2 },
+    { id: 'traits', label: '脾气', req: 3 },
+    { id: 'secret', label: '暗记', req: 4 },
+  ];
+
+  const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0];
+  const isUnlocked = level >= currentTab.req;
+
+  // 档案数据兜底
+  const archive = doll?.archive || {
+    origin: {
+      title: '诞生契机与初衷',
+      paras: [
+        '那天你恰好出门不在。我在台灯下对着桌上的碎布发了会儿呆，忽然想亲手缝一个能在空隙里陪我说话的小东西。',
+        '挑来挑去选了圆滚滚的小刺球。表面看起来有一圈软刺，其实捏一下就软了，很像我平时藏不住心事的时候。',
+      ],
+      quote: '初衷：在你不在身边的时刻里，替我把想念一格一格数过去。',
+    },
+    material: {
+      title: '外貌与材质手记',
+      rows: [
+        ['外皮', '选用了最柔软的一块布料，裁剪时特意避开了毛边'],
+        ['细节', '肚皮缝了淡奶色贴布，绕了三圈极细的平针脚'],
+        ['眼睛', '旧外套换下来的哑光黑纽扣，左眼稍微偏高一点点'],
+        ['填充', '云朵棉里混进了半匙晒干的洋甘菊碎'],
+      ],
+    },
+    traits: {
+      title: '性格特质与小脾气',
+      chips: ['慢热护短', '怕风怕冷', '很会装睡', '只认熟人'],
+      paras: [
+        '被冷落超过三个小时就会默默把脸转到墙角。只有你伸手摸它的头顶，才会重新偏回来看你。',
+      ],
+    },
+    secret: {
+      title: '缝在底部的私密暗记',
+      text: '如果哪天你把小刺球翻过来仔细看，会在洗标背面摸到我偷偷多打的一个双结。见不到面的日子里，我也有好好照顾自己，所以你也要。',
+      sign: `${characterName || 'TA'}，灯下落款`,
+    },
+    finale: '它身上的每一道针脚，都记得你每次推门回来的脚步声。',
+  };
+
+  const handleWaxClick = () => {
+    buzz(18);
+    setCracking(true);
+    setTimeout(() => setCracking(false), 700);
+  };
+
+  return (
+    <section className="pearl-card" aria-label="手账秘密档案">
+      <div className="archive-head">
+        <b>
+          <AbebeIcon n="BookOpen" size={16} />
+          <span>{characterName}的手账档案</span>
+        </b>
+        <small>羁绊加深，蜡封开启</small>
+      </div>
+
+      <div className="archive-tabs">
+        {tabs.map((t, idx) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`a-tab ${activeTab === t.id ? 'on' : ''}`}
+            onClick={() => {
+              setActiveTab(t.id);
+              buzz(6);
+            }}
+          >
+            <span>0{idx + 1}</span>
+            <span>{t.label}</span>
+            {level < t.req && <AbebeIcon n="Lock" size={10} />}
+          </button>
+        ))}
+      </div>
+
+      <div className="archive-sheet">
+        <div className="archive-sheet-head">
+          <h4>{archive[currentTab.id]?.title || currentTab.label}</h4>
+          <span className={`lv-pill ${isUnlocked ? 'ok' : ''}`}>
+            <AbebeIcon n={isUnlocked ? 'Unlock' : 'Lock'} size={10} />
+            <span>Lv.{currentTab.req}</span>
+          </span>
+        </div>
+
+        {isUnlocked ? (
+          <div>
+            {currentTab.id === 'origin' && (
+              <div className="archive-prose">
+                {(archive.origin?.paras || []).map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+                {archive.origin?.quote && <div className="quote-box">{archive.origin.quote}</div>}
+              </div>
+            )}
+
+            {currentTab.id === 'material' && (
+              <div>
+                {(archive.material?.rows || []).map(([k, v], i) => (
+                  <div key={i} className="mat-item">
+                    <b>{k}</b>
+                    <span>{v}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {currentTab.id === 'traits' && (
+              <div className="archive-prose">
+                <div className="trait-row">
+                  {(archive.traits?.chips || []).map((c, i) => (
+                    <span key={i} className="trait-chip">
+                      {c}
+                    </span>
+                  ))}
+                </div>
+                {(archive.traits?.paras || []).map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
+            )}
+
+            {currentTab.id === 'secret' && (
+              <div className="archive-prose">
+                <p style={{ fontStyle: 'italic', whiteSpace: 'pre-line' }}>
+                  {archive.secret?.text}
+                </p>
+                {archive.secret?.sign && (
+                  <div style={{ textAlign: 'right', marginTop: '10px', color: 'var(--ink-2)', fontStyle: 'italic' }}>
+                    —— {archive.secret.sign}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="sealed-overlay">
+            <div className="blur-lines" aria-hidden="true">
+              <i style={{ width: '92%' }} />
+              <i style={{ width: '76%' }} />
+              <i style={{ width: '84%' }} />
+            </div>
+            <div className="wax-ribbon-wrap">
+              <div className="silk-ribbon">羁绊达到 Lv.{currentTab.req} 揭开蜡封</div>
+              <button
+                type="button"
+                className={`wax-seal-btn ${cracking ? 'cracking' : ''}`}
+                title="点击火漆蜡印"
+                onClick={handleWaxClick}
+              >
+                <AbebeWaxSealArt glyph={currentTab.req >= 4 ? 'needle' : 'paw'} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {level >= 5 && (
+        <div className="finale-foil">
+          <AbebeIcon n="Award" size={17} />
+          <div>
+            <b>满级金印 · 形影不离</b>
+            <br />
+            {archive.finale || '它身上的每一道针脚，都记得你每次推门回来的脚步声。'}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
+
+/* ===============================================================
+   7. 此刻便利贴 & 小票机入口卡片
+   =============================================================== */
+export const NowNote = ({ doll, latestLog, onOpen }) => {
+  const dollName = doll?.dollName || '阿贝贝';
+
+  return (
+    <button
+      type="button"
+      className="dispenser-dock"
+      onClick={onOpen}
+      aria-label="查看阿贝贝的小票机"
+    >
+      <div className="mini-dispenser-icon" aria-hidden="true">
+        <div className="mini-slot-body" />
+        <div className="mini-receipt-peek">
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+      <div className="dock-info">
+        <div className="dock-title-row">
+          <b>阿贝贝的小票机</b>
+          {latestLog?.unread && <span className="unread-pill">新记录</span>}
+        </div>
+        <div className="dock-preview">
+          {latestLog ? `${latestLog.time} · ${latestLog.action}` : `你不在的时候，${dollName}在默默想念`}
+        </div>
+      </div>
+      <span className="dock-arrow">
+        <AbebeIcon n="ChevronRight" size={18} />
+      </span>
+    </button>
+  );
+};
+
+export const LogCard = ({ logCount = 0, unreadCount = 0, onOpen }) => {
+  return null; // 与 NowNote 优雅合并为日系小票机入口
 };

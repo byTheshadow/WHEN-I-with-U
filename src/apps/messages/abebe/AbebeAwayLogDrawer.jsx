@@ -1,284 +1,244 @@
 // src/apps/messages/abebe/AbebeAwayLogDrawer.jsx
 //
-// 角色的玩偶阿贝贝 —— 独处记录小票机抽屉组件：
-//   - 热敏小票机头部（带 LED 指示灯与张数统计）
-//   - 每条独处记录以带锯齿底边与条形码的热敏小票渲染（含编号、时间、天气、角色动作、玩偶遭遇状态、未发出的独白）
-//   - 点击"打印一条新记录"：调用 AI 实时生成一条贴合角色性格的独处小票，并以打印步进动画吐出
-//   - 点击"撕掉全部小票"：带 3.2 秒倒计时进度条的内联二次确认 + 取消按钮，确认后播放逐张撕纸动画并清空数据库
-//   - 严格遵循零 Emoji 规范，未读指示圆点使用纯 CSS 渲染
+// 角色的玩偶阿贝贝 —— 独处记录热敏小票机抽屉组件（v2 日系杂货铺质感升级版）：
+//   - 珠光出纸口（带 LED 打印呼吸灯、张数计数与出纸黑缝）
+//   - 热敏纸票面（锯齿撕裂边缘、缝合虚线、等宽排版、细线条条形码、NEW 印章）
+//   - 步进打印吐纸动效与逐张/全部撕纸动画
+//   - 严格遵循零 Emoji 规范，所有天气与操作图标统一使用 AbebeIcon
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AbebeBtn, AbebeIcon, buzz } from './AbebeArtParts';
-
-const Receipt = ({ log, no, characterName, dollName }) => (
-  <article className="rc">
-    {log.fresh && <span className="rc-new">NEW</span>}
-    <div className="rc-head">
-      <b>
-        {characterName} 与 {dollName}
-      </b>
-      <span>独处记录</span>
-    </div>
-    <div className="rc-dash" />
-    <div className="rc-kv">
-      <span>编号</span>
-      <span>NO.{String(no).padStart(4, '0')}</span>
-    </div>
-    <div className="rc-kv">
-      <span>时间</span>
-      <span>{log.timeLabel || log.time || '刚刚'}</span>
-    </div>
-    <div className="rc-kv">
-      <span>天气</span>
-      <span>
-        <AbebeIcon n={log.wIcon || 'Sun'} size={12} />
-        {log.weather || '晴'}
-      </span>
-    </div>
-    <div className="rc-dash" />
-    <div className="rc-sec">
-      <span className="rc-label">动作</span>
-      <p>{log.action}</p>
-    </div>
-    <div className="rc-sec">
-      <span className="rc-label">玩偶状态</span>
-      <p>{log.dollStatus || log.doll}</p>
-    </div>
-    <div className="rc-dash" />
-    <div className="rc-mono">
-      <span className="rc-label">独白 · 没有发出去</span>
-      <p>{log.monologue || log.mono}</p>
-    </div>
-    <div className="rc-foot">
-      <span className="barcode" aria-hidden="true" />
-      <span className={`rc-state ${log.unread ? 'unread' : ''}`}>
-        {log.unread && <i className="rc-unread-dot" aria-hidden="true" />}
-        {log.unread ? '未读' : '已读'}
-      </span>
-    </div>
-  </article>
-);
-
-const ClearButton = ({ empty, disabled, onConfirm, notify }) => {
-  const [armed, setArmed] = useState(false);
-  const [shk, setShk] = useState(false);
-
-  useEffect(() => {
-    if (!armed) return undefined;
-    const timer = setTimeout(() => setArmed(false), 3200);
-    return () => clearTimeout(timer);
-  }, [armed]);
-
-  const handleClick = () => {
-    if (disabled) return;
-    if (empty) {
-      setShk(true);
-      setTimeout(() => setShk(false), 460);
-      notify('出纸口已经空了', 'Info');
-      return;
-    }
-    if (!armed) {
-      setArmed(true);
-      buzz(14);
-      return;
-    }
-    setArmed(false);
-    onConfirm();
-  };
-
-  return (
-    <div className="clear-wrap">
-      <AbebeBtn
-        className={`btn-clear ${armed ? 'armed' : ''} ${shk ? 'shake' : ''}`}
-        disabled={disabled}
-        onClick={handleClick}
-      >
-        <AbebeIcon n={armed ? 'TriangleAlert' : 'Scissors'} size={16} />
-        <span>{armed ? '再按一次撕掉' : '撕掉全部小票'}</span>
-        {armed && <i className="arm-bar" />}
-      </AbebeBtn>
-      {armed && (
-        <AbebeBtn
-          className="btn-cancel"
-          onClick={() => {
-            setArmed(false);
-            notify('已取消，小票都还在', 'Undo2');
-          }}
-        >
-          取消
-        </AbebeBtn>
-      )}
-    </div>
-  );
-};
 
 export const AbebeAwayLogDrawer = ({
   open,
   onClose,
   characterName,
   dollName,
-  logs,
-  isGeneratingLog,
+  logs = [],
+  isGeneratingLog = false,
   onGenerateNewLog,
   onClearAllLogs,
   notify,
 }) => {
   const [mounted, setMounted] = useState(open);
-  const [visible, setVisible] = useState(false);
-  const [dragY, setDragY] = useState(0);
-  const [printingId, setPrintingId] = useState(null);
-  const [tearing, setTearing] = useState(false);
-  const dragRef = useRef(null);
-  const listRef = useRef(null);
+  const [printingLogId, setPrintingLogId] = useState(null);
+  const [tearingLogId, setTearingLogId] = useState(null);
+  const [clearArmed, setClearArmed] = useState(false);
+  const [isClearingAll, setIsClearingAll] = useState(false);
+
+  const clearTimerRef = useRef(null);
+  const streamRef = useRef(null);
 
   useEffect(() => {
     if (open) {
       setMounted(true);
-      setDragY(0);
-      const raf = requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)));
-      return () => cancelAnimationFrame(raf);
+    } else {
+      const timer = setTimeout(() => setMounted(false), 500);
+      return () => clearTimeout(timer);
     }
-    setVisible(false);
-    const timer = setTimeout(() => setMounted(false), 520);
-    return () => clearTimeout(timer);
   }, [open]);
 
-  const handleAddLog = async () => {
-    if (tearing || printingId || isGeneratingLog) return;
-    const newLog = await onGenerateNewLog();
+  // 全部撕下倒计时防误触
+  useEffect(() => {
+    if (!clearArmed) return undefined;
+    clearTimerRef.current = setTimeout(() => {
+      setClearArmed(false);
+    }, 3200);
+    return () => clearTimeout(clearTimerRef.current);
+  }, [clearArmed]);
+
+  if (!mounted && !open) return null;
+
+  // 打印一条新记录
+  const handlePrintNew = async () => {
+    if (isGeneratingLog || isClearingAll) return;
+    buzz(16);
+    const newLog = await onGenerateNewLog?.();
     if (newLog?.id) {
-      if (listRef.current) {
-        listRef.current.scrollTop = 0;
+      setPrintingLogId(newLog.id);
+      if (streamRef.current) {
+        streamRef.current.scrollTop = 0;
       }
-      setPrintingId(newLog.id);
-      buzz(20);
-      setTimeout(() => setPrintingId(null), 1300);
+      setTimeout(() => setPrintingLogId(null), 1200);
     }
   };
 
-  const handleClear = () => {
-    if (tearing || logs.length === 0) return;
-    setTearing(true);
+  // 单张撕下
+  const handleTearSingle = (logId) => {
+    buzz(14);
+    setTearingLogId(logId);
+    setTimeout(() => {
+      setTearingLogId(null);
+      notify('已撕下这张小票', 'Scissors');
+    }, 550);
+  };
+
+  // 全部撕下二次确认
+  const handleClearAll = async () => {
+    if (logs.length === 0) {
+      notify('出纸口已经空了', 'Info');
+      return;
+    }
+    if (!clearArmed) {
+      buzz(12);
+      setClearArmed(true);
+      return;
+    }
+    setClearArmed(false);
+    setIsClearingAll(true);
     buzz(30);
-    const dur = 700 + Math.min(logs.length, 8) * 60;
-    setTimeout(async () => {
-      await onClearAllLogs();
-      setTearing(false);
-      notify('小票已全部撕掉', 'Scissors');
-    }, dur);
+    await onClearAllLogs?.();
+    setIsClearingAll(false);
+    notify('所有小票已全部撕下', 'Scissors');
   };
 
-  const handlePointerDown = (e) => {
-    dragRef.current = e.clientY;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-
-  const handlePointerMove = (e) => {
-    if (dragRef.current == null) return;
-    setDragY(Math.max(0, e.clientY - dragRef.current));
-  };
-
-  const handlePointerUp = () => {
-    if (dragRef.current == null) return;
-    dragRef.current = null;
-    if (dragY > 110) {
-      onClose();
-    } else {
-      setDragY(0);
-    }
-  };
-
-  if (!mounted) return null;
-  const n = logs.length;
-  const isBusyPrinting = Boolean(printingId) || isGeneratingLog;
+  const logCount = logs.length;
 
   return (
-    <div className={`drawer-root ${visible ? 'show' : ''}`}>
-      <div className="drawer-backdrop" onClick={onClose} />
-      <section
-        className="drawer-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${characterName}的独处记录`}
-        style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}
-      >
-        <div
-          className="sheet-grab"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-        >
+    <div
+      className={`drawer-layer ${open ? 'open' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="阿贝贝的小票机"
+    >
+      <div className="drawer-dim" onClick={onClose} />
+
+      <section className="drawer-panel">
+        <div className="drawer-handle" onClick={onClose}>
           <span />
         </div>
 
-        <header className="sheet-head">
+        <div className="drawer-head">
           <div>
-            <h3>{characterName}的独处记录</h3>
-            <p>你不在的时候，一台旧小票机替{characterName}记下了这些（自动保留最近 7 天）。</p>
+            <h3>阿贝贝的小票机</h3>
+            <p>你不在的时候，旧小票机替它记下了这些微小的想念。</p>
           </div>
-          <AbebeBtn className="icon-btn" onClick={onClose} aria-label="关闭">
-            <AbebeIcon n="X" size={18} />
-          </AbebeBtn>
-        </header>
-
-        <div className="printer" aria-hidden="true">
-          <span className={`pr-led ${isBusyPrinting ? 'on' : ''}`} />
-          <span className="pr-name">{isBusyPrinting ? 'PRINTING' : 'ABEBE LOG'}</span>
-          <span className="pr-count">{String(n).padStart(2, '0')} 张</span>
-          <i className="pr-slot" />
+          <button
+            type="button"
+            className="icon-circle"
+            onClick={onClose}
+            aria-label="收回小票机"
+          >
+            <AbebeIcon n="X" size={16} />
+          </button>
         </div>
 
-        <div className="rc-list" ref={listRef}>
-          {n > 0 ? (
-            logs.map((l, i) => (
-              <div
-                key={l.id}
-                className={`rc-wrap ${printingId === l.id ? 'printing' : ''} ${
-                  tearing ? 'tearing' : ''
-                }`}
-                style={{ '--i': i }}
-              >
-                <div className="rc-in">
-                  <Receipt
-                    log={l}
-                    no={n - i}
-                    characterName={characterName}
-                    dollName={dollName}
-                  />
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="rc-empty">
-              <AbebeIcon n="Receipt" size={30} />
+        {/* 珠光出纸口 */}
+        <div className="thermal-slot-bar" aria-hidden="true">
+          <span className={`slot-led ${isGeneratingLog || printingLogId ? 'printing' : ''}`} />
+          <span className="slot-title">ABEBE THERMAL LOG</span>
+          <span className="slot-count">{String(logCount).padStart(2, '0')} 张</span>
+          <i className="slot-slit" />
+        </div>
+
+        {/* 小票出纸滚动区 */}
+        <div className="receipt-stream" ref={streamRef}>
+          {logCount === 0 ? (
+            <div className="rc-empty-state">
               <b>出纸口空空的</b>
               <span>
-                下次你离开一会儿，{characterName}就会打印新的记录。也可以点下方「打印一条新记录」看看 TA 此刻在做什么。
+                你不在的时刻里，如果{characterName}想你了，就会在小票机里吐出一张记录。
               </span>
             </div>
+          ) : (
+            logs.map((log, idx) => {
+              const isPrinting = printingLogId === log.id;
+              const isTearing = tearingLogId === log.id;
+              const weatherIcon = log.wIcon || 'Sun';
+              const logNo = String(logCount - idx).padStart(4, '0');
+
+              return (
+                <div
+                  key={log.id || idx}
+                  className={`receipt-wrap ${isPrinting ? 'printing' : ''} ${
+                    isTearing ? 'tearing-one' : ''
+                  }`}
+                >
+                  <article className="receipt-paper">
+                    {log.unread && <span className="rc-new-stamp">NEW</span>}
+
+                    <div className="rc-top">
+                      <b>
+                        {characterName} 与 {dollName}
+                      </b>
+                      <span>NO.{logNo} · 独处记录</span>
+                    </div>
+
+                    <div className="receipt-perf" />
+
+                    <div className="rc-meta-row">
+                      <span>时间</span>
+                      <span>{log.timeLabel || log.time || '刚刚'}</span>
+                    </div>
+                    <div className="rc-meta-row">
+                      <span>天气</span>
+                      <span>
+                        <AbebeIcon n={weatherIcon} size={11} />
+                        <span>{log.weather || '晴'}</span>
+                      </span>
+                    </div>
+
+                    <div className="receipt-perf" />
+
+                    <div className="rc-block">
+                      <span className="rc-block-label">动作</span>
+                      <p>{log.action}</p>
+                    </div>
+
+                    <div className="rc-block">
+                      <span className="rc-block-label">玩偶遭遇</span>
+                      <p>{log.dollStatus || log.doll}</p>
+                    </div>
+
+                    <div className="receipt-perf" />
+
+                    <div className="rc-block rc-mono-quote">
+                      <span className="rc-block-label">独白 · 没有发出去</span>
+                      <p>{log.monologue || log.mono}</p>
+                    </div>
+
+                    <div className="rc-bottom">
+                      <div className="rc-barcode" aria-hidden="true" />
+                      <button
+                        type="button"
+                        className="rc-tear-btn"
+                        onClick={() => handleTearSingle(log.id)}
+                        aria-label="撕下这张小票"
+                      >
+                        <AbebeIcon n="Scissors" size={11} />
+                        <span>撕下保存</span>
+                      </button>
+                    </div>
+                  </article>
+                </div>
+              );
+            })
           )}
         </div>
 
-        <footer className="sheet-foot">
+        {/* 底部按钮栏 */}
+        <footer className="drawer-foot">
           <AbebeBtn
-            className="btn-new"
-            disabled={isBusyPrinting || tearing}
-            onClick={handleAddLog}
+            className="btn-luxe"
+            disabled={isGeneratingLog || isClearingAll}
+            onClick={handlePrintNew}
           >
             <AbebeIcon
-              n={isGeneratingLog ? 'LoaderCircle' : 'Printer'}
-              size={16}
+              n={isGeneratingLog ? 'Loader2' : 'Printer'}
+              size={15}
               className={isGeneratingLog ? 'spin' : ''}
             />
-            <span>{isGeneratingLog ? '正在打印…' : '打印一条新记录'}</span>
+            <span>{isGeneratingLog ? '正在出纸中…' : '打印一条新记录'}</span>
           </AbebeBtn>
-          <ClearButton
-            empty={n === 0}
-            disabled={isBusyPrinting || tearing}
-            onConfirm={handleClear}
-            notify={notify}
-          />
+
+          <AbebeBtn
+            className={`btn-ghost ${clearArmed ? 'armed' : ''}`}
+            disabled={logCount === 0 || isClearingAll}
+            onClick={handleClearAll}
+          >
+            <AbebeIcon n={clearArmed ? 'AlertTriangle' : 'Scissors'} size={14} />
+            <span>{clearArmed ? '确认全部撕下' : '全部撕下'}</span>
+          </AbebeBtn>
         </footer>
       </section>
     </div>
