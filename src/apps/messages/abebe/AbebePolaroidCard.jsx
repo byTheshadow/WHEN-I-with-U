@@ -183,7 +183,7 @@ export const BirthCeremony = ({ characterName, onRequestBirth, onCompleteReveal,
     setStage('sew');
     setProgress(0);
 
-    // 同步发起后台 AI 捏偶生成与前端缝制进度动画
+    // 同步发起后台 AI 捏偶生成与前端 3.8 秒环形缝制动画
     const minAnimationMs = 3800;
     const startTime = performance.now();
     let aiDone = false;
@@ -198,28 +198,32 @@ export const BirthCeremony = ({ characterName, onRequestBirth, onCompleteReveal,
         aiDone = true;
       });
 
-    const tick = (now) => {
-      if (!mountedRef.current) return;
-      const elapsed = now - startTime;
-      const baseRatio = elapsed / minAnimationMs;
-      // 若动画到 92% 时 AI 还在返回中，缓缓停在 92% 等 AI 返回；AI 一返回立刻冲到 100%
-      const nextProgress = aiDone
-        ? Math.min(1, Math.max(baseRatio, 0.94 + (elapsed % 600) / 600))
-        : Math.min(0.92, baseRatio);
+    // 先完整播放 3.8 秒环形一针一针缝制动画（确保无论 AI 多快返回，缝制动画都能一帧不落地完整展示）
+    await new Promise((resolve) => {
+      const tick = (now) => {
+        if (!mountedRef.current) {
+          resolve();
+          return;
+        }
+        const elapsed = Math.max(0, now - startTime);
+        const ratio = Math.min(1, elapsed / minAnimationMs);
 
-      setProgress(nextProgress);
+        // 若 3.8 秒到了但 AI 还在请求中，停在 94% 等待 AI 返回；否则平滑推进到 100%
+        const displayProgress = !aiDone && ratio >= 0.94 ? 0.94 : ratio;
+        setProgress(displayProgress);
 
-      if (nextProgress < 1 || !aiDone) {
-        rafRef.current = requestAnimationFrame(tick);
-      }
-    };
+        if (ratio < 1) {
+          rafRef.current = requestAnimationFrame(tick);
+        } else {
+          resolve();
+        }
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    });
 
-    rafRef.current = requestAnimationFrame(tick);
-    await aiPromise;
-
-    const remainingWait = Math.max(0, minAnimationMs - (performance.now() - startTime));
-    if (remainingWait > 0) {
-      await wait(remainingWait);
+    // 如果 3.8 秒动画走完后 AI 还没返回，继续等 AI 返回后再冲到 100%
+    if (!aiDone) {
+      await aiPromise;
     }
 
     if (rafRef.current) {
@@ -228,7 +232,7 @@ export const BirthCeremony = ({ characterName, onRequestBirth, onCompleteReveal,
     }
     if (!mountedRef.current) return;
     setProgress(1);
-    await wait(320);
+    await wait(380);
     if (!mountedRef.current) return;
 
     if (generatedRecord) {
