@@ -36,6 +36,7 @@ Phone,
     Shirt,
   Music2,
   Lock,
+  Scissors,
 } from 'lucide-react';
 
 import {
@@ -259,6 +260,8 @@ const PixelClosetPage = lazy(() => import('../pixelDoll/PixelClosetPage'));
 // true 时才会挂载（挂载判断本身不 import 这个文件夹，见下面的 useEffect），
 // 同样懒加载。
 const PixelDollWidget = lazy(() => import('../pixelDoll/PixelDollWidget'));
+// 角色的玩偶阿贝贝，同样只有用户点开 🐾 更多入口里的入口才懒加载
+const AbebePage = lazy(() => import('./abebe/AbebePage'));
 
 export const ChatRoom = ({
   chatId,
@@ -373,6 +376,7 @@ const [showCompanionPage, setShowCompanionPage] = useState(false);
     const [showCharacterArea, setShowCharacterArea] = useState(false);
   const [showHarp, setShowHarp] = useState(false);
   const [showPixelCloset, setShowPixelCloset] = useState(false);
+  const [showAbebe, setShowAbebe] = useState(false);
   // 挂件要不要出现：只读 pixelDollProfiles.widgetEnabled 这一个字段（见下面
   // 的 useEffect），不 import pixelDoll 文件夹，所以这个聊天没开通衣橱时
   // 完全没有额外开销。
@@ -1425,6 +1429,8 @@ void openChatAndMarkMessagesAsRead();
        showChallengeBoard,
   showCharacterArea,
   showHarp,
+  showPixelCloset,
+  showAbebe,
   activeOfflineSessionId,
 ]);
 
@@ -1458,6 +1464,11 @@ void openChatAndMarkMessagesAsRead();
     showMemoirPage,
     showCharacterDiy,
     showParcelPage,
+    showChallengeBoard,
+    showCharacterArea,
+    showHarp,
+    showPixelCloset,
+    showAbebe,
     activeOfflineSessionId,
   ]);
 
@@ -2316,6 +2327,21 @@ const handleCancelAiResponse = () => {
     );
   }
 
+  if (showAbebe) {
+    return (
+      <Suspense fallback={null}>
+        <AbebePage
+          chatId={chatId}
+          character={character}
+          onBack={() => {
+            hasScrolledToLatestRef.current = false;
+            setShowAbebe(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
 
 
   return (
@@ -2647,6 +2673,18 @@ const handleCancelAiResponse = () => {
                       >
                         <Music2 className="h-4 w-4" />
                         <span>星光小竖琴</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowTopMenu(false);
+                          setShowAbebe(true);
+                        }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
+                      >
+                        <Scissors className="h-4 w-4" />
+                        <span>阿贝贝</span>
                       </button>
                     </div>
                   </>

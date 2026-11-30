@@ -50,6 +50,7 @@ import { buildCompanionStatusPromptBlock } from '../apps/companion/companionStat
 import { buildBubbleStylePromptNote, applyBubbleStyleDirective } from '../apps/messages/bubbleStyleDirective';
 import { buildPrivateAreaPromptNote, applyPrivateAreaDirective } from '../apps/characterArea/privateAreaDirective';
 import { buildPrivateAreaInjectionBlock } from '../apps/characterArea/characterAreaInjection';
+import { buildAbebePromptContext } from '../apps/messages/abebe/abebeContextService';
 import { buildCharacterPlacePromptNote, applyCharacterPlaceDirective } from '../apps/location/characterPlaceDirective';
 import { runCharacterPlaceSession } from '../apps/location/characterPlaceSession';
 import {
@@ -1749,7 +1750,7 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
 【用户设定 (User Notes)】：
 - 用户称呼：${userName}
 - 用户专属人设背景：${userPersona}
-${companionStatusBlock}${await buildPrivateAreaInjectionBlock(chatId)}
+${companionStatusBlock}${await buildPrivateAreaInjectionBlock(chatId)}${await buildAbebePromptContext(chatId)}
 
 ${worldBooksText}
 ${keywordWorldBookText}

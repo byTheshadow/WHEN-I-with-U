@@ -94,6 +94,11 @@ import {
   stopGlobalChatScheduler,
 } from './services/globalChatScheduler';
 
+import {
+  startAbebeScheduler,
+  stopAbebeScheduler,
+} from './apps/messages/abebe/abebeScheduler';
+
 import CallOverlayHost from './apps/messages/call/CallOverlayHost';
 import { useActiveCall } from './hooks/useActiveCall';
 
@@ -495,6 +500,7 @@ const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
     startGlobalChatScheduler();
 
       startArchiveScheduler();
+    startAbebeScheduler();
 
     void syncWorkflowsToServer();
     void pullWorkflowRunStatusFromServer();
@@ -511,6 +517,7 @@ const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
         stopOfflineCountdownLockscreenScheduler();
     stopGlobalChatScheduler();
        stopArchiveScheduler();
+    stopAbebeScheduler();
   };
 }, []);
 

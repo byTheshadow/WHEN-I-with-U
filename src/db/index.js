@@ -5200,4 +5200,12 @@ db.version(115).stores({
   focusSessions: '++id, status, startedAt, dayKey',
 });
 
+// 角色的玩偶阿贝贝（src/apps/messages/abebe/）：
+//   - abebeDolls：每个聊天窗口最多一行（&chatId 唯一索引），存玩偶设定、锁定模式、照片、手账档案。
+//   - abebeLogs：角色独处时与阿贝贝的互动小票记录，按 [chatId+timestamp] 查最近记录并自动清理 7 天前数据。
+db.version(116).stores({
+  abebeDolls: '++id, &chatId, characterId, mode, dollName, updatedAt',
+  abebeLogs: '++id, chatId, characterId, timestamp, [chatId+timestamp]',
+});
+
 export default db;
