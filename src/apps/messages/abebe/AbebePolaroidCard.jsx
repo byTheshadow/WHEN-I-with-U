@@ -10,6 +10,7 @@
 //   - NowNote & LogCard：独处记录便利贴与小票机入口
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AbebeBtn,
   AbebeIcon,
@@ -29,13 +30,15 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 /* ===============================================================
-   1. 右上角细绳垂挂的双面玩具吊牌（独立 3D 翻转）
+   1. 右上角细绳垂挂的双面玩具吊牌（点击弹出放大特写浮层，支持3D翻转与完整滚动阅读）
    =============================================================== */
 export const HangTag = ({ characterName, doll, bondLevel = 1, isBorn = false }) => {
+  const [expanded, setExpanded] = useState(false);
   const [flipped, setFlipped] = useState(false);
 
   const tag = doll?.tag || {
     brand: `${characterName || 'TA'} · ATELIER`,
+    en: 'HANDMADE STUDIO',
     bio: '喜欢晒过午后的毛毯，不喜欢被单独留在窗台吹风。',
     care: [
       ['Droplets', '低于 30°C 轻柔手洗'],
@@ -46,63 +49,183 @@ export const HangTag = ({ characterName, doll, bondLevel = 1, isBorn = false }) 
   };
 
   const dollName = isBorn && doll?.dollName ? doll.dollName : `${characterName || 'TA'}的阿贝贝`;
+  const fullCareList = Array.isArray(tag.care) ? tag.care : [];
 
-  const toggle = (e) => {
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setExpanded(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [expanded]);
+
+  const openModal = (e) => {
+    e?.stopPropagation?.();
+    setExpanded(true);
+    buzz(10);
+  };
+
+  const closeModal = (e) => {
+    e?.stopPropagation?.();
+    setExpanded(false);
+    buzz(6);
+  };
+
+  const toggleFlip = (e) => {
     e?.stopPropagation?.();
     setFlipped((f) => !f);
     buzz(8);
   };
 
-  return (
-    <div className="hangtag-anchor">
-      <svg className="hangtag-cord" viewBox="0 0 104 58" fill="none" aria-hidden="true">
-        <path d="M52 6 C46 18, 56 32, 52 50" stroke="#D2B09C" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M52 6 C58 18, 48 34, 52 50" stroke="#E8CFC0" strokeWidth="1" strokeLinecap="round" />
-      </svg>
-      <div className="hangtag-perspective">
-        <div
-          className={`hangtag-card ${flipped ? 'flipped' : ''}`}
-          role="button"
-          tabIndex={0}
-          aria-label={flipped ? '翻回吊牌正面' : '翻看吊牌背面的养护须知'}
-          onClick={toggle}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggle(e);
-            }
-          }}
-        >
-          {/* 正面 */}
-          <div className="hangtag-face" aria-hidden={flipped}>
-            <i className="hangtag-hole" />
-            <div className="ht-brand">{tag.brand}</div>
-            <div className="ht-name">{dollName}</div>
-            <div className="ht-bio">{isBorn ? tag.bio : '还躺在针线篮里，等着被缝出来。'}</div>
-            <div className="ht-ribbon">
-              <span>{isBorn ? `Lv.${bondLevel} 伴生` : '待缝制'}</span>
-              <AbebeIcon n="RotateCw" size={10} />
-            </div>
-          </div>
+  const expandedModal =
+    expanded && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            className="abebe-root hangtag-zoom-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${dollName}的手作吊牌详情`}
+            onClick={closeModal}
+          >
+            <div className="hangtag-zoom-stage" onClick={(e) => e.stopPropagation()}>
+              <div className="hangtag-zoom-perspective">
+                <div
+                  className={`hangtag-card hangtag-zoom-card ${flipped ? 'flipped' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={flipped ? '翻回吊牌正面' : '翻看吊牌背面养护须知'}
+                  onClick={toggleFlip}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleFlip(e);
+                    }
+                  }}
+                >
+                  {/* 放大版正面 */}
+                  <div className="hangtag-face hangtag-zoom-face" aria-hidden={flipped}>
+                    <i className="hangtag-hole hangtag-zoom-hole" />
+                    <div className="ht-zoom-scroll">
+                      <div className="ht-zoom-brand">{tag.brand}</div>
+                      {tag.en && <div className="ht-zoom-en">{tag.en}</div>}
+                      <div className="ht-zoom-name">{dollName}</div>
+                      <div className="ht-zoom-divider" />
+                      <p className="ht-zoom-bio">
+                        {isBorn ? tag.bio : '还躺在针线篮里，等着被缝出来。'}
+                      </p>
+                    </div>
+                    <div className="ht-ribbon ht-zoom-ribbon">
+                      <span>{isBorn ? `Lv.${bondLevel} 伴生` : '待缝制'}</span>
+                      <span className="ht-zoom-flip-hint">
+                        <AbebeIcon n="RotateCw" size={11} />
+                        <span>轻点翻看背面</span>
+                      </span>
+                    </div>
+                  </div>
 
-          {/* 背面 */}
-          <div className="hangtag-face hangtag-back" aria-hidden={!flipped}>
-            <i className="hangtag-hole" />
-            <div className="ht-care-title">养护须知</div>
-            {(tag.care || []).slice(0, 3).map(([ic, tx], index) => (
-              <div className="ht-care-row" key={`${tx}-${index}`}>
-                <AbebeIcon n={ic} size={10} />
-                <span>{tx}</span>
+                  {/* 放大版背面 */}
+                  <div className="hangtag-face hangtag-back hangtag-zoom-face" aria-hidden={!flipped}>
+                    <i className="hangtag-hole hangtag-zoom-hole" />
+                    <div className="ht-zoom-scroll ht-zoom-scroll-back">
+                      <div className="ht-zoom-care-title">养护须知</div>
+                      <div className="ht-zoom-care-list">
+                        {fullCareList.map(([ic, tx], index) => (
+                          <div className="ht-zoom-care-row" key={`${tx}-${index}`}>
+                            <span className="ht-zoom-care-ico">
+                              <AbebeIcon n={ic} size={13} />
+                            </span>
+                            <span>{tx}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="ht-ribbon ht-zoom-ribbon">
+                      <span>{tag.serial || 'NO. 2026-01'}</span>
+                      <span className="ht-zoom-flip-hint">
+                        <AbebeIcon n="RotateCw" size={11} />
+                        <span>轻点翻回正面</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
-            ))}
-            <div className="ht-ribbon">
-              <span>{tag.serial || 'NO. 2026-01'}</span>
-              <AbebeIcon n="RotateCw" size={10} />
+
+              <div className="hangtag-zoom-actions">
+                <button type="button" className="ht-zoom-btn" onClick={toggleFlip}>
+                  <AbebeIcon n="RotateCw" size={13} />
+                  <span>{flipped ? '翻回正面' : '翻看养护须知'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="ht-zoom-close"
+                  onClick={closeModal}
+                  aria-label="关闭吊牌详情"
+                >
+                  <AbebeIcon n="X" size={15} />
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
+  return (
+    <>
+      <div className="hangtag-anchor">
+        <svg className="hangtag-cord" viewBox="0 0 104 58" fill="none" aria-hidden="true">
+          <path d="M52 6 C46 18, 56 32, 52 50" stroke="#D2B09C" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M52 6 C58 18, 48 34, 52 50" stroke="#E8CFC0" strokeWidth="1" strokeLinecap="round" />
+        </svg>
+        <div className="hangtag-perspective">
+          <div
+            className={`hangtag-card ${flipped ? 'flipped' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label="点击放大查看完整手作吊牌"
+            onClick={openModal}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openModal(e);
+              }
+            }}
+          >
+            {/* 正面 */}
+            <div className="hangtag-face" aria-hidden={flipped}>
+              <i className="hangtag-hole" />
+              <div className="ht-brand">{tag.brand}</div>
+              <div className="ht-name">{dollName}</div>
+              <div className="ht-bio">{isBorn ? tag.bio : '还躺在针线篮里，等着被缝出来。'}</div>
+              <div className="ht-ribbon">
+                <span>{isBorn ? `Lv.${bondLevel} 伴生` : '待缝制'}</span>
+                <AbebeIcon n="RotateCw" size={10} />
+              </div>
+            </div>
+
+            {/* 背面 */}
+            <div className="hangtag-face hangtag-back" aria-hidden={!flipped}>
+              <i className="hangtag-hole" />
+              <div className="ht-care-title">养护须知</div>
+              {fullCareList.slice(0, 3).map(([ic, tx], index) => (
+                <div className="ht-care-row" key={`${tx}-${index}`}>
+                  <AbebeIcon n={ic} size={10} />
+                  <span>{tx}</span>
+                </div>
+              ))}
+              <div className="ht-ribbon">
+                <span>{tag.serial || 'NO. 2026-01'}</span>
+                <AbebeIcon n="RotateCw" size={10} />
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      {expandedModal}
+    </>
   );
 };
 
