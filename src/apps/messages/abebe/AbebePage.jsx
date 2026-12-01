@@ -213,29 +213,6 @@ const AbebePage = ({ chatId, character, onBack }) => {
     });
   };
 
-  // 调试等级切换
-  const handleSetDebugLevel = async (targetLevel) => {
-    if (!doll) return;
-    const oldLevel = bondStatus.effectiveLevel;
-    const updated = await updateAbebeDollFields(chatId, { debugLevel: targetLevel });
-    if (!updated || !mountedRef.current) return;
-    setDoll(updated);
-    const nextBond = await calculateAbebeBondStatus(chatId, updated);
-    if (!mountedRef.current) return;
-    setBondStatus(nextBond);
-
-    if (targetLevel != null) {
-      if (targetLevel > oldLevel) {
-        notify(
-          targetLevel === 5 ? '满级羁绊，金色印章已显现' : `解锁新档案`,
-          targetLevel === 5 ? 'Award' : 'Unlock',
-        );
-      } else {
-        notify(`已切换到调试等级 Lv.${targetLevel}`, 'Lock');
-      }
-    }
-  };
-
   // 打开独处记录小票机抽屉并自动标记已读
   const handleOpenDiaryDrawer = () => {
     setDrawerOpen(true);
@@ -435,8 +412,6 @@ const AbebePage = ({ chatId, character, onBack }) => {
                 doll={doll}
                 bondStatus={bondStatus}
                 onPat={handlePat}
-                onSetDebugLevel={handleSetDebugLevel}
-                notify={notify}
               />
 
               <PartsTray doll={doll} />

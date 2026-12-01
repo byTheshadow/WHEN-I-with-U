@@ -4,7 +4,7 @@
 //   - HangTag：右上角细绳垂挂的双面玩具吊牌（正面品牌与名字，背面养护须知，独立 3D 翻转）
 //   - BirthCeremony：选碎布 -> 塞棉花 -> 3.8s 环形缝制动画（心跳环 + 穿针引线 + 32 针逐针点亮）并请求 AI 生成 -> 拍立得显影收下
 //   - AbebePolaroidCard：双层微浮雕 3D 翻转拍立得（正面揉捏 squish 动效、场景快照/本地照片上传、闪光灯与取景框；背面手写心愿、刺绣暗记）
-//   - SpoolCard：丝线轴羁绊成长卡片（聊天等级成长、摸摸它互动、等级测试调谐器）
+//   - SpoolCard：丝线轴羁绊成长卡片（聊天自然成长、摸摸它互动）
 //   - PartsTray：四格用料规格条（外皮、尺寸、眼睛、诞生日期）
 //   - ArchiveFolder：刺绣秘密档案册（双层凹凸火漆蜡印封存、碎裂解锁动效、满级金印）
 //   - NowNote & LogCard：独处记录便利贴与小票机入口
@@ -824,10 +824,9 @@ export const AbebePolaroidCard = ({
 };
 
 /* ===============================================================
-   4. 羁绊线轴互动卡片（聊天自然成长、摸摸它、等级调谐器）
+   4. 羁绊线轴互动卡片（聊天自然成长、摸摸它）
    =============================================================== */
-export const SpoolCard = ({ doll, bondStatus, onPat, onSetDebugLevel, notify }) => {
-  const [showTuner, setShowTuner] = useState(false);
+export const SpoolCard = ({ doll, bondStatus, onPat }) => {
   const lv = bondStatus?.effectiveLevel || 1;
   const prog = bondStatus?.progressPercent || 0;
   const dollName = doll?.dollName || '阿贝贝';
@@ -872,40 +871,13 @@ export const SpoolCard = ({ doll, bondStatus, onPat, onSetDebugLevel, notify }) 
 
       <div className="spool-ctrl">
         <AbebeBtn
-          className="btn-luxe"
+          className="btn-luxe btn-full"
           onClick={onPat}
-          style={{ flex: '1 1 0%', width: 0, minWidth: 0 }}
         >
           <AbebeIcon n="Hand" size={15} />
           <span>摸摸它</span>
         </AbebeBtn>
-        <AbebeBtn
-          className="btn-ghost"
-          onClick={() => setShowTuner((t) => !t)}
-          style={{ flex: '1 1 0%', width: 0, minWidth: 0 }}
-        >
-          <AbebeIcon n="SlidersHorizontal" size={14} />
-          <span>测试等级</span>
-        </AbebeBtn>
       </div>
-
-      {showTuner && (
-        <div className="lv-tuner">
-          <span>切换预览羁绊等级</span>
-          <div className="lv-dots">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                type="button"
-                className={`lv-dot ${n === lv ? 'on' : ''}`}
-                onClick={() => onSetDebugLevel?.(n)}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 };

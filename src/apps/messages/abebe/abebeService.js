@@ -41,7 +41,7 @@ export const getAbebeDollByChat = async (chatId) => {
 export const calculateAbebeBondStatus = async (chatId, doll = null) => {
   const safeDefault = {
     naturalLevel: 1,
-    effectiveLevel: doll?.debugLevel || doll?.unlockedLevel || 1,
+    effectiveLevel: doll?.unlockedLevel || 1,
     progressPercent: 0,
     messageCount: 0,
     companionDays: 1,
@@ -95,9 +95,7 @@ export const calculateAbebeBondStatus = async (chatId, doll = null) => {
       remainingScore = Math.max(1, nextMin - score);
     }
 
-    const debugLevel = Number(doll?.debugLevel);
-    const hasDebugOverride = Number.isInteger(debugLevel) && debugLevel >= 1 && debugLevel <= 5;
-    const effectiveLevel = hasDebugOverride ? debugLevel : naturalLevel;
+    const effectiveLevel = naturalLevel;
 
     // 若自然成长等级超过了数据库里记录的 unlockedLevel，顺便持久化更新一下
     if (doll?.id && naturalLevel !== doll.unlockedLevel) {
@@ -105,9 +103,7 @@ export const calculateAbebeBondStatus = async (chatId, doll = null) => {
     }
 
     let nextHintText = '';
-    if (hasDebugOverride) {
-      nextHintText = `当前处于调试预览 Lv.${effectiveLevel}（自然羁绊为 Lv.${naturalLevel}，共聊了 ${messageCount} 句 · 相伴 ${companionDays} 天）`;
-    } else if (naturalLevel >= 5) {
+    if (naturalLevel >= 5) {
       nextHintText = `线轴已经绕满了（已相伴 ${companionDays} 天 · 共聊了 ${messageCount} 句）`;
     } else {
       nextHintText = `已相伴 ${companionDays} 天 · 聊过 ${messageCount} 句，再聊约 ${remainingScore} 句线轴就能再绕一圈`;
@@ -116,7 +112,7 @@ export const calculateAbebeBondStatus = async (chatId, doll = null) => {
     return {
       naturalLevel,
       effectiveLevel,
-      progressPercent: effectiveLevel >= 5 && hasDebugOverride ? 100 : progressPercent,
+      progressPercent: naturalLevel >= 5 ? 100 : progressPercent,
       messageCount,
       companionDays,
       nextHintText,
