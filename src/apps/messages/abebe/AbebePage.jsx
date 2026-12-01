@@ -20,6 +20,11 @@ import AbebeAwayLogDrawer from './AbebeAwayLogDrawer';
 import { PAT_LINES, PHOTO_SET } from './abebeConstants';
 import { NIGHT_PAT_LINES, computeAbebeLivingState } from './abebeLivingState';
 import {
+  isAbebeSoundMuted,
+  playAbebePatSound,
+  setAbebeSoundMuted,
+} from './abebeSoundService';
+import {
   calculateAbebeBondStatus,
   clearAllAbebeLogs,
   getAbebeDollByChat,
@@ -58,6 +63,7 @@ const AbebePage = ({ chatId, character, onBack }) => {
   const [toast, setToast] = useState(null);
   const [isRerollingProfile, setIsRerollingProfile] = useState(false);
   const [isGeneratingLog, setIsGeneratingLog] = useState(false);
+  const [isSoundMuted, setIsSoundMuted] = useState(() => isAbebeSoundMuted());
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   const mountedRef = useRef(true);
@@ -225,12 +231,13 @@ const AbebePage = ({ chatId, character, onBack }) => {
     });
   }, [doll, characterName, logs, nowTick]);
 
-  // 摸摸它互动反馈（深夜自动切换为轻柔晚安版文案）
+  // 摸摸它互动反馈（深夜自动切换为轻柔晚安版文案与更安静的绒布触感音）
   const handlePat = () => {
     if (!doll) return;
     const isNight = Boolean(livingState?.isNight);
     setPatKey((k) => k + 1);
     buzz(isNight ? 6 : 12);
+    playAbebePatSound({ isNight });
     if (flipped) setFlipped(false);
     const pool = isNight ? NIGHT_PAT_LINES : PAT_LINES;
     const line = pool[Math.floor(Math.random() * pool.length)];
@@ -238,6 +245,20 @@ const AbebePage = ({ chatId, character, onBack }) => {
       text: `${doll.dollName}${line}`,
       key: Date.now(),
     });
+  };
+
+  // 切换摸摸它轻柔触感音效开关
+  const handleToggleSoundMute = () => {
+    const nextMuted = !isSoundMuted;
+    setIsSoundMuted(nextMuted);
+    setAbebeSoundMuted(nextMuted);
+    buzz(6);
+    if (!nextMuted) {
+      playAbebePatSound({ isNight: Boolean(livingState?.isNight), force: true });
+      notify('已开启轻揉触感音效', 'Volume2');
+    } else {
+      notify('已静音触感音效', 'VolumeX');
+    }
   };
 
   // 打开独处记录小票机抽屉并自动标记已读
@@ -341,6 +362,26 @@ const AbebePage = ({ chatId, character, onBack }) => {
           <div className="pop-mask" onClick={() => setMenuOpen(false)} />
           <div className="popover" role="menu">
             <div className="pop-title">{characterName}的阿贝贝 · 选项</div>
+
+            <button
+              type="button"
+              className="pop-item"
+              onClick={handleToggleSoundMute}
+            >
+              <span className="pop-ico">
+                <AbebeIcon n={isSoundMuted ? 'VolumeX' : 'Volume2'} size={15} />
+              </span>
+              <span className="grow">
+                <b>{isSoundMuted ? '轻揉触感音效：已静音' : '轻揉触感音效：已开启'}</b>
+                <small>
+                  {isSoundMuted
+                    ? '点击恢复轻碰玩偶时的绒布触感音'
+                    : '轻碰玩偶时播放极轻柔的绒布触感音'}
+                </small>
+              </span>
+            </button>
+
+            <div className="pop-sep" />
 
             {isBorn && (
               <button
