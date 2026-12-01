@@ -12,6 +12,7 @@ import db from '../../../db';
 import { callSingleCompletion } from '../../challenges/challengeService';
 import {
   FABRICS,
+  LEVEL_TITLES,
   buildFallbackAbebeProfile,
   normalizeAbebeMode,
   removeEmoji,
@@ -265,8 +266,8 @@ const buildBirthProfilePrompt = ({
 ${historyText || '（暂无最近聊天记录）'}
 
 【情境说明】
-你正在亲手缝制一只属于你自己的私有依恋玩偶（阿贝贝）。${userName}刚刚在针线篮里帮你挑好了外皮布料：「${fabricName}」，并塞满了柔软的棉花。
-注意：这只玩偶是你（${character.name}）留在自己身边的小物件，不是送给${userName}的礼物，但${userName}可以翻看你为它写的拍立得卡片和手账笔记。
+你起意亲手缝制一只留在自己身边的私有依恋玩偶（阿贝贝）。${userName}刚刚只是在旁边顺手帮你挑了一块顺眼的外皮布料：「${fabricName}」，真正一针一线缝好、塞满棉花并留在手边的人是你自己。
+注意：这只玩偶的归属权完全属于你（${character.name}），一直留在你自己身边，不是送给${userName}的礼物，也不是${userName}养的宠物；${userName}只是偶尔可以翻看你为它拍的拍立得卡片和手账笔记。
 
 ${modeInstruction}
 
@@ -404,6 +405,9 @@ export const generateAndSaveAbebeBirth = async ({
       if (lockedMode) {
         generatedProfile.mode = normalizeAbebeMode(lockedMode);
       }
+      if (isReroll && existing?.kind) {
+        generatedProfile.kind = existing.kind === 'cat' ? 'cat' : 'hedgehog';
+      }
     }
 
     const savedDoll = await saveAbebeDollProfile({
@@ -443,8 +447,18 @@ export const generateAndSaveAbebeBirth = async ({
   }
 };
 
+const resolveTimePeriodLabel = (date = new Date()) => {
+  const hour = date.getHours();
+  if (hour >= 22 || hour < 5) return '深夜睡前时段';
+  if (hour < 9) return '清晨';
+  if (hour < 12) return '上午';
+  if (hour < 14) return '午间';
+  if (hour < 18) return '午后';
+  return '傍晚入夜';
+};
+
 /**
- * 构建单条独处小票（Away Log）的 System Prompt
+ * 构建单条独处小票（Away Log）的 System Prompt（双模式差异化）
  */
 const buildAwayLogPrompt = ({
   character,
@@ -453,10 +467,14 @@ const buildAwayLogPrompt = ({
   recentLogs,
   historyText,
 }) => {
-  const modeDesc =
-    doll.mode === 'projection'
-      ? `「角色视角的替身化身」（你将这只玩偶视作${userName}的缩小替身或你们羁绊的化身，独处时会对它流露出对${userName}的占有欲、温柔、揉搓或碎碎念）`
-      : `「角色独处的解闷玩偶」（这是你独处、忙工作或发呆时放在手边的陪伴小布偶，用来排解无聊或寄托不便直说的心事）`;
+  const mode = normalizeAbebeMode(doll.mode);
+  const kindText = doll.kind === 'cat' ? '翘尾巴小猫' : '圆滚滚小刺猬';
+  const fabricName = FABRICS[doll.fabric]?.name || '柔软绒布';
+  const level = Math.min(5, Math.max(1, Number(doll.unlockedLevel) || 1));
+  const levelTitle = LEVEL_TITLES[level] || '初次相识';
+  const traitsChips = Array.isArray(doll.archive?.traits?.chips) && doll.archive.traits.chips.length > 0
+    ? doll.archive.traits.chips.join('、')
+    : '安静、耐捏、认地方';
 
   const previousLogsText =
     recentLogs.length > 0
@@ -466,22 +484,42 @@ const buildAwayLogPrompt = ({
           .join('\n')
       : '（暂无历史小票）';
 
-  const nowStr = new Date().toLocaleString('zh-CN', {
+  const now = new Date();
+  const timePeriod = resolveTimePeriodLabel(now);
+  const nowStr = now.toLocaleString('zh-CN', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   });
 
+  const modeDesc =
+    mode === 'projection'
+      ? `角色视角的替身化身（你私下把这只玩偶当成${userName}的缩小替身，隔着屏幕见不到面时，把没法当面做的亲近、揉搓、偏爱或小脾气悄悄投射在它身上）`
+      : `角色独处的解闷玩偶（你平时独处、忙正事或发呆时留在手边的小布偶，用来排解无聊、承接细碎情绪）`;
+
+  const modeTaskGuide =
+    mode === 'projection'
+      ? `- 侧重“移情与替身感”：比如趁对方不在粗暴揉脸或轻捏耳朵、嘴硬把它转过去面壁又很快心软抱回来、对着它小声练习不好意思直说的话、深夜把它按在枕边替对方占位置等。
+- 独白要透出“隔空想念、借物寄情”的真实情绪，符合你的性格（傲娇、温柔、清冷、黏人或搞怪皆可）。`
+      : `- 侧重“有呼吸感的独处日常”：比如忙完顺手理顺它的绒毛、摆在桌角当镇纸、天冷替它盖块手帕、出门随手揣进口袋、深夜放在枕边等。
+- 独白可以是你忙里偷闲的碎碎念，自然带出一丝对${userName}的惦记，但重心是你和这只手边小布偶的真实生活感。`;
+
+  const nightHint =
+    timePeriod === '深夜睡前时段'
+      ? '\n- 深夜提示：此刻已是深夜，适合写睡前安静陪伴、放在枕边或准备休息的画面，不要写成大白天晒太阳。'
+      : '';
+
   return `你正在扮演角色：${character.name}。
 角色人设：${character.bio || '无'}
 补充设定：${character.extraNotes || '无'}
 你的伴侣（用户）称呼：${userName}
-当前时间：${nowStr}
+当前时段：${timePeriod}（${nowStr}）
 
 【你的私有玩偶「${doll.dollName}」档案】
+- 形态与外观：${kindText}布偶，${fabricName}外皮，${doll.size || '约 18cm'}，${doll.eyes || '纽扣眼睛'}
+- 玩偶小脾气：${traitsChips}
+- 当前羁绊：Lv.${level} · ${levelTitle}
 - 模式定位：${modeDesc}
-- 外皮材质：${FABRICS[doll.fabric]?.name || '柔软绒布'}
-- 尺寸与眼睛：${doll.size || '约 18cm'}，${doll.eyes || '纽扣眼睛'}
 
 【最近你和玩偶的独处记录（请勿重复相同桥段）】
 ${previousLogsText}
@@ -490,7 +528,10 @@ ${previousLogsText}
 ${historyText || '（暂无最近聊天）'}
 
 【任务说明】
-此刻${userName}暂时不在你身边，你正在独处。请根据你的人设性格（如傲娇嘴硬粗暴揉脸、温柔给它搭手帕晒太阳、搞怪拿它当镇纸或倒立、清冷盯着它发呆分析、黏人把它揣进口袋或塞进被窝），生成一条你刚刚对玩偶「${doll.dollName}」做的小动作与未发出去的内心独白。
+此刻是${timePeriod}（${nowStr}），${userName}暂时不在你身边，你正在独处。请贴合你的人设性格与当前时段，生成一条你刚刚对玩偶「${doll.dollName}」做的小动作与未发出去的内心独白：
+${modeTaskGuide}
+- 严守归属边界：它是你留在自己身边的私有布偶，不要写成${userName}送的礼物，也不要写成${userName}正在你房间里陪你一起摸它。
+- 动作描写必须符合「${kindText}」的真实外观特征，不要写错物种部位。${nightHint}
 
 请严格输出一个合法的 JSON 对象（不要输出任何其他解释文字）：
 {

@@ -1710,12 +1710,18 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
   // 共享世界：全局设定，拼在核心总提示词之后、角色设定之前
   const sharedWorldBlock = await getSharedWorldPromptBlock(character.id);
 
+  // 角色的阿贝贝：效率助理（work）模式跳过，其余陪伴模式注入极简档案与近期独处小票
+  const abebePromptBlock = chat.mode === 'work'
+    ? ''
+    : await buildAbebePromptContext(chatId, { userName });
+
   // 临时诊断日志：每一段动态拼接内容各自多少字符，方便定位是哪一块
   // 突然变大导致单次生成的token暴涨。确认不再需要之后可以整段删掉，
   // 不影响功能本身——纯打印，不改变任何拼接结果。
   console.log('[PromptSize]', {
     finalBasePrompt: finalBasePrompt.length,
     sharedWorldBlock: sharedWorldBlock.length,
+    abebePromptBlock: abebePromptBlock.length,
     worldBooksText: worldBooksText.length,
     keywordWorldBookText: keywordWorldBookText.length,
     summaryText: summaryText.length,
@@ -1750,7 +1756,7 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
 【用户设定 (User Notes)】：
 - 用户称呼：${userName}
 - 用户专属人设背景：${userPersona}
-${companionStatusBlock}${await buildPrivateAreaInjectionBlock(chatId)}${await buildAbebePromptContext(chatId)}
+${companionStatusBlock}${await buildPrivateAreaInjectionBlock(chatId)}${abebePromptBlock}
 
 ${worldBooksText}
 ${keywordWorldBookText}

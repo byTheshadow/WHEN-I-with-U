@@ -6,7 +6,7 @@
 //   - 右上角角色头像菜单：支持「重 roll 手账设定」与「重新制作阿贝贝（二次确认）」
 //   - 零系统 Emoji，完全使用细线条矢量图标
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AbebeBtn, AbebeGlobalDefs, AbebeIcon, buzz } from './AbebeArtParts';
 import {
   AbebePolaroidCard,
@@ -17,7 +17,8 @@ import {
   SpoolCard,
 } from './AbebePolaroidCard';
 import AbebeAwayLogDrawer from './AbebeAwayLogDrawer';
-import { PAT_LINES } from './abebeConstants';
+import { PAT_LINES, PHOTO_SET } from './abebeConstants';
+import { NIGHT_PAT_LINES, computeAbebeLivingState } from './abebeLivingState';
 import {
   calculateAbebeBondStatus,
   clearAllAbebeLogs,
@@ -57,8 +58,18 @@ const AbebePage = ({ chatId, character, onBack }) => {
   const [toast, setToast] = useState(null);
   const [isRerollingProfile, setIsRerollingProfile] = useState(false);
   const [isGeneratingLog, setIsGeneratingLog] = useState(false);
+  const [nowTick, setNowTick] = useState(() => Date.now());
 
   const mountedRef = useRef(true);
+  const visitSeedRef = useRef(Math.floor(Math.random() * 97));
+
+  // 每分钟轻量刷新时间，保证跨入深夜/清晨/午后时自动流转生活态
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (mountedRef.current) setNowTick(Date.now());
+    }, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const characterName = character?.name || 'TA';
   const characterInitial = characterName.slice(0, 1) || 'TA';
@@ -200,13 +211,29 @@ const AbebePage = ({ chatId, character, onBack }) => {
     }
   };
 
-  // 摸摸它互动反馈
+  const livingState = useMemo(() => {
+    if (!doll) return null;
+    const photoIdx = doll.photoIdx ?? 0;
+    const basePhoto = PHOTO_SET[photoIdx % PHOTO_SET.length] || PHOTO_SET[0];
+    return computeAbebeLivingState({
+      characterName,
+      latestLog: logs[0] || null,
+      baseScene: basePhoto.scene,
+      baseAcc: basePhoto.acc,
+      now: new Date(nowTick),
+      visitSeed: visitSeedRef.current,
+    });
+  }, [doll, characterName, logs, nowTick]);
+
+  // 摸摸它互动反馈（深夜自动切换为轻柔晚安版文案）
   const handlePat = () => {
     if (!doll) return;
+    const isNight = Boolean(livingState?.isNight);
     setPatKey((k) => k + 1);
-    buzz(12);
+    buzz(isNight ? 6 : 12);
     if (flipped) setFlipped(false);
-    const line = PAT_LINES[Math.floor(Math.random() * PAT_LINES.length)];
+    const pool = isNight ? NIGHT_PAT_LINES : PAT_LINES;
+    const line = pool[Math.floor(Math.random() * pool.length)];
     setPatMsg({
       text: `${doll.dollName}${line}`,
       key: Date.now(),
@@ -404,6 +431,7 @@ const AbebePage = ({ chatId, character, onBack }) => {
               notify={notify}
               patKey={patKey}
               patMsg={patMsg}
+              livingState={livingState}
             />
 
             {/* 桌面互动区 */}

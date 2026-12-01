@@ -336,9 +336,18 @@ export const AbebePlushArt = ({
   fabric = 'coral',
   scene = 'blanket',
   acc = 'none',
+  livingState = null,
 }) => {
   const f = FABRICS[fabric] || FABRICS.coral;
   const isCat = kind === 'cat';
+
+  const effectiveScene = livingState?.resolvedScene || scene;
+  const effectiveAcc = livingState?.resolvedAcc || acc;
+  const isSleepy = Boolean(livingState?.isSleepy);
+  const showExtraScarf = Boolean(livingState?.extraScarf) && effectiveAcc !== 'scarf';
+  const showMorningTuft = Boolean(livingState?.morningTuft) && effectiveAcc !== 'paperhat' && effectiveAcc !== 'sleepcap';
+  const showSunbeam = Boolean(livingState?.afternoonSunbeam) && effectiveScene !== 'none';
+  const showRainOverlay = livingState?.weatherOverlay === 'rain' && effectiveScene !== 'none';
 
   const crownCircles = useMemo(() => {
     if (isCat) return null;
@@ -362,8 +371,16 @@ export const AbebePlushArt = ({
 
   return (
     <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="手绘风毛绒玩偶">
-      <SceneBg scene={scene} />
-      {scene !== 'none' && <ellipse cx="120" cy="204" rx="60" ry="8" fill="#5A3342" opacity="0.12" />}
+      <SceneBg scene={effectiveScene} />
+      {effectiveScene !== 'none' && <ellipse cx="120" cy="204" rx="60" ry="8" fill="#5A3342" opacity="0.12" />}
+
+      {/* 午后暖金窗格光斑（底层柔和光带） */}
+      {showSunbeam && (
+        <g opacity="0.46" pointerEvents="none">
+          <polygon points="0,12 108,0 198,240 62,240" fill="#FFF1C9" />
+          <polygon points="122,0 166,0 240,188 214,240" fill="#FFE8B0" opacity="0.72" />
+        </g>
+      )}
 
       <g filter="url(#abebe-fuzz)">
         {isCat ? (
@@ -409,6 +426,26 @@ export const AbebePlushArt = ({
             </g>
           </g>
         )}
+
+        {/* 清晨睡翘起来的小呆毛 */}
+        {showMorningTuft && (
+          <g transform={`translate(0 ${isCat ? -2 : -8})`}>
+            <path
+              d="M116 82 C112 66 126 60 128 70 C130 76 123 79 122 82"
+              fill="none"
+              stroke={isCat ? f.shade : (f.spike || f.shade)}
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M123 82 C126 70 137 68 138 75"
+              fill="none"
+              stroke={f.body}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
       </g>
 
       {/* 柔光平针阴影层 */}
@@ -420,29 +457,39 @@ export const AbebePlushArt = ({
         fill="url(#abebe-plush-shade)"
       />
 
-      {/* 左纽扣眼 + 十字绣线 */}
-      <circle cx={lx} cy={eyeY} r="7.6" fill={f.eye} />
-      <path
-        d={`M${lx - 2} ${eyeY - 2} L${lx + 2} ${eyeY + 2} M${lx + 2} ${eyeY - 2} L${lx - 2} ${eyeY + 2}`}
-        stroke={isCat ? '#D6CEDE' : '#FFFFFF'}
-        strokeWidth="1.2"
-        opacity="0.65"
-        strokeLinecap="round"
-      />
+      {/* 眼睛：深夜晚安态呈现温柔微闭睡眼，白天呈现纽扣眼 + 十字绣线 */}
+      {isSleepy ? (
+        <g stroke="#463840" strokeWidth="2.1" fill="none" strokeLinecap="round">
+          <path d={`M${lx - 7} ${eyeY + 1} Q${lx} ${eyeY - 5} ${lx + 7} ${eyeY + 1}`} />
+          <path d={`M${rx - 7} ${eyeY + 1} Q${rx} ${eyeY - 5} ${rx + 7} ${eyeY + 1}`} />
+        </g>
+      ) : (
+        <>
+          {/* 左纽扣眼 + 十字绣线 */}
+          <circle cx={lx} cy={eyeY} r="7.6" fill={f.eye} />
+          <path
+            d={`M${lx - 2} ${eyeY - 2} L${lx + 2} ${eyeY + 2} M${lx + 2} ${eyeY - 2} L${lx - 2} ${eyeY + 2}`}
+            stroke={isCat ? '#D6CEDE' : '#FFFFFF'}
+            strokeWidth="1.2"
+            opacity="0.65"
+            strokeLinecap="round"
+          />
 
-      {/* 右纽扣眼 + 十字绣线 */}
-      <circle cx={rx} cy={eyeY} r="7.6" fill={rightEyeColor} />
-      <path
-        d={`M${rx - 2} ${eyeY - 2} L${rx + 2} ${eyeY + 2} M${rx + 2} ${eyeY - 2} L${rx - 2} ${eyeY + 2}`}
-        stroke={isCat ? '#7C97AD' : '#FFFFFF'}
-        strokeWidth="1.2"
-        opacity="0.65"
-        strokeLinecap="round"
-      />
+          {/* 右纽扣眼 + 十字绣线 */}
+          <circle cx={rx} cy={eyeY} r="7.6" fill={rightEyeColor} />
+          <path
+            d={`M${rx - 2} ${eyeY - 2} L${rx + 2} ${eyeY + 2} M${rx + 2} ${eyeY - 2} L${rx - 2} ${eyeY + 2}`}
+            stroke={isCat ? '#7C97AD' : '#FFFFFF'}
+            strokeWidth="1.2"
+            opacity="0.65"
+            strokeLinecap="round"
+          />
+        </>
+      )}
 
       {/* 腮红与嘴鼻 */}
-      <ellipse cx="86" cy={eyeY + 16} rx="9.5" ry="5" fill="#F69EB2" opacity="0.46" />
-      <ellipse cx="154" cy={eyeY + 16} rx="9.5" ry="5" fill="#F69EB2" opacity="0.46" />
+      <ellipse cx="86" cy={eyeY + 16} rx="9.5" ry="5" fill="#F69EB2" opacity={isSleepy ? '0.56' : '0.46'} />
+      <ellipse cx="154" cy={eyeY + 16} rx="9.5" ry="5" fill="#F69EB2" opacity={isSleepy ? '0.56' : '0.46'} />
 
       {isCat ? (
         <path d="M116 138 h8 l-4 4.8 Z" fill="#EC8CA4" />
@@ -469,25 +516,92 @@ export const AbebePlushArt = ({
       )}
 
       {/* 配饰 */}
-      {acc === 'paperhat' && (
+      {effectiveAcc === 'paperhat' && (
         <g transform={`translate(0 ${hatY})`}>
           <polygon points="100,82 120,40 140,82" fill="#FBE5BA" stroke="#DFBC7B" strokeWidth="1.6" strokeLinejoin="round" />
           <circle cx="120" cy="38" r="4.5" fill="#EE92AA" />
         </g>
       )}
-      {acc === 'leaf' && (
+      {effectiveAcc === 'leaf' && (
         <g transform={`translate(${isCat ? 6 : 8} ${isCat ? 14 : 0})`}>
           <path d="M132 74 C142 58 160 58 164 64 C158 76 142 82 132 74 Z" fill="#9BD0AA" stroke="#68A87E" strokeWidth="1.4" />
           <path d="M134 73 C143 68 152 65 160 63" stroke="#68A87E" strokeWidth="1.1" fill="none" />
         </g>
       )}
-      {acc === 'scarf' && (
+      {effectiveAcc === 'sleepcap' && (
+        <g transform={`translate(0 ${isCat ? 2 : -5})`}>
+          {/* 软垂小睡帽主体 */}
+          <path
+            d="M84 88 C92 48 134 36 164 56 C176 64 182 76 178 86 C172 80 162 76 152 80 C138 86 112 94 84 88 Z"
+            fill="#9BA9D9"
+            stroke="#7382B8"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* 温柔条纹装饰 */}
+          <path
+            d="M100 72 C116 62 138 58 156 64"
+            stroke="#DCE4FA"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.82"
+          />
+          <path
+            d="M112 56 C128 50 148 50 164 58"
+            stroke="#FDE9AF"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.72"
+          />
+          {/* 针织软帽檐 */}
+          <path
+            d="M80 86 Q118 76 156 85 Q158 93 152 95 Q118 86 84 95 Q78 93 80 86 Z"
+            fill="#FFF7EB"
+            stroke="#DFD3C3"
+            strokeWidth="1.4"
+          />
+          {/* 垂落奶油小绒球 */}
+          <circle cx="179" cy="87" r="7.5" fill="#FFF9F0" stroke="#DFD3C3" strokeWidth="1.3" />
+          <circle cx="177" cy="85" r="2.2" fill="#FFFFFF" opacity="0.9" />
+        </g>
+      )}
+      {(effectiveAcc === 'scarf' || showExtraScarf) && (
         <g>
           <path
             d={`M76 ${scarfY} Q120 ${scarfY + 14} 164 ${scarfY} L164 ${scarfY + 10} Q120 ${scarfY + 24} 76 ${scarfY + 10} Z`}
             fill="#EE92AA"
           />
           <path d={`M144 ${scarfY + 10} l7 26 l11 -3 l-6 -24 Z`} fill="#E37C98" />
+        </g>
+      )}
+
+      {/* 深夜极轻的矢量小星点 */}
+      {isSleepy && (
+        <g fill="#FDE9AF" opacity="0.88" pointerEvents="none">
+          <path d="M54 58 l1.8 4.4 l4.4 1.8 l-4.4 1.8 l-1.8 4.4 l-1.8 -4.4 l-4.4 -1.8 l4.4 -1.8 Z" />
+          <circle cx="42" cy="76" r="2" opacity="0.72" />
+          <circle cx="196" cy="116" r="1.8" opacity="0.65" />
+        </g>
+      )}
+
+      {/* 窗玻璃细雨光痕（24 小时内下雨小票联动） */}
+      {showRainOverlay && (
+        <g pointerEvents="none" opacity="0.52">
+          <g stroke="#B8D4EE" strokeWidth="1.3" strokeLinecap="round">
+            <line x1="34" y1="22" x2="26" y2="48" />
+            <line x1="68" y1="14" x2="62" y2="34" />
+            <line x1="184" y1="18" x2="176" y2="44" />
+            <line x1="212" y1="42" x2="205" y2="66" />
+            <line x1="24" y1="114" x2="18" y2="136" />
+            <line x1="218" y1="124" x2="212" y2="146" />
+          </g>
+          <g fill="#E6F2FC" opacity="0.85">
+            <circle cx="30" cy="62" r="2.2" />
+            <circle cx="198" cy="78" r="1.8" />
+            <circle cx="46" cy="96" r="1.6" />
+          </g>
         </g>
       )}
     </svg>

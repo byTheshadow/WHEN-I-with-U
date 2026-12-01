@@ -504,6 +504,7 @@ export const AbebePolaroidCard = ({
   notify,
   patKey = 0,
   patMsg = null,
+  livingState = null,
 }) => {
   const [squishing, setSquishing] = useState(false);
   const [photoDeveloping, setPhotoDeveloping] = useState(false);
@@ -617,7 +618,7 @@ export const AbebePolaroidCard = ({
       <div className="polaroid-stage">
         <div className="polaroid-floor-shadow" />
 
-        {/* 飘落爱心（绝对定位，从小刺猬身上向上升腾渐隐） */}
+        {/* 飘落爱心（深夜晚安态自动切换为极轻星点，白天为柔和爱心） */}
         <div className="floating-hearts" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 48 }}>
           {hearts.map((item) => (
             <i
@@ -628,7 +629,7 @@ export const AbebePolaroidCard = ({
                 '--r': item.r,
               }}
             >
-              <AbebeIcon n="Heart" size={15} />
+              <AbebeIcon n={livingState?.isNight ? 'Sparkles' : 'Heart'} size={15} />
             </i>
           ))}
         </div>
@@ -669,7 +670,11 @@ export const AbebePolaroidCard = ({
                   }
                 }}
               >
-                <div className={`plush-squish ${squishing ? 'squishing' : ''}`}>
+                <div
+                  className={`plush-squish ${
+                    squishing ? (livingState?.isNight ? 'squishing-gentle' : 'squishing') : ''
+                  }`}
+                >
                   <div className={`photo-layer ${photoDeveloping ? 'developing' : ''}`}>
                     {customPhotoUrl ? (
                       <img src={customPhotoUrl} alt={`${dollName}的照片`} />
@@ -679,6 +684,7 @@ export const AbebePolaroidCard = ({
                         fabric={fabric}
                         scene={currentScene.scene}
                         acc={currentScene.acc}
+                        livingState={livingState}
                       />
                     )}
                   </div>
@@ -745,6 +751,12 @@ export const AbebePolaroidCard = ({
                     <span>{modeInfo.label}</span>
                   </span>
                 </div>
+                {livingState?.traceText && (
+                  <div className={`living-trace-line tone-${livingState.tone || 'warm'}`}>
+                    <AbebeIcon n={livingState.icon || 'Sparkles'} size={11} />
+                    <span>{livingState.traceText}</span>
+                  </div>
+                )}
                 <div className="cap-sign">
                   <span>{bornDate} · 手工缝制</span>
                   <em>{characterName}</em>

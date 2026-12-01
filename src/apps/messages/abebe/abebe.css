@@ -868,9 +868,18 @@
   animation: abebePlushSquish 0.54s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
+.abebe-root .plush-squish.squishing-gentle {
+  animation: abebePlushSquishGentle 0.58s ease-out;
+}
+
 @keyframes abebePlushSquish {
   28% { transform: scale(1.06, 0.92); }
   62% { transform: scale(0.98, 1.03); }
+}
+
+@keyframes abebePlushSquishGentle {
+  32% { transform: scale(1.025, 0.97); }
+  68% { transform: scale(0.992, 1.012); }
 }
 
 .abebe-root .photo-layer {
@@ -2307,6 +2316,60 @@
 @keyframes abebeToastIn {
   from { opacity: 0; transform: translate(-50%, -8px) scale(0.94); }
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.abebe-root .living-trace-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: rgba(247, 232, 238, 0.65);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  line-height: 1.4;
+  max-width: 100%;
+}
+
+.abebe-root .living-trace-line svg {
+  flex: none;
+  color: var(--rose-deep);
+}
+
+.abebe-root .living-trace-line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abebe-root .living-trace-line.tone-night {
+  background: rgba(118, 104, 159, 0.14);
+  color: #554A7A;
+}
+
+.abebe-root .living-trace-line.tone-night svg {
+  color: #76689F;
+}
+
+.abebe-root .living-trace-line.tone-rain {
+  background: rgba(124, 151, 173, 0.14);
+  color: #4A6378;
+}
+
+.abebe-root .living-trace-line.tone-rain svg {
+  color: #6B8BA6;
+}
+
+.abebe-root .living-trace-line.tone-sun,
+.abebe-root .living-trace-line.tone-morning {
+  background: rgba(240, 198, 120, 0.18);
+  color: #7A5C32;
+}
+
+.abebe-root .living-trace-line.tone-sun svg,
+.abebe-root .living-trace-line.tone-morning svg {
+  color: #C99142;
 }
 
 .abebe-root .hidden {
