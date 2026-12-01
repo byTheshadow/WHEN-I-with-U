@@ -617,8 +617,8 @@ export const AbebePolaroidCard = ({
       <div className="polaroid-stage">
         <div className="polaroid-floor-shadow" />
 
-        {/* 飘落爱心 */}
-        <div className="floating-hearts">
+        {/* 飘落爱心（绝对定位，从小刺猬身上向上升腾渐隐） */}
+        <div className="floating-hearts" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 48 }}>
           {hearts.map((item) => (
             <i
               key={item.id}
@@ -874,7 +874,7 @@ export const SpoolCard = ({ doll, bondStatus, onPat, onSetDebugLevel, notify }) 
         <AbebeBtn
           className="btn-luxe"
           onClick={onPat}
-          style={{ flex: '1 1 0', minWidth: 0 }}
+          style={{ flex: '1 1 0%', width: 0, minWidth: 0 }}
         >
           <AbebeIcon n="Hand" size={15} />
           <span>摸摸它</span>
@@ -882,7 +882,7 @@ export const SpoolCard = ({ doll, bondStatus, onPat, onSetDebugLevel, notify }) 
         <AbebeBtn
           className="btn-ghost"
           onClick={() => setShowTuner((t) => !t)}
-          style={{ flex: '1 1 0', minWidth: 0 }}
+          style={{ flex: '1 1 0%', width: 0, minWidth: 0 }}
         >
           <AbebeIcon n="SlidersHorizontal" size={14} />
           <span>测试等级</span>
@@ -1167,7 +1167,9 @@ export const NowNote = ({ doll, latestLog, onOpen }) => {
           {latestLog?.unread && <span className="unread-pill">新记录</span>}
         </div>
         <div className="dock-preview">
-          {latestLog ? `${latestLog.time} · ${latestLog.action}` : `你不在的时候，${dollName}在默默想念`}
+          {latestLog
+            ? `${latestLog.timeLabel || latestLog.time || '刚刚'} · ${latestLog.action || latestLog.monologue}`
+            : `你不在的时候，${dollName}在默默想念`}
         </div>
       </div>
       <span className="dock-arrow">

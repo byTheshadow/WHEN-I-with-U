@@ -628,6 +628,51 @@
   }
 }
 
+/* 摸摸它漂浮爱心雨（脱离文档流，向上飘动并柔和渐隐） */
+.abebe-root .floating-hearts {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+  z-index: 48 !important;
+}
+
+.abebe-root .floating-hearts i {
+  position: absolute !important;
+  bottom: 35% !important;
+  left: var(--x, 50%) !important;
+  color: #E47996 !important;
+  display: block !important;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.6) rotate(var(--r, 0deg));
+  animation: abebeHeartFly 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards !important;
+  animation-delay: var(--d, 0ms) !important;
+  filter: drop-shadow(0 2px 6px rgba(228, 121, 150, 0.4));
+}
+
+.abebe-root .floating-hearts i svg {
+  fill: #F6A5BA !important;
+  stroke: #E47996 !important;
+}
+
+@keyframes abebeHeartFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(var(--r, 0deg));
+  }
+  15% {
+    opacity: 1;
+    transform: translate3d(0, -18px, 0) scale(1.15) rotate(var(--r, 0deg));
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -85px, 0) scale(1.3) rotate(calc(var(--r, 0deg) + 12deg));
+  }
+}
+
 /* =========================================================
    右上角双面玩具吊牌（悬挂在外侧边缘，不遮挡画面主体，严禁右侧溢出截断）
    ========================================================= */
@@ -1131,11 +1176,14 @@
    桌面互动部件栈（严格高特异性，确保间距与内容完整）
    ========================================================= */
 .abebe-root .desk-stack {
-  display: grid;
-  gap: 12px;
-  margin-top: 14px;
-  width: 100%;
-  min-width: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin-top: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .abebe-root .pearl-card {
@@ -1148,8 +1196,9 @@
   -webkit-backdrop-filter: blur(14px) !important;
   border: 1px solid var(--line-soft) !important;
   box-shadow: var(--shadow-card) !important;
-  padding: 14px 12px !important;
+  padding: 14px 10px !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 
 /* 羁绊线轴卡片 */
@@ -1369,25 +1418,37 @@
 }
 
 .abebe-root .archive-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  margin-bottom: 10px;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  margin-bottom: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
 }
 
 .abebe-root .a-tab {
-  height: 32px;
-  border-radius: 10px;
-  font-size: 11.5px;
-  color: var(--ink-2);
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid var(--line-soft);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: all 0.2s ease;
-  cursor: pointer;
+  height: 32px !important;
+  border-radius: 10px !important;
+  font-size: 11px !important;
+  color: var(--ink-2) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid var(--line-soft) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 0 2px !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.abebe-root .a-tab span {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 
 .abebe-root .a-tab.on {
