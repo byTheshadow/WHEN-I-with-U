@@ -10,6 +10,7 @@
 // 新增应用用了新图标：先在这里 import 并加进映射，再写进 appRegistry.js。
 
 import {
+  Aperture,
   Archive,
   BookMarked,
   BookOpen,
@@ -48,6 +49,7 @@ import {
 // 键是 lucide 的名字（和 appRegistry.js 的 icon 字段一致），所以 Map 这个
 // 键对应的是 MapIcon（避免和 JS 自带的 Map 同名冲突）。
 export const APP_ICON_COMPONENTS = {
+  Aperture,
   Archive,
   BookMarked,
   BookOpen,

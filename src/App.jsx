@@ -139,6 +139,7 @@ const RpApp = lazyWithRetry(() => import('./apps/rp/RpApp'), 'RpApp');
 const GreetingApp = lazyWithRetry(() => import('./apps/greeting/GreetingApp'), 'GreetingApp');
 const ImageStudioApp = lazyWithRetry(() => import('./apps/imagestudio/ImageStudioApp'), 'ImageStudioApp');
 const LayoutStudioApp = lazyWithRetry(() => import('./apps/layoutstudio/LayoutStudioApp'), 'LayoutStudioApp');
+const CameraApp = lazyWithRetry(() => import('./apps/camera/CameraPage'), 'CameraApp');
 const HabitatApp = lazyWithRetry(() => import('./apps/habitat/HabitatApp'), 'HabitatApp');
 const EphemeraApp = lazyWithRetry(() => import('./apps/ephemera/EphemeraApp'), 'EphemeraApp');
 
@@ -240,6 +241,7 @@ const REGISTERED_APPS = [
      'greeting',
     'imagestudio',
     'layoutstudio',
+    'camera',
     'ephemera',
   'askbox',
   'shell',
@@ -1410,6 +1412,14 @@ const isFictionApp = currentApp === 'fiction';
           <ErrorBoundary>
             <React.Suspense fallback={<AppLoadingFallback />}>
               <LayoutStudioApp onBackHub={() => openApp('hub')} />
+            </React.Suspense>
+          </ErrorBoundary>
+        )}
+
+        {currentApp === 'camera' && (
+          <ErrorBoundary>
+            <React.Suspense fallback={<AppLoadingFallback />}>
+              <CameraApp onBack={() => openApp('hub')} />
             </React.Suspense>
           </ErrorBoundary>
         )}

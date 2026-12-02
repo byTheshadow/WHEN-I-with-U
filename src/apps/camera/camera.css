@@ -1,0 +1,1258 @@
+/* src/apps/camera/camera.css
+ *
+ * 次元合影相机专属拟物复古胶片机样式（严格以 .wiu-cam- 前缀隔离，不污染全局样式）
+ * 视觉参考：金属拉丝顶盖 + 棕色荔枝纹皮革机身 + 液晶小屏 + 琥珀金快门 + 红光暗房 + 出纸口冲印
+ */
+
+.wiu-cam-root {
+  --cam-page: #cdc6b8;
+  --cam-page-2: #b7af9f;
+  --cam-metal-1: #efebe2;
+  --cam-metal-2: #d1cbbf;
+  --cam-metal-3: #a39d91;
+  --cam-engrave: #47423a;
+  --cam-leather: #4b3024;
+  --cam-leather-2: #341f16;
+  --cam-rubber: #1c1815;
+  --cam-amber: #e39b34;
+  --cam-amber-dk: #93591a;
+  --cam-stamp: #ff8a2c;
+  --cam-lcd: #aab49c;
+  --cam-lcd-ink: #232820;
+  --cam-foil: #d9bb8c;
+  --cam-paper: #f6f1e6;
+  --cam-mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  height: 100dvh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 35%, var(--cam-page), var(--cam-page-2));
+  color: var(--cam-engrave);
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  padding: 16px;
+}
+
+.wiu-cam-device {
+  position: relative;
+  width: min(420px, 100%);
+  height: min(860px, 100%);
+  border-radius: 42px;
+  overflow: hidden;
+  background: var(--cam-leather);
+  box-shadow:
+    0 0 0 9px #191613,
+    0 0 0 10px #4a443d,
+    0 32px 68px rgba(0, 0, 0, 0.38);
+  isolation: isolate;
+}
+
+@media (max-width: 520px) {
+  .wiu-cam-root {
+    padding: 0;
+  }
+  .wiu-cam-device {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* 材质基底 */
+.wiu-cam-leather {
+  background-color: var(--cam-leather);
+  background-image:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.07) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 65%, rgba(0, 0, 0, 0.28) 0 1.1px, transparent 1.9px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.2));
+  background-size: 5px 5px, 7px 7px, 100% 100%;
+}
+
+.wiu-cam-metal {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.2) 0 1px,
+      rgba(0, 0, 0, 0.035) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(180deg, var(--cam-metal-1), var(--cam-metal-2) 55%, var(--cam-metal-3));
+}
+
+.wiu-cam-engr {
+  color: var(--cam-engrave);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.wiu-cam-foil {
+  color: var(--cam-foil);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 三屏流转 */
+.wiu-cam-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.32s;
+  will-change: transform;
+}
+
+.wiu-cam-screen.is-off {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.wiu-cam-screen.is-off-left {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+/* ===== 顶栏金属旋钮与 LCD 屏 ===== */
+.wiu-cam-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 10px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12),
+    0 6px 12px rgba(0, 0, 0, 0.3);
+  z-index: 2;
+}
+
+.wiu-cam-kgrp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  flex: none;
+}
+
+.wiu-cam-knob {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: repeating-conic-gradient(from 3deg, #ece8df 0 5deg, #8c877d 5deg 10deg);
+  box-shadow:
+    0 3px 0 #6e695f,
+    0 5px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s, box-shadow 0.08s;
+  color: var(--cam-engrave);
+}
+
+.wiu-cam-knob::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fdfcf8, #d2ccc0 55%, #9f998d);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.wiu-cam-knob > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.wiu-cam-knob:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #6e695f,
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.wiu-cam-knob[data-on="1"] {
+  color: #b4471c;
+}
+
+.wiu-cam-knob[data-on="1"]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff7a2a;
+  box-shadow:
+    0 0 6px #ff7a2a,
+    0 0 0 1.5px #5a3a22;
+}
+
+.wiu-cam-lcd {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border-radius: 7px;
+  align-self: center;
+  margin-top: -4px;
+  background: linear-gradient(180deg, #9aa58b, var(--cam-lcd) 40%, #b4bea6);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 3px #3b3632,
+    0 0 0 4px rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 4px 8px;
+  color: var(--cam-lcd-ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.wiu-cam-lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.26), transparent 42%);
+  pointer-events: none;
+}
+
+.wiu-cam-lcd-k {
+  font-size: 9px;
+  display: block;
+  opacity: 0.75;
+  line-height: 1.1;
+}
+
+.wiu-cam-seg {
+  font-family: var(--cam-mono);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-block;
+}
+
+.wiu-cam-seg.is-big {
+  font-size: 27px;
+}
+
+.wiu-cam-lcd-mid {
+  font-size: 9px;
+  line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wiu-cam-led {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5c2a1f;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  transform: translateX(-50%);
+}
+
+.wiu-cam-led.is-on {
+  background: #ff4b2e;
+  box-shadow: 0 0 6px #ff4b2e;
+}
+
+.wiu-cam-led.is-pulse {
+  animation: wiuCamLedPulse 1s infinite;
+}
+
+@keyframes wiuCamLedPulse {
+  50% {
+    background: #5c2a1f;
+    box-shadow: none;
+  }
+}
+
+/* ===== 取景框区域 ===== */
+.wiu-cam-finder-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 12px 18px 6px;
+}
+
+.wiu-cam-finder {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #140f0c;
+  box-shadow:
+    0 0 0 6px var(--cam-rubber),
+    0 0 0 7px rgba(255, 255, 255, 0.09),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: width 0.35s cubic-bezier(0.3, 0.8, 0.2, 1), height 0.35s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+.wiu-cam-finder-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.35s;
+}
+
+.wiu-cam-vig {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.48));
+  pointer-events: none;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.wiu-cam-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wiu-cam-datestamp {
+  position: absolute;
+  right: 7%;
+  bottom: 5%;
+  font-family: var(--cam-mono);
+  color: var(--cam-stamp);
+  font-size: 15px;
+  text-shadow: 0 0 6px rgba(255, 120, 30, 0.85);
+  letter-spacing: 0.05em;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.wiu-cam-iris {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax #050403;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.wiu-cam-iris.is-snap {
+  animation: wiuCamIris 0.3s ease-in-out;
+}
+
+@keyframes wiuCamIris {
+  0% { width: 170%; opacity: 1; }
+  46% { width: 0%; opacity: 1; }
+  58% { width: 0%; opacity: 1; }
+  100% { width: 170%; opacity: 1; }
+}
+
+.wiu-cam-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--cam-mono);
+  font-size: 96px;
+  color: rgba(255, 248, 236, 0.92);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.wiu-cam-flashfx {
+  position: absolute;
+  inset: 0;
+  background: #fffdf7;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+.wiu-cam-flashfx.is-go {
+  animation: wiuCamFlash 0.5s ease-out;
+}
+
+@keyframes wiuCamFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* 取景框内待机态与悬浮按钮 */
+.wiu-cam-standby {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 42%, #2a1e18, #120c09);
+  color: #ebd9c3;
+}
+
+.wiu-cam-finder-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 4;
+}
+
+.wiu-cam-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 240, 220, 0.22);
+  background: rgba(22, 14, 10, 0.72);
+  backdrop-filter: blur(6px);
+  color: #f6e7d4;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.15s;
+}
+
+.wiu-cam-pill:active {
+  transform: scale(0.95);
+}
+
+.wiu-cam-pill.is-active {
+  border-color: rgba(227, 155, 52, 0.75);
+  background: rgba(164, 96, 24, 0.82);
+  color: #fff8eb;
+}
+
+/* ===== 过片信息条与快门区 ===== */
+.wiu-cam-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 2px;
+}
+
+.wiu-cam-memo {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px 5px 5px;
+  border-radius: 7px;
+  background: #1f1511;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #f0e3d1;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 34%;
+  overflow: hidden;
+  transition: transform 0.08s;
+}
+
+.wiu-cam-memo:active {
+  transform: translateY(1px);
+}
+
+.wiu-cam-memo-card {
+  width: 24px;
+  height: 18px;
+  border-radius: 2px;
+  flex: none;
+  background: linear-gradient(var(--lab, #e8a93a) 0 60%, var(--band, #8a2f1c) 60%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.wiu-cam-sprocket {
+  flex: 1;
+  min-width: 18px;
+  height: 14px;
+  border-radius: 3px;
+  background: #1a110d;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  position: relative;
+}
+
+.wiu-cam-sprocket i {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: calc(100% + 60px);
+  background: repeating-linear-gradient(90deg, rgba(214, 180, 130, 0.55) 0 6px, transparent 6px 12px);
+}
+
+.wiu-cam-sprocket.is-adv i {
+  animation: wiuCamAdv 0.55s steps(5);
+}
+
+@keyframes wiuCamAdv {
+  to {
+    transform: translateX(-60px);
+  }
+}
+
+.wiu-cam-frameno {
+  font-family: var(--cam-mono);
+  font-size: 12px;
+  color: var(--cam-stamp);
+  text-shadow: 0 0 5px rgba(255, 120, 30, 0.5);
+  white-space: nowrap;
+}
+
+.wiu-cam-snd {
+  appearance: none;
+  border: 0;
+  background: #1f1511;
+  color: #d9c3a6;
+  width: 28px;
+  height: 24px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.wiu-cam-bottom {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.wiu-cam-bgrp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.wiu-cam-bgrp.is-l {
+  justify-self: start;
+}
+
+.wiu-cam-bgrp.is-r {
+  justify-self: end;
+}
+
+.wiu-cam-thumb {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: 58px;
+  height: 58px;
+  border-radius: 13px;
+  padding: 3px;
+  position: relative;
+  background: linear-gradient(145deg, #f1ede5, #9b958a);
+  box-shadow:
+    0 4px 0 #22150f,
+    0 7px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-thumb:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #22150f,
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.wiu-cam-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: #120c09 center/cover no-repeat;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.wiu-cam-thumb-ring {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 10, 7, 0.72);
+  color: #fff4e2;
+  font-family: var(--cam-mono);
+  font-size: 12px;
+}
+
+.wiu-cam-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cam-stamp);
+  box-shadow:
+    0 0 0 2px var(--cam-leather),
+    0 0 8px var(--cam-stamp);
+}
+
+.wiu-cam-shutter {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  position: relative;
+  background: conic-gradient(
+    from 10deg,
+    #f6f3ec,
+    #9a958b,
+    #ebe7dd,
+    #8a857c,
+    #f6f3ec,
+    #a19c92,
+    #edeae1,
+    #8a857c,
+    #f6f3ec
+  );
+  box-shadow:
+    0 6px 0 #21140e,
+    0 11px 20px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-shutter::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #2a1b14;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.wiu-cam-shutter-core {
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #ffd994, var(--cam-amber) 46%, #a8661d);
+  box-shadow:
+    0 4px 0 #7a4512,
+    inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-shutter:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 3px 0 #21140e,
+    0 5px 10px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.wiu-cam-shutter:active .wiu-cam-shutter-core {
+  transform: translateY(3px) scale(0.95);
+  box-shadow:
+    0 1px 0 #7a4512,
+    inset 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.wiu-cam-shutter:disabled .wiu-cam-shutter-core {
+  filter: saturate(0.35) brightness(0.8);
+}
+
+.wiu-cam-filmbtn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: 58px;
+  height: 58px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #1e1410;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.08s;
+}
+
+.wiu-cam-filmbtn:active {
+  transform: translateY(2px);
+}
+
+/* 胶卷暗盒 */
+.wiu-cam-can {
+  position: relative;
+  width: 32px;
+  height: 46px;
+  display: block;
+}
+
+.wiu-cam-can i {
+  position: absolute;
+  display: block;
+  font-style: normal;
+}
+
+.wiu-cam-can-body {
+  left: 3px;
+  right: 3px;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.4), rgba(255, 255, 255, 0.3) 28%, rgba(0, 0, 0, 0.05) 55%, rgba(0, 0, 0, 0.45)),
+    linear-gradient(var(--lab, #e8a93a) 0 60%, var(--band, #8a2f1c) 60%);
+  z-index: 2;
+}
+
+.wiu-cam-can-body b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.wiu-cam-can-cap {
+  left: 1px;
+  right: 1px;
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6f6a62, #f1eee7 35%, #9a958b 70%, #5d5851);
+  z-index: 3;
+}
+
+.wiu-cam-can-cap.is-t {
+  top: 0;
+}
+
+.wiu-cam-can-cap.is-b {
+  bottom: 0;
+}
+
+.wiu-cam-can-lead {
+  right: -10px;
+  top: 14px;
+  width: 14px;
+  height: 18px;
+  border-radius: 0 3px 3px 0;
+  z-index: 1;
+  background: linear-gradient(#4a3426, #2c1d14);
+}
+
+/* ===== 红光暗房显影屏 ===== */
+.wiu-cam-dev {
+  background: radial-gradient(ellipse at 50% -12%, rgba(230, 64, 40, 0.5), transparent 62%), #1d0a08;
+  color: #f2c3b6;
+}
+
+.wiu-cam-lamp {
+  width: 54px;
+  height: 15px;
+  border-radius: 8px;
+  background: radial-gradient(ellipse, #ff5a3a, #8a1d10 70%);
+  box-shadow: 0 0 18px rgba(255, 80, 50, 0.75);
+  animation: wiuCamLamp 3s ease-in-out infinite;
+}
+
+@keyframes wiuCamLamp {
+  50% {
+    box-shadow: 0 0 10px rgba(255, 80, 50, 0.45);
+  }
+}
+
+.wiu-cam-tray {
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(#3e1913, #230d0a);
+  box-shadow:
+    inset 0 8px 20px rgba(0, 0, 0, 0.75),
+    0 0 0 3px #521e16,
+    0 18px 30px rgba(0, 0, 0, 0.5);
+}
+
+.wiu-cam-tray-photo {
+  position: relative;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0c0605;
+}
+
+.wiu-cam-tray-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ff2a12;
+  mix-blend-mode: multiply;
+  opacity: 0.58;
+  pointer-events: none;
+}
+
+.wiu-cam-ripple {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(255, 255, 255, 0.12), transparent 30%),
+    radial-gradient(ellipse at 70% 70%, rgba(255, 255, 255, 0.09), transparent 25%);
+  animation: wiuCamRipple 3.2s ease-in-out infinite alternate;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+@keyframes wiuCamRipple {
+  to {
+    transform: translate(8%, -6%) rotate(4deg);
+  }
+}
+
+.wiu-cam-sled {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4a1a14;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  flex: none;
+}
+
+.wiu-cam-sled.is-run {
+  background: #ff6a3d;
+  box-shadow: 0 0 8px #ff6a3d;
+  animation: wiuCamBlink 0.6s steps(1) infinite;
+}
+
+.wiu-cam-sled.is-done {
+  background: #ffb48a;
+  box-shadow: 0 0 6px #ffb48a;
+}
+
+@keyframes wiuCamBlink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ===== 贴纸编辑台 ===== */
+.wiu-cam-sq {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--cam-engrave);
+  background: linear-gradient(180deg, #fbf9f4, #cbc5b9);
+  box-shadow:
+    0 3px 0 #7c776d,
+    0 4px 7px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-sq:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7c776d;
+}
+
+.wiu-cam-estage {
+  position: relative;
+  background: #000 center/cover no-repeat;
+  touch-action: none;
+  box-shadow:
+    0 0 0 9px var(--cam-paper),
+    0 0 0 10px rgba(0, 0, 0, 0.15),
+    0 16px 32px rgba(0, 0, 0, 0.55);
+}
+
+.wiu-cam-stk {
+  position: absolute;
+  width: 36%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.wiu-cam-stk img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.wiu-cam-stk.is-lifted {
+  cursor: grabbing;
+}
+
+.wiu-cam-stk.is-lifted img {
+  filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.45));
+}
+
+.wiu-cam-stk-anim {
+  width: 100%;
+  height: 100%;
+}
+
+.wiu-cam-stk.is-peel .wiu-cam-stk-anim {
+  animation: wiuCamPeel 0.56s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes wiuCamPeel {
+  0% {
+    transform: translateY(-42px) rotate(-18deg) scale(1.38);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 390px) {
+  .wiu-cam-top {
+    gap: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .wiu-cam-knob {
+    width: 30px;
+    height: 30px;
+  }
+  .wiu-cam-kgrp {
+    font-size: 9px;
+  }
+  .wiu-cam-lcd {
+    height: 48px;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+  .wiu-cam-seg {
+    font-size: 16px;
+  }
+  .wiu-cam-seg.is-big {
+    font-size: 22px;
+  }
+  .wiu-cam-lcd-mid {
+    font-size: 8.5px;
+  }
+}
+
+.wiu-cam-selbox {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.wiu-cam-sel-handle {
+  pointer-events: auto;
+  position: absolute;
+  right: -15px;
+  bottom: -15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: nwse-resize;
+  display: grid;
+  place-items: center;
+  color: var(--cam-engrave);
+  background: radial-gradient(circle at 35% 30%, #fff, #cfc9bd 60%, #9a948a);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+}
+
+.wiu-cam-tbtn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 52px;
+  padding: 6px 6px 5px;
+  border-radius: 10px;
+  color: var(--cam-engrave);
+  font-size: 10px;
+  font-weight: 500;
+  background: linear-gradient(180deg, #fbf9f4, #cbc5b9);
+  box-shadow:
+    0 3px 0 #2a1a12,
+    0 4px 7px rgba(0, 0, 0, 0.28);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-tbtn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #2a1a12;
+}
+
+.wiu-cam-tbtn[data-active="1"] {
+  color: #b4471c;
+}
+
+.wiu-cam-tbtn.is-warn {
+  color: #8e2c1c;
+}
+
+.wiu-cam-modes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  border-radius: 12px;
+  background: #1e1410;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.wiu-cam-mode-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fbf9f4, #cbc5b9);
+  box-shadow:
+    0 2px 0 #0d0806,
+    0 0 0 1px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.wiu-cam-btn2 {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 13px;
+  height: 46px;
+  border-radius: 13px;
+  color: var(--cam-engrave);
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(180deg, #fbf9f4, #cbc5b9);
+  box-shadow:
+    0 4px 0 #2a1a12,
+    0 6px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-btn2:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #2a1a12;
+}
+
+.wiu-cam-btn2:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wiu-cam-btn-amber {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 13px;
+  color: #3a2208;
+  font-size: 14px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #f3bd64, var(--cam-amber) 52%, #c47d26);
+  box-shadow:
+    0 4px 0 var(--cam-amber-dk),
+    0 7px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.wiu-cam-btn-amber:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 var(--cam-amber-dk),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.wiu-cam-btn-amber:disabled {
+  filter: saturate(0.35);
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ===== 抽屉与冲印出纸口 ===== */
+.wiu-cam-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 7, 4, 0.52);
+  z-index: 40;
+}
+
+.wiu-cam-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  border-radius: 24px 24px 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: 84%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.42);
+  animation: wiuCamSheetUp 0.28s cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+
+@keyframes wiuCamSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.wiu-cam-slot {
+  height: 12px;
+  border-radius: 6px;
+  background: #120b08;
+  box-shadow:
+    inset 0 3px 4px #000,
+    0 1px 0 rgba(255, 255, 255, 0.6);
+  width: 88%;
+  margin: 2px auto 0;
+  position: relative;
+  z-index: 2;
+}
+
+.wiu-cam-printwrap {
+  overflow: hidden;
+  width: 82%;
+  margin: -6px auto 0;
+  padding: 0 8px 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.wiu-cam-print {
+  background: var(--cam-paper);
+  padding: 10px 10px 0;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  transform: translateY(-105%);
+  transition: transform 1.6s cubic-bezier(0.35, 0.55, 0.3, 1);
+  width: 100%;
+  max-width: 268px;
+}
+
+.wiu-cam-print.is-out {
+  transform: none;
+}
+
+.wiu-cam-contact {
+  background: #1b120d;
+  border-radius: 8px;
+  padding: 20px 10px;
+  position: relative;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.wiu-cam-contact::before,
+.wiu-cam-contact::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #cbb79a 0 7px, transparent 7px 15px);
+  border-radius: 2px;
+  opacity: 0.35;
+}
+
+.wiu-cam-contact::before {
+  top: 6px;
+}
+
+.wiu-cam-contact::after {
+  bottom: 6px;
+}
+
+.wiu-cam-toast {
+  position: absolute;
+  left: 50%;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: calc(100% - 32px);
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}

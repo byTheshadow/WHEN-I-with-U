@@ -5208,4 +5208,16 @@ db.version(116).stores({
   abebeLogs: '++id, chatId, characterId, timestamp, [chatId+timestamp]',
 });
 
+// 次元合影相机（src/apps/camera/）：
+//   - cameraStickers：角色 Q 版透明贴纸元数据与轻量缩略图，每张贴纸永久绑定 characterId。
+//   - cameraStickerFiles：贴纸高清透明 PNG Blob（主键 stickerId），排除在 JSON 备份之外。
+//   - cameraPhotos：相机底片与合影相册记录（含图层排版与缩略图）。
+//   - cameraPhotoFiles：底片原图与导出成品的高清 Blob（主键 photoId），排除在 JSON 备份之外。
+db.version(117).stores({
+  cameraStickers: '++id, characterId, favorite, createdAt, [characterId+createdAt]',
+  cameraStickerFiles: 'stickerId',
+  cameraPhotos: '++id, filmId, createdAt',
+  cameraPhotoFiles: 'photoId',
+});
+
 export default db;
