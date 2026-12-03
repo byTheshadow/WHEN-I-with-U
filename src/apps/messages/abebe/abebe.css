@@ -454,6 +454,398 @@
 }
 
 /* =========================================================
+   诞生仪式：手作工坊、挑选布料与棉花、3.8s 环形缝制
+   ========================================================= */
+.abebe-root .atelier-card {
+  position: relative;
+  width: 100%;
+  padding: 20px 18px 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-ambient);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.abebe-root .atelier-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--rose-soft);
+  border: 1px solid rgba(228, 121, 150, 0.25);
+  color: var(--rose-deep);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.abebe-root .atelier-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.abebe-root .atelier-lead {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.abebe-root .unborn-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFF9FB 0%, #FDF2F6 100%);
+  border: 1px dashed rgba(228, 121, 150, 0.36);
+  margin-bottom: 18px;
+}
+
+.abebe-root .unborn-silhouette {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 4px;
+}
+
+.abebe-root .unborn-silhouette svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.abebe-root .unborn-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.abebe-root .unborn-meta b {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.abebe-root .unborn-meta span {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.abebe-root .section-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.abebe-root .section-row-head span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.abebe-root .section-row-head em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--rose-deep);
+}
+
+.abebe-root .fabric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.abebe-root .fabric-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid var(--line-soft);
+  box-shadow: 0 2px 6px -2px rgba(140, 82, 104, 0.06);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.abebe-root .fabric-item:active {
+  transform: scale(0.95);
+}
+
+.abebe-root .fabric-item.on {
+  background: var(--rose-soft);
+  border-color: var(--rose);
+  box-shadow: 0 6px 14px -6px rgba(228, 121, 150, 0.45);
+}
+
+.abebe-root .fabric-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  box-shadow:
+    0 0 0 1px rgba(212, 162, 180, 0.35),
+    inset 0 2px 4px rgba(255, 255, 255, 0.45);
+}
+
+.abebe-root .fabric-item span {
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.abebe-root .fabric-item.on span {
+  color: var(--rose-deep);
+  font-weight: 600;
+}
+
+.abebe-root .cotton-tray {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-tint);
+  border: 1px solid var(--line-soft);
+  margin-bottom: 18px;
+}
+
+.abebe-root .cotton-puffs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abebe-root .cotton-puff-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid var(--line-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1), border-color 0.18s ease, background 0.18s ease;
+}
+
+.abebe-root .cotton-puff-btn:active {
+  transform: scale(0.9);
+}
+
+.abebe-root .cotton-puff-btn.used {
+  background: var(--rose-soft);
+  border-color: rgba(228, 121, 150, 0.45);
+  box-shadow: 0 4px 10px -4px rgba(228, 121, 150, 0.35);
+}
+
+.abebe-root .cotton-meter {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.abebe-root .cotton-meter b {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.abebe-root .cotton-meter small {
+  font-size: 10.5px;
+  color: var(--rose-deep);
+}
+
+/* 3.8 秒环形缝制仪式 */
+.abebe-root .crafting-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 4px;
+}
+
+.abebe-root .craft-orbit {
+  position: relative;
+  width: 212px;
+  height: 212px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
+.abebe-root .pulse-halo {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 147, 172, 0.22) 0%, rgba(240, 147, 172, 0) 70%);
+  animation: abebeCraftPulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.abebe-root .pulse-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(228, 121, 150, 0.28);
+  animation: abebeRingExpand 2.2s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+.abebe-root .pulse-ring.r2 {
+  animation-delay: 1.1s;
+}
+
+@keyframes abebeCraftPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes abebeRingExpand {
+  0% { transform: scale(0.84); opacity: 0.75; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+
+.abebe-root .craft-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.abebe-root .craft-plush-core {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+}
+
+.abebe-root .craft-plush-core > div,
+.abebe-root .craft-plush-core svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.abebe-root .needle-orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.abebe-root .needle-carrier {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+.abebe-root .craft-phase-box {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.abebe-root .craft-phase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+  font-size: 11px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.abebe-root .craft-phase-copy {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.abebe-root .craft-stepper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.abebe-root .c-step {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.abebe-root .c-step span {
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+.abebe-root .c-step.active span {
+  color: var(--rose-deep);
+  font-weight: 600;
+}
+
+.abebe-root .c-step.done span {
+  color: var(--mint);
+  font-weight: 500;
+}
+
+.abebe-root .c-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--rose-soft);
+  overflow: hidden;
+}
+
+.abebe-root .c-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #F093AC, #DF6F8E);
+  transition: width 0.08s linear;
+}
+
+.abebe-root .c-step.done .c-bar i {
+  background: var(--mint);
+}
+
+/* =========================================================
    核心视觉物态：双层微浮雕拍立得相卡
    ========================================================= */
 .abebe-root .hero-polaroid-zone {
@@ -514,6 +906,8 @@
 }
 
 .abebe-root .polaroid-front {
+  position: relative;
+  border-radius: 12px;
   background: #FFFFFF;
   border: 1px solid rgba(226, 186, 200, 0.38);
   box-shadow:
