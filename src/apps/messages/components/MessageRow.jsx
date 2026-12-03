@@ -28,6 +28,7 @@ import PixelDollGiftNotice from '../../pixelDoll/PixelDollGiftNotice';
 import GreetingGiftNotice from '../../greeting/GreetingGiftNotice';
 import ChatToyMessage from '../toys/ChatToyMessage';
 import TextGameResultNotice from '../../textgames/TextGameResultNotice';
+import FictionPlaySummaryCard from './cards/FictionPlaySummaryCard';
 import ChatParcelArrivedNotice from '../parcel/ChatParcelArrivedNotice';
 import ChatParallelOrbitNotice from './ChatParallelOrbitNotice';
 import ProfileTraceCard from '../profile/ProfileTraceCard';
@@ -362,6 +363,10 @@ const MessageRow = ({
   // （对局本身不落盘，只落这条结果公告）。
   if (msg.type === 'text_game_result') {
     return <TextGameResultNotice message={msg} />;
+  }
+
+  if (msg.type === 'fiction_play_summary') {
+    return <FictionPlaySummaryCard message={msg} />;
   }
 
   // 快递到了之后的提示：跟DIY换装那条不一样，这条是可以点的——点进去

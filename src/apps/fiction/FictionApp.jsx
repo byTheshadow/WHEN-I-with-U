@@ -168,14 +168,14 @@ const FictionApp = ({ onBackHub }) => {
       return;
     }
 
-    setPlay({ saveId: save.id });
+    setPlay({ saveId: save.id, sessionStartNodeId: save.currentNodeId ?? null });
   };
 
   const handleWizardExit = async (result = {}) => {
-    const backToPlayId = wizard?.returnToPlay && wizard?.editSaveId != null ? wizard.editSaveId : null;
+    const returnPlay = wizard?.returnToPlay ? wizard.returnPlay : null;
 
     setWizard(null);
-    if (backToPlayId != null) setPlay({ saveId: backToPlayId });
+    if (returnPlay) setPlay(returnPlay);
     await reload();
 
     if (result.message) showToast(result.message);
@@ -191,7 +191,7 @@ const FictionApp = ({ onBackHub }) => {
   // 游玩页左上角：离开游玩页，打开设定向导，结束后回到这份存档的游玩页。
   const handleEditSettingsFromPlay = (saveId) => {
     setPlay(null);
-    setWizard({ draftId: null, editSaveId: saveId, returnToPlay: true });
+    setWizard({ draftId: null, editSaveId: saveId, returnToPlay: true, returnPlay: play });
   };
 
   // 书架「更多操作」抽屉：编辑设定，结束后回书架。
@@ -273,6 +273,7 @@ const FictionApp = ({ onBackHub }) => {
       <div className="fic-root">
         <FictionPlayRoom
           saveId={play.saveId}
+          sessionStartNodeId={play.sessionStartNodeId}
           onExit={handlePlayExit}
           onEditSettings={handleEditSettingsFromPlay}
         />

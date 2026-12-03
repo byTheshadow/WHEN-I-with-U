@@ -121,6 +121,8 @@ export const duplicateSave = (saveId, { mode = DUPLICATE_MODES.FULL } = {}) => (
       coverImageId: null,
       segmentCount: 0,
       branchCount: 0,
+      fictionShareReceipts: [],
+      lastSharedChatId: null,
       createdAt: timestamp,
       updatedAt: timestamp,
     };

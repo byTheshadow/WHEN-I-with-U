@@ -231,6 +231,8 @@ export const describeMessageForExport = (message) => {
       return withNote('通话', raw);
     case 'poke':
       return raw ? `[${raw}]` : '[戳了戳]';
+    case 'fiction_play_summary':
+      return withNote(`文游手记《${meta.storyTitle || '未命名故事'}》`, meta.summary || raw);
     case 'interaction':
          case 'friend_result_notice':
     case 'friend_intro_notice':

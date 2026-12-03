@@ -37,6 +37,7 @@ import {
   Images,
   RotateCcw,
   Settings2,
+  Share2,
   Trash2,
 } from 'lucide-react';
 
@@ -66,6 +67,7 @@ import useFictionBackground from './useFictionBackground';
 import FictionStoryline from './FictionStoryline';
 import FictionReveal from './FictionReveal';
 import FictionSummaryOverview from './FictionSummaryOverview';
+import FictionShareSheet from './share/FictionShareSheet';
 import FictionTextEditor from './FictionTextEditor';
 import FictionSegmentFigures from './FictionSegmentFigures';
 import FictionImageComposer from './FictionImageComposer';
@@ -112,7 +114,7 @@ const GeneratingDots = () => (
   </span>
 );
 
-const FictionPlayRoom = ({ saveId, onExit, onEditSettings }) => {
+const FictionPlayRoom = ({ saveId, sessionStartNodeId = null, onExit, onEditSettings }) => {
   const [save, setSave] = useState(null);
   const [path, setPath] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -128,6 +130,10 @@ const FictionPlayRoom = ({ saveId, onExit, onEditSettings }) => {
   const [reveal, setReveal] = useState(null); // { nodeId, chosenChildId, number }
   // 5A：总结总览页；是否有待总结的内容只影响入口按钮上的小红点，不影响能不能生成下一段。
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(null);
+  const [lastRoundNodeId, setLastRoundNodeId] = useState(null);
+  const [shareNotice, setShareNotice] = useState('');
+  const shareNoticeTimerRef = useRef(null);
   // 手动编辑正文：{ nodeId, number }，null = 没有在编辑
   const [editing, setEditing] = useState(null);
   // 阅读设置（全局一份）、选项抽屉是否收成胶囊、阅读设置抽屉是否打开
@@ -161,6 +167,7 @@ const FictionPlayRoom = ({ saveId, onExit, onEditSettings }) => {
     return () => {
       mountedRef.current = false;
       if (abortRef.current) abortRef.current.abort();
+      if (shareNoticeTimerRef.current) clearTimeout(shareNoticeTimerRef.current);
     };
   }, []);
 
@@ -313,7 +320,10 @@ const [viewerId, setViewerId] = useState(null);
   const startOpening = () => execute(
     'opening',
     (signal) => generateOpening(saveId, { signal }),
-    (node) => setPath([node]),
+    (node) => {
+      setPath([node]);
+      setLastRoundNodeId(node.id);
+    },
     startOpening,
   );
 
@@ -327,6 +337,7 @@ const [viewerId, setViewerId] = useState(null);
       (signal) => generateNext(saveId, parentId, action, { signal }),
       (node) => {
         setPath((previous) => [...previous, node]);
+        setLastRoundNodeId(node.id);
         if (action.type === ACTION_TYPES.FREE) setFreeText('');
       },
       () => takeAction(action),
@@ -342,7 +353,10 @@ const [viewerId, setViewerId] = useState(null);
     execute(
       'regen',
       (signal) => rerollNode(saveId, targetId, { signal }),
-      (node) => setPath((previous) => [...previous.slice(0, -1), node]),
+      (node) => {
+        setPath((previous) => [...previous.slice(0, -1), node]);
+        setLastRoundNodeId(node.id);
+      },
       handleRegenerate,
     );
   };
@@ -360,6 +374,7 @@ const [viewerId, setViewerId] = useState(null);
 
       if (mountedRef.current) {
         setPath((previous) => [...previous.slice(0, -1), target]);
+        setLastRoundNodeId(null);
         setError(null);
       }
     } catch (switchError) {
@@ -407,6 +422,7 @@ const [viewerId, setViewerId] = useState(null);
       if (!mountedRef.current) return;
 
       setPath(nodes);
+      setLastRoundNodeId(null);
       setError(null);
       setFreeText('');
     } catch (jumpError) {
@@ -451,9 +467,27 @@ const [viewerId, setViewerId] = useState(null);
   };
 
   const handleBack = () => {
-    if (abortRef.current) abortRef.current.abort();
+    if (busyRef.current) {
+      abortRef.current?.abort();
+      onExitRef.current?.();
+      return;
+    }
+    if (!current) {
+      onExitRef.current?.();
+      return;
+    }
+    setShareOpen({ scope: 'session', exitAfterSend: true });
+  };
 
-    onExitRef.current?.();
+  const handleShareSent = (result) => {
+    if (shareOpen?.exitAfterSend) {
+      onExitRef.current?.({ message: result.alreadySent ? '这段故事已经分享过' : '摘要已发送到聊天室' });
+      return;
+    }
+    setShareOpen(null);
+    setShareNotice(result.alreadySent ? '这段故事已经分享过' : '摘要已发送到聊天室');
+    if (shareNoticeTimerRef.current) clearTimeout(shareNoticeTimerRef.current);
+    shareNoticeTimerRef.current = setTimeout(() => setShareNotice(''), 2400);
   };
 
   // ---------- 渲染片段 ----------
@@ -855,6 +889,16 @@ const [viewerId, setViewerId] = useState(null);
               >
                 Aa
               </button>
+              {current?.id === lastRoundNodeId && (
+                <button
+                  type="button"
+                  className="fic-btn-reset fic-p-share-chip"
+                  disabled={Boolean(busy)}
+                  onClick={() => setShareOpen({ scope: 'round', exitAfterSend: false })}
+                >
+                  <Share2 size={13} strokeWidth={1.7} aria-hidden="true" /> 分享本轮
+                </button>
+              )}
             </div>
           </div>
 
@@ -977,6 +1021,21 @@ const [viewerId, setViewerId] = useState(null);
           onClose={() => setSummaryOpen(false)}
         />
       )}
+
+      {shareOpen && save && (
+        <FictionShareSheet
+          saveId={saveId}
+          scope={shareOpen.scope}
+          sessionStartNodeId={sessionStartNodeId}
+          roundNodeId={lastRoundNodeId}
+          exitAfterSend={shareOpen.exitAfterSend}
+          onClose={() => setShareOpen(null)}
+          onLeave={() => onExitRef.current?.()}
+          onSent={handleShareSent}
+        />
+      )}
+
+      {shareNotice && <div className="fic-toast" role="status">{shareNotice}</div>}
 
       {editing && save && (() => {
         const target = path.find((item) => item.id === editing.nodeId);
