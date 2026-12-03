@@ -1,12 +1,27 @@
 // src/apps/camera/cameraConstants.js
 //
 // 次元合影相机的静态常量配置：
-//   - 6 款复古胶卷滤镜参数（与视觉原型保持一致）
+//   - 原有 6 款复古胶卷与经典胶卷风格预设
 //   - 4 种纯前端贴纸渲染风格
 //   - 快捷动作预设（用于模式二：快捷预设现场生图）
 //   - 贴纸专用正/负面约束词与存储上限常量
 
+import { CAMERA_CLASSIC_FILMS } from './cameraClassicFilms.js';
+
 export const CAMERA_FILMS = [
+  {
+    id: 'none',
+    name: '原片 · 无滤镜',
+    iso: null,
+    frames: null,
+    lab: '#e9e7e3',
+    band: '#8f9698',
+    css: 'none',
+    grain: 0,
+    lift: [0, 0, 0],
+    unfiltered: true,
+    note: '保留照片原本的色彩，不加颗粒和暗角',
+  },
   {
     id: 'w200',
     name: '暖阳 200',
@@ -79,6 +94,7 @@ export const CAMERA_FILMS = [
     lift: [12, 10, 14],
     note: '复古即显色调，一盒十张',
   },
+  ...CAMERA_CLASSIC_FILMS,
 ];
 
 export const STICKER_STYLES = [
@@ -162,4 +178,5 @@ export const MAX_UNFAVORITED_STICKERS_PER_CHAR = 40;
 export const MAX_CAMERA_PHOTOS = 48;
 
 export const getFilmById = (filmId) =>
-  CAMERA_FILMS.find((item) => item.id === filmId) || CAMERA_FILMS[0];
+  CAMERA_FILMS.find((item) => item.id === filmId)
+  || CAMERA_FILMS.find((item) => item.id === 'w200');

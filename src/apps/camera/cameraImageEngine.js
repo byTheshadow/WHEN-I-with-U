@@ -623,6 +623,7 @@ const parseCssFilterMatrix = (css) => {
 
 export const applyFilmEffect = (ctx, width, height, film) => {
   const targetFilm = film || getFilmById('w200');
+  if (targetFilm.unfiltered) return;
   const M = parseCssFilterMatrix(targetFilm.css);
   const lift = targetFilm.lift || [0, 0, 0];
   const grainStrength = (targetFilm.grain || 0.07) * 180;

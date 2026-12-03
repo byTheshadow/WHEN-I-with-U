@@ -36,7 +36,7 @@ export const FilmCanisterIcon = ({ film, className = '' }) => (
   >
     <i className="wiu-cam-can-cap is-t" />
     <i className="wiu-cam-can-body">
-      <b>{film.iso}</b>
+      <b>{film.unfiltered ? '原片' : film.iso}</b>
     </i>
     <i className="wiu-cam-can-cap is-b" />
     <i className="wiu-cam-can-lead" />
@@ -100,9 +100,9 @@ const SheetShell = ({ title, dark = false, onClose, children, footerNote = '' })
 
 export const FilmSelectSheet = ({ currentFilmId, onSelectFilm, onClose }) => (
   <SheetShell
-    title="装入胶卷"
+    title="选择拍摄效果"
     onClose={onClose}
-    footerNote="换上新的一卷后，剩余张数会按胶卷规格重新计数。"
+    footerNote="原片模式不消耗胶卷张数；闪光与日期可单独开关。切换胶卷会重置剩余张数。"
   >
     <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
       {CAMERA_FILMS.map((film) => {
@@ -130,11 +130,17 @@ export const FilmSelectSheet = ({ currentFilmId, onSelectFilm, onClose }) => (
                 background: `linear-gradient(135deg, ${film.lab}, ${film.band})`,
               }}
             >
-              <FilmCanisterIcon film={film} />
+              {film.unfiltered ? (
+                <span className="grid h-10 w-14 place-items-center rounded-lg border border-black/20 bg-white/60 text-[12px] font-bold tracking-widest">
+                  原片
+                </span>
+              ) : (
+                <FilmCanisterIcon film={film} />
+              )}
             </div>
             <strong className="block text-[13px] font-bold">{film.name}</strong>
             <span className="mt-0.5 block text-[10px] opacity-75">
-              ISO {film.iso} / {film.frames} 张
+              {film.unfiltered ? '原始色彩 / 无胶卷计数' : `ISO ${film.iso} / ${film.frames} 张`}
             </span>
             <span className="mt-0.5 block text-[10px] leading-snug opacity-70">{film.note}</span>
           </button>

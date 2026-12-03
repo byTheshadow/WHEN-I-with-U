@@ -27,7 +27,7 @@ import {
   generateCharacterSticker,
   generateVisionLinkedSticker,
 } from './cameraAiService';
-import { CAMERA_FILMS, getFilmById } from './cameraConstants';
+import { getFilmById } from './cameraConstants';
 import CameraEditorScreen from './CameraEditorScreen';
 import {
   composeFinalPhoto,
@@ -120,7 +120,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       const savedId = localStorage.getItem('wiu_camera_film_id');
       return getFilmById(savedId);
     } catch {
-      return CAMERA_FILMS[0];
+      return getFilmById('w200');
     }
   });
   const [framesLeft, setFramesLeft] = useState(() => film.frames);
@@ -493,7 +493,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       return;
     }
 
-    if (framesLeft <= 0) {
+    if (!film.unfiltered && framesLeft <= 0) {
       cameraSfx.thud();
       showToast('这卷胶片拍完了，请换一卷新胶卷');
       setOpenSheet('film');
@@ -583,7 +583,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       if (!mountedRef.current) return;
 
       setPhotos((prev) => [savedPhoto, ...prev]);
-      setFramesLeft((n) => Math.max(0, n - 1));
+      if (!film.unfiltered) setFramesLeft((n) => Math.max(0, n - 1));
       window.setTimeout(() => {
         if (!mountedRef.current) return;
         cameraSfx.advance();
@@ -1136,7 +1136,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
   const devMeta = devJob ? DEV_STAGE_PROGRESS[devJob.stage] || DEV_STAGE_PROGRESS.film : null;
   const latestPhoto = photos[0] || null;
-  const currentFrameNo = Math.min(film.frames, film.frames - framesLeft + 1);
+  const currentFrameNo = film.unfiltered
+    ? null
+    : Math.min(film.frames, film.frames - framesLeft + 1);
 
   return (
     <div className="wiu-cam-root">
@@ -1195,8 +1197,8 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 }`}
               />
               <div>
-                <span className="wiu-cam-lcd-k">ISO</span>
-                <span className="wiu-cam-seg">{film.iso}</span>
+                <span className="wiu-cam-lcd-k">{film.unfiltered ? '模式' : 'ISO'}</span>
+                <span className="wiu-cam-seg">{film.unfiltered ? '原片' : film.iso}</span>
               </div>
               <div className="wiu-cam-lcd-mid">
                 <div>闪光 {flashOn ? '开' : '关'}</div>
@@ -1204,8 +1206,8 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 <div>画幅 {ratio}</div>
               </div>
               <div className="text-right">
-                <span className="wiu-cam-seg is-big">{pad2(framesLeft)}</span>
-                <span className="wiu-cam-lcd-k">余张</span>
+                <span className="wiu-cam-seg is-big">{film.unfiltered ? '--' : pad2(framesLeft)}</span>
+                <span className="wiu-cam-lcd-k">{film.unfiltered ? '免胶卷' : '余张'}</span>
               </div>
             </div>
 
@@ -1372,7 +1374,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 </div>
               )}
 
-              <div className="wiu-cam-vig" />
+              {!film.unfiltered && <div className="wiu-cam-vig" />}
               <svg
                 className="wiu-cam-marks"
                 viewBox="0 0 100 100"
@@ -1440,7 +1442,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
               <i />
             </div>
 
-            <span className="wiu-cam-frameno">No.{pad2(currentFrameNo)}</span>
+            <span className="wiu-cam-frameno">
+              {film.unfiltered ? '原片' : `No.${pad2(currentFrameNo)}`}
+            </span>
 
             <button
               type="button"
@@ -1643,7 +1647,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
               }
               setOpenSheet(null);
               cameraSfx.advance();
-              showToast(`已装入 ${nextFilm.name}，共 ${nextFilm.frames} 张`);
+              showToast(nextFilm.unfiltered
+                ? '已切换原片模式，不消耗胶卷张数'
+                : `已装入 ${nextFilm.name}，共 ${nextFilm.frames} 张`);
             }}
             onClose={() => setOpenSheet(null)}
           />
