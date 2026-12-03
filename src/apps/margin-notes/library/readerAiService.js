@@ -140,24 +140,21 @@ ${note ? `\n【用户写的想法】：\n${note}\n` : ''}
  * highlightsText 是这次阅读新增的划线原文/想法拼起来的文字，没有就传空字符串。
  */
 export const generateReadingRecap = async ({
-  character,
   bookTitle,
   chapterTitle,
   highlightsText,
 }) => {
   const clipped = String(highlightsText || '').slice(0, 2000);
 
-  const systemPrompt = `你正在扮演：${character?.name || '角色'}。
-${personaBlock(character)}
-
-【当前真实时间】：${nowLabel()}
-【场景】：用户刚刚读完《${bookTitle}》的"${chapterTitle || ''}"，你知道TA这次读书时划了这些线/写了这些想法：
+  const systemPrompt = `你是阅读记录的编辑。请为用户刚读完《${bookTitle}》的“${chapterTitle || '当前章节'}”写一句客观、简短的回顾。
+用户这次新增的划线或想法：
 ${clipped || '（这次没有新的划线或想法）'}
 
 【输出要求】：
-1. 用一句话（不超过 40 字）轻描淡写地提一下这次读书的内容或TA留下的想法，像是随口一提，不要写成总结报告。
-2. 直接输出这一句话，不要标题、引号或解释。
-3. 不要出现 Emoji、Markdown 或方括号指令。`;
+1. 只依据提供的划线或想法写一句话，不超过 40 字；没有具体内容时只说读到了哪个章节，不要编造情节或感想。
+2. 这是用户发送给角色的阅读记录，不要使用角色口吻或假装角色已经参与阅读。
+3. 直接输出这一句话，不要标题、引号、Markdown 或方括号指令。
+严禁使用任何 emoji 或颜文字。`;
 
   const userPrompt = '帮我用一句话回顾一下这次的阅读。';
 

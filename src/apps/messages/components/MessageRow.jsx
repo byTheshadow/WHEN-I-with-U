@@ -29,6 +29,7 @@ import GreetingGiftNotice from '../../greeting/GreetingGiftNotice';
 import ChatToyMessage from '../toys/ChatToyMessage';
 import TextGameResultNotice from '../../textgames/TextGameResultNotice';
 import FictionPlaySummaryCard from './cards/FictionPlaySummaryCard';
+import ReadingSummaryCard from './cards/Readingsummarycard';
 import ChatParcelArrivedNotice from '../parcel/ChatParcelArrivedNotice';
 import ChatParallelOrbitNotice from './ChatParallelOrbitNotice';
 import ProfileTraceCard from '../profile/ProfileTraceCard';
@@ -367,6 +368,10 @@ const MessageRow = ({
 
   if (msg.type === 'fiction_play_summary') {
     return <FictionPlaySummaryCard message={msg} />;
+  }
+
+  if (msg.type === 'reading_summary') {
+    return <ReadingSummaryCard message={msg} />;
   }
 
   // 快递到了之后的提示：跟DIY换装那条不一样，这条是可以点的——点进去

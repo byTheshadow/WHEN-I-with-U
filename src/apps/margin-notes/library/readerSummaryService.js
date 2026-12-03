@@ -1,63 +1,79 @@
-// src/apps/margin-notes/library/readerSummaryService.js
-//
-// 退出阅读时的「阅读摘要」卡片。同一本书在聊天室里只保留一张——发新的
-// 默认是「更新上次的卡片」（直接改那条消息的内容），而不是每次退出都
-// 多一条。书是否已经有过摘要卡片、是哪一条，记在 readerBooks 的
-// summaryMessageId 字段上（跟 lastChapterOffset 一样，直接加的新字段，
-// 不需要为此升级 db 版本）。
+// 退出阅读时，将本次统计和可选回顾送到书籍绑定的聊天室。
 
 import db from '../../../db';
 
-/**
- * 把这次阅读的统计发到书绑定的聊天室。
- * mode: 'update' 更新上次那张卡片（book.summaryMessageId 指向的那条消息，
- *       如果那条消息已经不在了就退化成新发一条）；'new' 总是新发一条。
- * 发送/更新成功后，把最新的 messageId 记回 readerBooks.summaryMessageId。
- */
+const removeEmoji = (text = '') => String(text || '')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\p{Extended_Pictographic}]/gu, '')
+  .trim();
+
+const positiveInteger = (value) => Math.max(0, Math.round(Number(value) || 0));
+
+export const buildReadingSummaryContent = (metadata) => {
+  const title = metadata.bookTitle || '未命名书籍';
+  const chapter = metadata.chapterTitle ? `，读到「${metadata.chapterTitle}」` : '';
+  const recapText = metadata.recap ? `回顾：${metadata.recap}` : '';
+  return `我这次读了《${title}》${chapter}，阅读 ${metadata.minutes} 分钟、${metadata.chaptersRead} 节，新增 ${metadata.newAnnotations} 条批注和 ${metadata.newComments} 条留言，当前进度 ${metadata.percent}%。${recapText}`;
+};
+
+/** 更新当前书在绑定聊天室里的旧卡片，或另发一张。 */
 export const sendReadingSummary = async ({ book, stats, recap, mode = 'update' }) => {
-  if (!book?.chatId) return null;
+  if (!book?.id || !book.chatId) throw new Error('这本书没有绑定可用的聊天室。');
 
-  const chat = await db.chats.get(book.chatId);
-  if (!chat) return null;
+  const timestamp = new Date().toISOString();
+  const messageId = await db.transaction('rw', db.readerBooks, db.chats, db.messages, async () => {
+    const [currentBook, chat] = await Promise.all([
+      db.readerBooks.get(book.id),
+      db.chats.get(book.chatId),
+    ]);
+    if (!currentBook || currentBook.chatId !== book.chatId || !chat) {
+      throw new Error('书籍或绑定的聊天室已变化，请重新打开阅读页。');
+    }
 
-  const metadata = {
-    bookId: book.id,
-    bookTitle: book.title || '',
-    chapterTitle: stats.chapterTitle || '',
-    minutes: Math.max(0, Math.round(stats.minutes) || 0),
-    chaptersRead: Math.max(0, stats.chaptersRead || 0),
-    newAnnotations: Math.max(0, stats.newAnnotations || 0),
-    newComments: Math.max(0, stats.newComments || 0),
-    percent: Math.max(0, Math.min(100, Math.round(stats.percent) || 0)),
-    recap: recap || '',
-    updatedAt: new Date().toISOString(),
-  };
+    const metadata = {
+      bookId: currentBook.id,
+      bookTitle: removeEmoji(currentBook.title) || '未命名书籍',
+      chapterTitle: removeEmoji(stats.chapterTitle),
+      minutes: positiveInteger(stats.minutes),
+      chaptersRead: positiveInteger(stats.chaptersRead),
+      newAnnotations: positiveInteger(stats.newAnnotations),
+      newComments: positiveInteger(stats.newComments),
+      percent: Math.min(100, positiveInteger(stats.percent)),
+      recap: removeEmoji(recap).slice(0, 160),
+      updatedAt: timestamp,
+    };
+    const content = buildReadingSummaryContent(metadata);
+    const existing = mode === 'update' && currentBook.summaryMessageId
+      ? await db.messages.get(currentBook.summaryMessageId)
+      : null;
 
-  const content = recap || `阅读摘要 · ${metadata.minutes} 分钟`;
-
-  if (mode === 'update' && book.summaryMessageId) {
-    const existing = await db.messages.get(book.summaryMessageId);
-    if (existing && existing.type === 'reading_summary') {
-      await db.messages.update(existing.id, {
+    let id;
+    if (existing?.type === 'reading_summary'
+      && existing.chatId === chat.id
+      && existing.metadata?.bookId === currentBook.id) {
+      id = existing.id;
+      await db.messages.update(id, { content, metadata, timestamp });
+    } else {
+      id = await db.messages.add({
+        chatId: chat.id,
+        characterId: chat.characterId,
+        sender: 'user',
+        type: 'reading_summary',
         content,
         metadata,
-        timestamp: new Date().toISOString(),
+        isRead: true,
+        timestamp,
       });
-      return existing.id;
     }
-  }
 
-  const messageId = await db.messages.add({
-    chatId: chat.id,
-    characterId: chat.characterId,
-    sender: 'user',
-    type: 'reading_summary',
-    content,
-    metadata,
-    isRead: true,
-    timestamp: new Date().toISOString(),
+    await db.readerBooks.update(currentBook.id, { summaryMessageId: id });
+    await db.chats.update(chat.id, { updatedAt: timestamp });
+    return id;
   });
 
-  await db.readerBooks.update(book.id, { summaryMessageId: messageId });
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('new-local-message-inserted', {
+      detail: { chatId: book.chatId, sender: 'user' },
+    }));
+  }
   return messageId;
 };

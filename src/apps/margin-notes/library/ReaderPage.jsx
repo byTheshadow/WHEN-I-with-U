@@ -897,7 +897,6 @@ export default function ReaderPage({ bookId, onBack }) {
         excerptText,
       });
 
-      sessionCommentsRef.current += 1;
       return text;
     },
     [character, book, bookId, chapter, paragraphs, settings.focus, focusIdx, findTopVisibleParaIndex]
@@ -936,10 +935,9 @@ export default function ReaderPage({ bookId, onBack }) {
       if (!book) return;
 
       let recap = '';
-      if (includeRecap && character) {
+      if (includeRecap) {
         try {
           recap = await generateReadingRecap({
-            character,
             bookTitle: book.title,
             chapterTitle: chapter?.title || '',
             highlightsText: sessionAnnotationNotesRef.current
@@ -948,19 +946,16 @@ export default function ReaderPage({ bookId, onBack }) {
           });
         } catch (error) {
           console.warn('[阅读器] 生成一句话回顾失败：', error);
+          throw new Error('一句话回顾生成失败。可以重试，或关闭回顾后只发送阅读数据。');
         }
       }
 
-      try {
-        await sendReadingSummary({ book, stats: buildExitStats(), recap, mode });
-      } catch (error) {
-        console.warn('[阅读器] 发送阅读摘要失败：', error);
-      }
+      await sendReadingSummary({ book, stats: buildExitStats(), recap, mode });
 
       setExitOpen(false);
       onBack();
     },
-    [book, character, chapter, buildExitStats, onBack]
+    [book, chapter, buildExitStats, onBack]
   );
 
   /* ---------- 渲染 ---------- */

@@ -23,6 +23,7 @@ export default function ReaderExitSummary({
   const [includeRecap, setIncludeRecap] = useState(true);
   const [mode, setMode] = useState('update'); // update | new
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
   const items = [
     { value: stats.minutes, label: '分钟' },
@@ -34,15 +35,18 @@ export default function ReaderExitSummary({
   const handleSend = async () => {
     if (sending) return;
     setSending(true);
+    setError('');
     try {
       await onSend({ mode, includeRecap });
+    } catch (sendError) {
+      setError(sendError?.message || '阅读摘要发送失败，请重试。');
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <div className="mn-rd-sheet-backdrop" onClick={onCancel} role="presentation">
+    <div className="mn-rd-sheet-backdrop" onClick={sending ? undefined : onCancel} role="presentation">
       <section
         className="mn-rd-exit"
         role="dialog"
@@ -56,6 +60,7 @@ export default function ReaderExitSummary({
             type="button"
             className="mn-rd-exit__close"
             onClick={onLeaveWithoutSending}
+            disabled={sending}
             aria-label="不发送，直接退出"
           >
             <X size={16} strokeWidth={2} />
@@ -93,6 +98,7 @@ export default function ReaderExitSummary({
                 aria-label="附上一句话回顾"
                 className={`mn-rd-switch${includeRecap ? ' is-on' : ''}`}
                 onClick={() => setIncludeRecap((value) => !value)}
+                disabled={sending}
               >
                 <span className="mn-rd-switch__knob" />
               </button>
@@ -106,6 +112,7 @@ export default function ReaderExitSummary({
                     type="button"
                     className={`mn-rd-seg__item${mode === 'update' ? ' is-active' : ''}`}
                     onClick={() => setMode('update')}
+                    disabled={sending}
                   >
                     更新上次的卡片
                   </button>
@@ -113,6 +120,7 @@ export default function ReaderExitSummary({
                     type="button"
                     className={`mn-rd-seg__item${mode === 'new' ? ' is-active' : ''}`}
                     onClick={() => setMode('new')}
+                    disabled={sending}
                   >
                     另发一张
                   </button>
@@ -120,8 +128,9 @@ export default function ReaderExitSummary({
               </div>
             )}
 
+            {error && <p className="mn-rd-exit__error" role="alert">{error}</p>}
             <div className="mn-rd-exit__actions">
-              <button type="button" className="mn-rd-composer__btn" onClick={onCancel}>
+              <button type="button" className="mn-rd-composer__btn" onClick={onCancel} disabled={sending}>
                 取消
               </button>
               <button
@@ -138,6 +147,7 @@ export default function ReaderExitSummary({
               type="button"
               className="mn-rd-exit__skip"
               onClick={onLeaveWithoutSending}
+              disabled={sending}
             >
               不发送，直接退出
             </button>
