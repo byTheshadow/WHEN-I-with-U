@@ -5,7 +5,7 @@
 // 一个组件里四种视图，用 view 状态切换（不拆路由）：
 //   list      新的朋友：待处理列表 + 折叠的已处理历史
 //   detail    申请详情：待处理的显示"通过前"（真实身份锁定），已通过的显示揭晓后的名片
-//   settings  设置区：总开关 + 每个角色的开关（+ 临时测试入口）
+//   settings  设置区：总开关 + 每个角色的开关
 //
 // 切片 A 的"通过 / 拒绝"只改状态；身份揭晓后往聊天里写结果消息、拒绝后的 24 小时冷却、
 // 名片落到角色 friends 里，都是切片 C 的事。
@@ -14,19 +14,16 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronDown, SlidersHorizontal, Lock } from 'lucide-react';
 
 import ConfirmModal from '../../../components/ConfirmModal';
-import db from '../../../db';
 import {
   getRequestStatus,
   loadFriendRequestItems,
   loadFriendSettings,
   decideFriendRequest,
   setFriendIntroEnabled,
-  setCharacterFriendIntro,
-  createTestFriendRequest
+  setCharacterFriendIntro
 } from './friendRequestService';
 
 import { resolveFriendRequest } from './friendDecisionService';
-import { maybeCheckinFriendRequest } from './friendCheckinService';
 import FriendChatRoom from './FriendChatRoom';
 import './friend-requests.css';
 
@@ -93,7 +90,6 @@ export const FriendRequestsModal = ({ onClose, onChanged }) => {
   const [confirmDecline, setConfirmDecline] = useState(false);
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState({ globalEnabled: false, characters: [] });
-  const [devMsg, setDevMsg] = useState('');
 const [chatFriend, setChatFriend] = useState(null); // { id, ownerId, name }：正在聊天的朋友
 
   const reload = useCallback(async () => {
@@ -121,7 +117,6 @@ const [chatFriend, setChatFriend] = useState(null); // { id, ownerId, name }：�
     }
     setView('list');
     setSelectedId(null);
-    setDevMsg('');
   };
 
   const openDetail = (item) => {
@@ -178,44 +173,6 @@ const [chatFriend, setChatFriend] = useState(null); // { id, ownerId, name }：�
     }));
     await setCharacterFriendIntro(character.id, next);
     notifyChanged();
-  };
-
-  // 临时测试入口：写入一封测试申请（不检查名额，方便反复测）
-  const handleDevCreate = async (kind) => {
-    setDevMsg('');
-    try {
-      if (kind === 'global') {
-        await createTestFriendRequest({ type: 'global' });
-        setDevMsg('已写入一封「自己来的」测试申请');
-      } else {
-        const list = settings.characters;
-        if (list.length === 0) {
-          setDevMsg('还没有角色，先去角色库创建一个');
-          return;
-        }
-        const target = list[Math.floor(Math.random() * list.length)];
-        const exists = await db.characters.get(Number(target.id));
-        if (!exists) return;
-        await createTestFriendRequest({ type: 'character', id: target.id });
-        setDevMsg(`已写入一封来自「${target.name}」的测试申请`);
-      }
-      await reload();
-      notifyChanged();
-    } catch (err) {
-      console.error('[FriendRequestsModal] 写入测试申请失败:', err);
-      setDevMsg('写入失败，看看控制台');
-    }
-  };
-
-  // 临时测试入口：强制触发一次"久未联系"（跳过概率和天数，名额、开关仍要满足）
-  const handleDevCheckin = async () => {
-    setDevMsg('生成中…');
-    const created = await maybeCheckinFriendRequest({ force: true });
-    setDevMsg(created ? '已写入一封「久未联系」申请' : '没触发：开关没开、名额满了，或没有聊过的角色');
-    if (created) {
-      await reload();
-      notifyChanged();
-    }
   };
 
   // ====== 视图：列表 ======
@@ -456,19 +413,6 @@ const [chatFriend, setChatFriend] = useState(null); // { id, ownerId, name }：�
         角色开关只管「这位角色会不会介绍朋友」。总开关关闭时，所有角色都不会介绍。
       </div>
 
-      <div className="fr-dev">
-        <span className="fr-dev-title">临时测试入口（后面的切片会删掉）</span>
-        <button type="button" onClick={() => handleDevCreate('character')}>
-          随机给一位角色写入一封测试申请
-        </button>
-        <button type="button" onClick={() => handleDevCreate('global')}>
-          写入一封「自己来的」测试申请
-        </button>
-        <button type="button" onClick={handleDevCheckin}>
-          强制触发一次「久未联系」
-        </button>
-        {devMsg && <span className="fr-dev-title">{devMsg}</span>}
-      </div>
     </>
   );
 

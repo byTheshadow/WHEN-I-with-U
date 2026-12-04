@@ -461,30 +461,3 @@
 .fr-switch--lg[aria-checked='true']::after {
   transform: translateX(20px);
 }
-
-/* 临时测试入口（切片 B 做完 AI 生成后删掉） */
-.fr-dev {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 12px;
-  border: 1px dashed var(--fr-line);
-  border-radius: 14px;
-}
-
-.fr-dev-title {
-  font-size: 11px;
-  color: var(--fr-sub);
-}
-
-.fr-dev button {
-  font: inherit;
-  font-size: 12px;
-  color: var(--fr-ink);
-  background: transparent;
-  border: 1px solid var(--fr-line);
-  border-radius: 10px;
-  padding: 8px 10px;
-  cursor: pointer;
-}

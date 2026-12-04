@@ -297,38 +297,6 @@ export const loadFriendSettings = async () => {
   return { globalEnabled, characters };
 };
 
-// ====== 临时测试入口（切片 B 做完 AI 生成后可以删掉） ======
-const TEST_POOL = [
-  {
-    alias: '阿遥',
-    openingLine: '听说你，想认识一下。',
-    introReason: '觉得你们应该聊得来。',
-    hidden: { realName: '周遥', relation: '大学室友，毕业后一直保持联系。', personality: '话不多，但很会观察，嘴上不饶人。', speechStyle: '短句、爱用反问，偶尔冒出一句冷幽默。' }
-  },
-  {
-    alias: '何老师',
-    openingLine: '常听人提起你，我也想打个招呼。',
-    introReason: '想让你认识一下。',
-    hidden: { realName: '何柏', relation: '以前的同事，现在偶尔一起吃饭。', personality: '稳重，爱照顾人，有点爱操心。', speechStyle: '说话慢，爱用"嗯，我想想"开头。' }
-  },
-  {
-    alias: '岚',
-    openingLine: '路过这里，觉得你应该是个有趣的人。',
-    introReason: '',
-    hidden: { realName: '岚', relation: '在街角认识的陌生人。', personality: '随性，好奇心重，坐不住。', speechStyle: '口语化，爱用感叹句，语速很快。' }
-  }
-];
-
-/**
- * 写入一封测试申请。owner: { type: 'character', id } 或 { type: 'global' }。
- * 不检查名额（方便反复测试）。
- */
-export const createTestFriendRequest = async (owner) => {
-  const pick = TEST_POOL[Math.floor(Math.random() * TEST_POOL.length)];
-  const draft = owner?.type === 'global' ? { ...pick, introReason: '' } : pick;
-  return createFriendRequest(owner, draft);
-};
-
 export default {
   getRequestStatus,
   countPendingFriendRequests,
@@ -341,6 +309,5 @@ export default {
   createFriendRequest,
   decideFriendRequest,
   loadFriendRequestItems,
-  loadFriendSettings,
-  createTestFriendRequest
+  loadFriendSettings
 };
