@@ -27,11 +27,14 @@ import {
   generateCharacterSticker,
   generateVisionLinkedSticker,
 } from './cameraAiService';
-import { getFilmById } from './cameraConstants';
+import { CAMERA_DEFAULT_RATIO, getFilmById } from './cameraConstants';
+import { CAMERA_DEFAULT_FRAME_ID, getFrameById } from './cameraCreativeConstants';
 import CameraEditorScreen from './CameraEditorScreen';
+import CameraFrameSheet from './CameraFrameSheet';
 import {
   composeFinalPhoto,
   formatDateStamp,
+  getFilmPreviewStyle,
   renderFilmPhoto,
   renderStickerStyle,
 } from './cameraImageEngine';
@@ -64,6 +67,8 @@ import {
   saveCameraPhoto,
   saveCameraPhotoExport,
   toggleCameraStickerFavorite,
+  updateCameraPhotoFilm,
+  updateCameraPhotoFrame,
   updateCameraPhotoStickers,
 } from './cameraStorageService';
 import './camera.css';
@@ -72,6 +77,13 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
 const randSeed = () => (Math.random() * 4294967295) >>> 0;
 const makeUid = () => `stk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const getNextPhotoNo = (photoList) => {
+  const maxNo = photoList.reduce((max, photo) => {
+    const value = Number(photo?.no);
+    return Number.isFinite(value) && value > max ? Math.round(value) : max;
+  }, 0);
+  return maxNo + 1;
+};
 
 const DEV_STEP_LABELS = [
   '冲洗胶片底片',
@@ -126,7 +138,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   const [framesLeft, setFramesLeft] = useState(() => film.frames);
   const [flashOn, setFlashOn] = useState(false);
   const [timerSec, setTimerSec] = useState(0);
-  const [ratio, setRatio] = useState('3:4');
+  const [ratio, setRatio] = useState(CAMERA_DEFAULT_RATIO);
   const [showDate, setShowDate] = useState(true);
   const [soundOn, setSoundOn] = useState(() => isCameraSoundEnabled());
   const [autoVisionOnShoot, setAutoVisionOnShoot] = useState(false);
@@ -156,6 +168,10 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   // 编辑台状态
   const [activePhoto, setActivePhoto] = useState(null);
   const [activePhotoUrl, setActivePhotoUrl] = useState('');
+  const [activeOriginalPhotoUrl, setActiveOriginalPhotoUrl] = useState('');
+  const [filmIntensity, setFilmIntensity] = useState(1);
+  const [frameId, setFrameId] = useState(CAMERA_DEFAULT_FRAME_ID);
+  const [isFilmRendering, setIsFilmRendering] = useState(false);
   const [editorLayers, setEditorLayers] = useState([]);
   const [activeStyle, setActiveStyle] = useState('die');
   const [isGeneratingSticker, setIsGeneratingSticker] = useState(false);
@@ -180,13 +196,18 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  const filmRef = useRef(film);
+  filmRef.current = film;
   const devJobRef = useRef(devJob);
   devJobRef.current = devJob;
   const liveCameraRef = useRef(liveCameraOn);
   liveCameraRef.current = liveCameraOn;
   const importedUrlRef = useRef('');
   const activePhotoUrlRef = useRef('');
+  const activeOriginalPhotoUrlRef = useRef('');
   const activePhotoIdRef = useRef(null);
+  const filmRenderSeqRef = useRef(0);
+  const frameUpdateBusyRef = useRef(false);
   activePhotoIdRef.current = activePhoto?.id ?? null;
   const editorLayersRef = useRef(editorLayers);
   editorLayersRef.current = editorLayers;
@@ -300,12 +321,21 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       mountedRef.current = false;
       shootSessionRef.current += 1;
       openPhotoSeqRef.current += 1;
+      filmRenderSeqRef.current += 1;
       stopLiveCamera();
       void flushPendingLayerSave();
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       if (activePhotoUrlRef.current && activePhotoUrlRef.current.startsWith('blob:')) {
         URL.revokeObjectURL(activePhotoUrlRef.current);
         activePhotoUrlRef.current = '';
+      }
+      if (
+        activeOriginalPhotoUrlRef.current &&
+        activeOriginalPhotoUrlRef.current.startsWith('blob:') &&
+        activeOriginalPhotoUrlRef.current !== activePhotoUrlRef.current
+      ) {
+        URL.revokeObjectURL(activeOriginalPhotoUrlRef.current);
+        activeOriginalPhotoUrlRef.current = '';
       }
       if (importedUrlRef.current && importedUrlRef.current.startsWith('blob:')) {
         URL.revokeObjectURL(importedUrlRef.current);
@@ -389,14 +419,22 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       setOpenSheet(null);
 
       const seq = ++openPhotoSeqRef.current;
+      filmRenderSeqRef.current += 1;
+      setIsFilmRendering(false);
       const files = await getCameraPhotoFiles(photoRecord.id);
       if (!mountedRef.current || seq !== openPhotoSeqRef.current) return;
 
       let nextUrl = photoRecord.thumbnail || '';
       let createdObjectUrl = '';
+      let nextOriginalUrl = '';
+      let createdOriginalObjectUrl = '';
       if (files?.baseBlob) {
         createdObjectUrl = URL.createObjectURL(files.baseBlob);
         nextUrl = createdObjectUrl;
+      }
+      if (files?.originalBlob) {
+        createdOriginalObjectUrl = URL.createObjectURL(files.originalBlob);
+        nextOriginalUrl = createdOriginalObjectUrl;
       }
 
       const sourceLayers = overrideLayers || photoRecord.stickers || [];
@@ -406,6 +444,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
       if (!mountedRef.current || seq !== openPhotoSeqRef.current) {
         if (createdObjectUrl) URL.revokeObjectURL(createdObjectUrl);
+        if (createdOriginalObjectUrl) URL.revokeObjectURL(createdOriginalObjectUrl);
         return;
       }
 
@@ -413,9 +452,23 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         URL.revokeObjectURL(activePhotoUrlRef.current);
       }
       activePhotoUrlRef.current = nextUrl;
+      if (
+        activeOriginalPhotoUrlRef.current &&
+        activeOriginalPhotoUrlRef.current.startsWith('blob:')
+      ) {
+        URL.revokeObjectURL(activeOriginalPhotoUrlRef.current);
+      }
+      activeOriginalPhotoUrlRef.current = nextOriginalUrl;
 
       setActivePhoto(photoRecord);
       setActivePhotoUrl(nextUrl);
+      setActiveOriginalPhotoUrl(nextOriginalUrl);
+      setFilmIntensity(
+        Number.isFinite(Number(photoRecord.filmIntensity))
+          ? Math.max(0, Math.min(1, Number(photoRecord.filmIntensity)))
+          : 1
+      );
+      setFrameId(getFrameById(photoRecord.frameId).id);
       setEditorLayers(hydrated);
       setActiveStyle(hydrated[0]?.style || 'die');
       setUnseenReadyCount(0);
@@ -508,6 +561,15 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       return;
     }
 
+    // 在倒计时开始时锁定本次拍摄参数；切换胶卷/画幅不会改变已经开始的快门。
+    const shootFilm = film;
+    const shootRatio = ratio;
+    const shootFlash = flashOn;
+    const shootShowDate = showDate;
+    const shootFacingMode = facingMode;
+    const shootAutoVision = autoVisionOnShoot;
+    const shootIncludeArtistTags = includeArtistTags;
+    const shootCharacter = currentChar;
     const sessionId = ++shootSessionRef.current;
     setIsShooting(true);
 
@@ -538,7 +600,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
       // 倒计时结束后从最新 ref 读取有效媒体源
       let mediaSource = null;
-      const useMirror = liveCameraRef.current && facingMode === 'user';
+      const useMirror = liveCameraRef.current && shootFacingMode === 'user';
       if (liveCameraRef.current) {
         const video = videoRef.current;
         if (!video || video.readyState < 2) {
@@ -553,37 +615,41 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
       cameraSfx.shutter();
       setIrisSnapKey((k) => k + 1);
-      if (flashOn) setFlashGoKey((k) => k + 1);
+      if (shootFlash) setFlashGoKey((k) => k + 1);
 
       await sleep(60);
       if (!mountedRef.current || sessionId !== shootSessionRef.current) return;
 
       const dateText = formatDateStamp();
       const rendered = await renderFilmPhoto(mediaSource, {
-        filmId: film.id,
-        ratio,
-        flash: flashOn,
-        showDate,
+        filmId: shootFilm.id,
+        ratio: shootRatio,
+        flash: shootFlash,
+        showDate: shootShowDate,
         dateText,
         mirrorX: useMirror,
       });
 
-      const nextNo = (photos[0]?.no || 0) + 1;
+      const nextNo = getNextPhotoNo(photos);
       const savedPhoto = await saveCameraPhoto({
         no: nextNo,
-        filmId: film.id,
-        ratio,
-        hasDateStamp: showDate,
+        filmId: shootFilm.id,
+        ratio: shootRatio,
+        flash: shootFlash,
+        hasDateStamp: shootShowDate,
         dateText,
         thumbnail: rendered.thumbnail,
         stickers: [],
         baseBlob: rendered.blob,
+        originalBlob: rendered.originalBlob,
       });
 
       if (!mountedRef.current) return;
 
       setPhotos((prev) => [savedPhoto, ...prev]);
-      if (!film.unfiltered) setFramesLeft((n) => Math.max(0, n - 1));
+      if (!shootFilm.unfiltered) {
+        setFramesLeft((n) => (filmRef.current.id === shootFilm.id ? Math.max(0, n - 1) : n));
+      }
       window.setTimeout(() => {
         if (!mountedRef.current) return;
         cameraSfx.advance();
@@ -596,16 +662,16 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         previewUrl: rendered.thumbnail,
         ratio: savedPhoto.ratio,
         stage: 'film',
-        note: autoVisionOnShoot
-          ? `正在为「${currentChar.name}」冲洗底片并构思合影动作...`
+        note: shootAutoVision
+          ? `正在为「${shootCharacter.name}」冲洗底片并构思合影动作...`
           : '正在暗房冲洗胶片底片...',
-        isVision: autoVisionOnShoot,
+        isVision: shootAutoVision,
       };
       setDevJob(job);
       setScreen('dev');
       setIsShooting(false);
 
-      if (!autoVisionOnShoot) {
+      if (!shootAutoVision) {
         await sleep(1100);
         if (!mountedRef.current) return;
         const isCurrentDevJob = devJobRef.current?.photoId === savedPhoto.id;
@@ -620,12 +686,12 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         return;
       }
 
-      const targetChar = currentChar;
+      const targetChar = shootCharacter;
       try {
         const result = await generateVisionLinkedSticker({
           photoSource: rendered.blob,
           character: targetChar,
-          includeArtistTags,
+          includeArtistTags: shootIncludeArtistTags,
           onStage: (stage) => {
             if (!mountedRef.current) return;
             cameraSfx.tick();
@@ -989,9 +1055,112 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
     handleUpdateEditorLayers(nextLayers, targetPhotoId);
   };
 
+  // 重新冲洗底片色彩：只改胶卷效果，不动角色贴纸图层。
+  const handleChangeFilmIntensity = async (nextValue) => {
+    const targetPhoto = activePhoto;
+    if (!targetPhoto || isFilmRendering) return;
+
+    const nextIntensity = Math.max(0, Math.min(1, Number(nextValue) || 0));
+    const files = await getCameraPhotoFiles(targetPhoto.id);
+    if (!files?.originalBlob) {
+      showToast('这张旧照片没有保存原片底稿，暂不能重新调节胶卷强度');
+      setFilmIntensity(
+        Number.isFinite(Number(targetPhoto.filmIntensity)) ? Number(targetPhoto.filmIntensity) : 1
+      );
+      return;
+    }
+
+    const seq = ++filmRenderSeqRef.current;
+    setFilmIntensity(nextIntensity);
+    setIsFilmRendering(true);
+
+    try {
+      const rendered = await renderFilmPhoto(files.originalBlob, {
+        filmId: targetPhoto.filmId,
+        ratio: targetPhoto.ratio,
+        flash: Boolean(targetPhoto.flash),
+        showDate: Boolean(targetPhoto.hasDateStamp),
+        dateText: targetPhoto.dateText,
+        filmIntensity: nextIntensity,
+      });
+
+      if (!mountedRef.current || seq !== filmRenderSeqRef.current) return;
+      await updateCameraPhotoFilm(targetPhoto.id, {
+        baseBlob: rendered.blob,
+        thumbnail: rendered.thumbnail,
+        filmIntensity: nextIntensity,
+      });
+      if (!mountedRef.current || seq !== filmRenderSeqRef.current) return;
+
+      const nextUrl = URL.createObjectURL(rendered.blob);
+      const previousUrl = activePhotoUrlRef.current;
+      const previousOriginalUrl = activeOriginalPhotoUrlRef.current;
+      if (previousUrl && previousUrl.startsWith('blob:')) URL.revokeObjectURL(previousUrl);
+      if (previousOriginalUrl && previousOriginalUrl.startsWith('blob:') && previousOriginalUrl !== previousUrl) {
+        activeOriginalPhotoUrlRef.current = previousOriginalUrl;
+      } else {
+        activeOriginalPhotoUrlRef.current = nextUrl;
+      }
+      if (previousOriginalUrl && previousOriginalUrl.startsWith('blob:') && previousOriginalUrl === previousUrl) {
+        URL.revokeObjectURL(previousOriginalUrl);
+      }
+      activePhotoUrlRef.current = nextUrl;
+      setActivePhotoUrl(nextUrl);
+      setActiveOriginalPhotoUrl(activeOriginalPhotoUrlRef.current);
+      setActivePhoto((prev) =>
+        prev && prev.id === targetPhoto.id
+          ? { ...prev, thumbnail: rendered.thumbnail, filmIntensity: nextIntensity, exported: false, exportedThumbnail: '' }
+          : prev
+      );
+      setPhotos((prev) =>
+        prev.map((item) =>
+          item.id === targetPhoto.id
+            ? { ...item, thumbnail: rendered.thumbnail, filmIntensity: nextIntensity, exported: false, exportedThumbnail: '' }
+            : item
+        )
+      );
+    } catch (error) {
+      if (mountedRef.current && seq === filmRenderSeqRef.current) {
+        setFilmIntensity(
+          Number.isFinite(Number(targetPhoto.filmIntensity)) ? Number(targetPhoto.filmIntensity) : 1
+        );
+        showToast(error?.message || '重新冲洗底片失败');
+      }
+    } finally {
+      if (mountedRef.current && seq === filmRenderSeqRef.current) setIsFilmRendering(false);
+    }
+  };
+
+  const handleChangeFrame = async (nextFrameId) => {
+    const targetPhoto = activePhoto;
+    if (!targetPhoto || frameUpdateBusyRef.current) return;
+    const safeFrameId = getFrameById(nextFrameId).id;
+    frameUpdateBusyRef.current = true;
+    try {
+      await updateCameraPhotoFrame(targetPhoto.id, safeFrameId);
+      if (!mountedRef.current || activePhotoIdRef.current !== targetPhoto.id) return;
+      setFrameId(safeFrameId);
+      setActivePhoto((prev) =>
+        prev && prev.id === targetPhoto.id
+          ? { ...prev, frameId: safeFrameId, exported: false, exportedThumbnail: '' }
+          : prev
+      );
+      setPhotos((prev) =>
+        prev.map((item) =>
+          item.id === targetPhoto.id
+            ? { ...item, frameId: safeFrameId, exported: false, exportedThumbnail: '' }
+            : item
+        )
+      );
+      setOpenSheet(null);
+    } finally {
+      frameUpdateBusyRef.current = false;
+    }
+  };
+
   // 冲印导出高清合影
   const handleExport = async () => {
-    if (!activePhoto || isExporting) return;
+    if (!activePhoto || isExporting || isFilmRendering) return;
     await flushPendingLayerSave();
     const targetPhoto = activePhoto;
     const layersSnapshot = editorLayersRef.current;
@@ -1004,6 +1173,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         baseSource,
         stickers: layersSnapshot,
         includeDataUrl: true,
+        frameId: frameId,
       });
 
       const serialized = serializeLayersForDb(layersSnapshot);
@@ -1138,7 +1308,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   const latestPhoto = photos[0] || null;
   const currentFrameNo = film.unfiltered
     ? null
-    : Math.min(film.frames, film.frames - framesLeft + 1);
+    : Math.min(film.frames, film.frames - Math.max(0, Number(framesLeft) || 0) + 1);
+  const previewFilmStyle = getFilmPreviewStyle(film);
+  const hasFinderMedia = liveCameraOn || Boolean(importedPhotoUrl);
 
   return (
     <div className="wiu-cam-root">
@@ -1332,7 +1504,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                   muted
                   className="wiu-cam-finder-media"
                   style={{
-                    filter: film.css,
+                    ...previewFilmStyle,
                     transform: facingMode === 'user' ? 'scaleX(-1)' : undefined,
                   }}
                 />
@@ -1342,7 +1514,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                     src={importedPhotoUrl}
                     alt="当前装入底片"
                     className="wiu-cam-finder-media"
-                    style={{ filter: film.css }}
+                    style={previewFilmStyle}
                   />
                   <button
                     type="button"
@@ -1374,7 +1546,13 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 </div>
               )}
 
-              {!film.unfiltered && <div className="wiu-cam-vig" />}
+              {hasFinderMedia && !film.unfiltered ? (
+                <>
+                  <div className="wiu-cam-film-grain" aria-hidden="true" />
+                  <div className="wiu-cam-vig" />
+                </>
+              ) : null}
+              {hasFinderMedia && flashOn ? <div className="wiu-cam-flash-preview" aria-hidden="true" /> : null}
               <svg
                 className="wiu-cam-marks"
                 viewBox="0 0 100 100"
@@ -1392,7 +1570,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 </g>
               </svg>
 
-              {showDate ? <div className="wiu-cam-datestamp">{formatDateStamp()}</div> : null}
+              {hasFinderMedia && showDate ? (
+                <div className="wiu-cam-datestamp">{formatDateStamp()}</div>
+              ) : null}
               {countdownNum > 0 ? <div className="wiu-cam-count">{countdownNum}</div> : null}
               <div key={irisSnapKey} className={`wiu-cam-iris ${irisSnapKey > 0 ? 'is-snap' : ''}`} />
             </div>
@@ -1612,8 +1792,12 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
           active={screen === 'edit'}
           photo={activePhoto}
           basePhotoUrl={activePhotoUrl}
+          comparePhotoUrl={activeOriginalPhotoUrl}
           layers={editorLayers}
           activeStyle={activeStyle}
+          filmIntensity={filmIntensity}
+          frameId={frameId}
+          isFilmRendering={isFilmRendering}
           stickerCount={stickers.length}
           isVisionBusy={isGeneratingSticker}
           regenLayerId={regenLayerId}
@@ -1624,11 +1808,14 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
           }}
           onOpenLibrary={() => setOpenSheet('library')}
           onOpenQuickPreset={() => setOpenSheet('preset')}
+          onOpenFramePicker={() => setOpenSheet('frame')}
           onUpdateLayers={handleUpdateEditorLayers}
           onClearFresh={handleClearLayerFresh}
           onToggleWhiteBorder={handleToggleWhiteBorder}
           onRegenLayer={handleRegenLayer}
           onChangeStyle={handleChangeStyle}
+          onChangeFilmIntensity={handleChangeFilmIntensity}
+          onRestoreOriginal={() => void handleChangeFilmIntensity(0)}
           onVisionAddSticker={handleVisionAddInEditor}
           onExport={handleExport}
         />
@@ -1639,7 +1826,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
             currentFilmId={film.id}
             onSelectFilm={(nextFilm) => {
               setFilm(nextFilm);
-              setFramesLeft(nextFilm.frames);
+              setFramesLeft(nextFilm.unfiltered ? null : nextFilm.frames);
               try {
                 localStorage.setItem('wiu_camera_film_id', nextFilm.id);
               } catch {
@@ -1651,6 +1838,14 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 ? '已切换原片模式，不消耗胶卷张数'
                 : `已装入 ${nextFilm.name}，共 ${nextFilm.frames} 张`);
             }}
+            onClose={() => setOpenSheet(null)}
+          />
+        ) : null}
+
+        {openSheet === 'frame' ? (
+          <CameraFrameSheet
+            currentFrameId={frameId}
+            onSelect={(nextFrameId) => void handleChangeFrame(nextFrameId)}
             onClose={() => setOpenSheet(null)}
           />
         ) : null}
@@ -1733,6 +1928,8 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
               }
               await deleteCameraPhoto(photoId);
               if (!mountedRef.current) return;
+              filmRenderSeqRef.current += 1;
+              setIsFilmRendering(false);
               setPhotos((prev) => prev.filter((p) => p.id !== photoId));
               if (activePhotoIdRef.current === photoId) {
                 if (activePhotoUrlRef.current && activePhotoUrlRef.current.startsWith('blob:')) {
@@ -1742,6 +1939,12 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 editorLayersRef.current = [];
                 setActivePhoto(null);
                 setActivePhotoUrl('');
+                if (activeOriginalPhotoUrlRef.current.startsWith('blob:')) {
+                  URL.revokeObjectURL(activeOriginalPhotoUrlRef.current);
+                }
+                activeOriginalPhotoUrlRef.current = '';
+                setActiveOriginalPhotoUrl('');
+                setFilmIntensity(1);
                 setEditorLayers([]);
                 setScreen('cam');
               }

@@ -10,18 +10,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   Download,
+  Eye,
   FlipHorizontal2,
   Layers,
   Loader2,
   Maximize2,
   Plus,
   RefreshCw,
+  RotateCcw,
   Sparkles,
   Square,
   Sticker,
   Trash2,
 } from 'lucide-react';
 import { STICKER_STYLES, STICKER_STYLE_LABELS, getFilmById } from './cameraConstants';
+import { getFrameById, getFrameLayout } from './cameraCreativeConstants';
 import { cameraBuzz, cameraSfx } from './cameraSound';
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -31,8 +34,12 @@ const CameraEditorScreen = ({
   active,
   photo,
   basePhotoUrl,
+  comparePhotoUrl = '',
   layers = [],
   activeStyle = 'die',
+  filmIntensity = 1,
+  frameId = 'none',
+  isFilmRendering = false,
   stickerCount = 0,
   isVisionBusy = false,
   regenLayerId = null,
@@ -40,11 +47,15 @@ const CameraEditorScreen = ({
   onBack,
   onOpenLibrary,
   onOpenQuickPreset,
+  onOpenFramePicker,
   onUpdateLayers,
   onClearFresh,
   onToggleWhiteBorder,
   onRegenLayer,
   onChangeStyle,
+  onChangeFilmIntensity,
+  onCompareOriginal,
+  onRestoreOriginal,
   onVisionAddSticker,
   onExport,
 }) => {
@@ -53,6 +64,7 @@ const CameraEditorScreen = ({
   const [stageSize, setStageSize] = useState({ width: 260, height: 346 });
   const [selectedId, setSelectedId] = useState(null);
   const [liftedId, setLiftedId] = useState(null);
+  const [isShowingOriginal, setIsShowingOriginal] = useState(false);
 
   const dragRef = useRef(null);
   const pointersRef = useRef(new Map());
@@ -77,13 +89,21 @@ const CameraEditorScreen = ({
     }
   }, [active, layers, selectedId]);
 
+  useEffect(() => {
+    setIsShowingOriginal(false);
+  }, [photo?.id]);
+
   // 依据容器尺寸和底片画幅自适应计算白边相纸大小
   useEffect(() => {
     const updateSize = () => {
       const area = stageAreaRef.current;
       if (!area) return;
       const rect = area.getBoundingClientRect();
-      const aspect = photo?.ratio === '1:1' ? 1 : 3 / 4;
+      const imageAspect = photo?.ratio === '1:1' ? 1 : 3 / 4;
+      const frameSpec = getFrameById(frameId);
+      const aspect =
+        (1 + frameSpec.sideRatio * 2) /
+        (1 / imageAspect + frameSpec.topRatio + frameSpec.bottomRatio);
       let w = Math.max(120, rect.width - 40);
       let h = Math.max(120, rect.height - 32);
       if (w / h > aspect) {
@@ -91,14 +111,15 @@ const CameraEditorScreen = ({
       } else {
         h = w / aspect;
       }
-      setStageSize({ width: Math.round(w), height: Math.round(h) });
+      const innerWidth = w / (1 + frameSpec.sideRatio * 2);
+      setStageSize({ width: Math.round(innerWidth), height: Math.round(innerWidth / imageAspect) });
     };
 
     updateSize();
     const ro = new ResizeObserver(updateSize);
     if (stageAreaRef.current) ro.observe(stageAreaRef.current);
     return () => ro.disconnect();
-  }, [photo?.ratio, active]);
+  }, [photo?.ratio, frameId, active]);
 
   // 原生非 passive 滚轮监听，避免 React passive wheel 报错
   useEffect(() => {
@@ -328,6 +349,9 @@ const CameraEditorScreen = ({
   };
 
   const film = getFilmById(photo?.filmId);
+  const frame = getFrameById(frameId);
+  const frameLayout = getFrameLayout(frameId, stageSize.width, stageSize.height);
+  const stagePhotoUrl = isShowingOriginal && comparePhotoUrl ? comparePhotoUrl : basePhotoUrl;
   const styleIndex = Math.max(
     0,
     STICKER_STYLES.findIndex((item) => item.id === activeStyle)
@@ -359,7 +383,7 @@ const CameraEditorScreen = ({
             No.{pad2(photo?.no || 1)}
           </h2>
           <small className="block truncate text-[11px] opacity-80">
-            {film.name} / {STICKER_STYLE_LABELS[activeStyle] || '贴纸'}风格
+            {film.name} / {frame.name} / {STICKER_STYLE_LABELS[activeStyle] || '贴纸'}风格
           </small>
         </div>
 
@@ -396,6 +420,19 @@ const CameraEditorScreen = ({
             </span>
           ) : null}
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            cameraSfx.knob();
+            onOpenFramePicker();
+          }}
+          aria-label="选择拍立得边框"
+          className="wiu-cam-sq"
+          title="选择拍立得边框"
+        >
+          <Square size={17} />
+        </button>
       </header>
 
       {/* 白边相纸舞台 */}
@@ -404,19 +441,33 @@ const CameraEditorScreen = ({
         className="relative flex min-h-0 flex-1 items-center justify-center p-4"
       >
         <div
-          ref={stageRef}
-          className="wiu-cam-estage"
+          className="wiu-cam-frame-preview"
           style={{
-            width: `${stageSize.width}px`,
-            height: `${stageSize.height}px`,
-            backgroundImage: basePhotoUrl ? `url(${basePhotoUrl})` : undefined,
+            width: `${frameLayout.width}px`,
+            height: `${frameLayout.height}px`,
+            padding: `${frameLayout.top}px ${frameLayout.right}px ${frameLayout.bottom}px ${frameLayout.left}px`,
+            background: frame.paper,
+            borderColor: frame.edge,
+            backgroundImage:
+              frame.texture === 'warm-paper'
+                ? 'repeating-linear-gradient(0deg, rgba(116,82,46,.07) 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 12px)'
+                : undefined,
           }}
-          onPointerDown={handleStagePointerDown}
-          onPointerMove={handleStagePointerMove}
-          onPointerUp={handleStagePointerUp}
-          onPointerCancel={handleStagePointerUp}
         >
-          {layers.map((layer) => {
+          <div
+            ref={stageRef}
+            className="wiu-cam-estage"
+            style={{
+              width: `${stageSize.width}px`,
+              height: `${stageSize.height}px`,
+              backgroundImage: stagePhotoUrl ? `url(${stagePhotoUrl})` : undefined,
+            }}
+            onPointerDown={handleStagePointerDown}
+            onPointerMove={handleStagePointerMove}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={handleStagePointerUp}
+          >
+          {!isShowingOriginal ? layers.map((layer) => {
             const isRegening = regenLayerId === layer.uid;
             const isLifted = liftedId === layer.uid;
             return (
@@ -458,9 +509,9 @@ const CameraEditorScreen = ({
                 ) : null}
               </div>
             );
-          })}
+          }) : null}
 
-          {selectedLayer ? (
+          {selectedLayer && !isShowingOriginal ? (
             <div
               className="wiu-cam-selbox"
               style={{
@@ -480,6 +531,7 @@ const CameraEditorScreen = ({
               </span>
             </div>
           ) : null}
+          </div>
         </div>
       </div>
 
@@ -536,6 +588,70 @@ const CameraEditorScreen = ({
         )}
       </div>
 
+      <div
+        className="mx-4 mt-1 rounded-xl px-3 py-2.5"
+        style={{
+          background: 'rgba(255,255,255,0.08)',
+          boxShadow: 'inset 0 0 0 1px rgba(255,235,205,0.1)',
+        }}
+        aria-busy={isFilmRendering}
+      >
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#e6d1b7]">
+          <span className="font-semibold">胶卷强度</span>
+          <span style={{ fontFamily: 'var(--cam-mono)' }}>{Math.round(filmIntensity * 100)}%</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value={Math.round(filmIntensity * 100)}
+          disabled={isFilmRendering || !comparePhotoUrl}
+          onChange={(event) => onChangeFilmIntensity?.(Number(event.target.value) / 100)}
+          aria-label="胶卷滤镜强度"
+          className="mt-1.5 h-4 w-full cursor-pointer accent-[#d58a29] disabled:cursor-not-allowed disabled:opacity-45"
+        />
+        <div className="mt-1.5 flex gap-2">
+          <button
+            type="button"
+            disabled={!comparePhotoUrl}
+            onPointerDown={() => {
+              setIsShowingOriginal(true);
+              onCompareOriginal?.(true);
+            }}
+            onPointerUp={() => {
+              setIsShowingOriginal(false);
+              onCompareOriginal?.(false);
+            }}
+            onPointerLeave={() => {
+              setIsShowingOriginal(false);
+              onCompareOriginal?.(false);
+            }}
+            onPointerCancel={() => {
+              setIsShowingOriginal(false);
+              onCompareOriginal?.(false);
+            }}
+            className="wiu-cam-tbtn flex-1"
+            aria-label="按住查看原片"
+          >
+            <Eye size={14} />
+            按住看原片
+          </button>
+          <button
+            type="button"
+            disabled={isFilmRendering || filmIntensity <= 0 || !comparePhotoUrl}
+            onClick={() => {
+              cameraSfx.knob();
+              onRestoreOriginal?.();
+            }}
+            className="wiu-cam-tbtn flex-1"
+          >
+            <RotateCcw size={14} />
+            恢复原片色彩
+          </button>
+        </div>
+      </div>
+
       {/* 四风格零成本滑动切换槽 */}
       <div className="mx-4 mt-1.5">
         <div className="wiu-cam-modes" role="radiogroup" aria-label="贴纸风格">
@@ -583,7 +699,7 @@ const CameraEditorScreen = ({
 
         <button
           type="button"
-          disabled={isExporting}
+          disabled={isExporting || isFilmRendering}
           onClick={() => {
             cameraSfx.knob();
             onExport();

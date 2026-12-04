@@ -116,6 +116,11 @@ export const CAMERA_RATIOS = {
   '1:1': { width: 1080, height: 1080, aspect: 1, label: '1:1' },
 };
 
+export const CAMERA_DEFAULT_RATIO = '3:4';
+
+export const normalizeCameraRatio = (ratio) =>
+  Object.prototype.hasOwnProperty.call(CAMERA_RATIOS, ratio) ? ratio : CAMERA_DEFAULT_RATIO;
+
 export const QUICK_ACTION_PRESETS = [
   {
     id: 'peace',
@@ -177,6 +182,10 @@ export const STICKER_THIRD_PARTY_PREFIX =
 export const MAX_UNFAVORITED_STICKERS_PER_CHAR = 40;
 export const MAX_CAMERA_PHOTOS = 48;
 
-export const getFilmById = (filmId) =>
-  CAMERA_FILMS.find((item) => item.id === filmId)
-  || CAMERA_FILMS.find((item) => item.id === 'w200');
+export const getFilmById = (filmId) => {
+  const normalizedId = String(filmId || '').trim();
+  return (
+    CAMERA_FILMS.find((item) => item.id === normalizedId) ||
+    CAMERA_FILMS.find((item) => item.id === 'w200')
+  );
+};

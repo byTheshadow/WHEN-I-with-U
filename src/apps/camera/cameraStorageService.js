@@ -8,9 +8,14 @@
 import Dexie from 'dexie';
 import db from '../../db';
 import {
+  CAMERA_DEFAULT_RATIO,
   MAX_CAMERA_PHOTOS,
   MAX_UNFAVORITED_STICKERS_PER_CHAR,
+  getFilmById,
+  normalizeCameraRatio,
 } from './cameraConstants';
+import { CAMERA_DEFAULT_FRAME_ID, getFrameById } from './cameraCreativeConstants';
+import { formatDateStamp } from './cameraImageEngine';
 
 /**
  * 统一规整 characterId 类型：
@@ -183,22 +188,34 @@ export const saveCameraPhoto = async ({
   no = 1,
   filmId = 'w200',
   ratio = '3:4',
+  flash = false,
+  filmIntensity = 1,
   hasDateStamp = true,
   dateText = '',
   thumbnail = '',
   stickers = [],
   baseBlob = null,
+  originalBlob = null,
+  frameId = CAMERA_DEFAULT_FRAME_ID,
 }) => {
   const now = Date.now();
+  const safeFilm = getFilmById(filmId);
+  const safeRatio = normalizeCameraRatio(ratio || CAMERA_DEFAULT_RATIO);
+  const safeIntensity = Math.max(0, Math.min(1, Number(filmIntensity) || 0));
+  const safeFrame = getFrameById(frameId);
   const record = {
     no: Number(no) || 1,
-    filmId,
-    ratio,
+    filmId: safeFilm.id,
+    ratio: safeRatio,
+    flash: Boolean(flash),
     hasDateStamp: Boolean(hasDateStamp),
     dateText: String(dateText || ''),
     thumbnail: String(thumbnail || ''),
     exportedThumbnail: '',
     hasBaseBlob: Boolean(baseBlob),
+    hasOriginalBlob: Boolean(originalBlob),
+    filmIntensity: safeFilm.unfiltered ? 0 : safeIntensity,
+    frameId: safeFrame.id,
     stickers: Array.isArray(stickers) ? stickers : [],
     exported: false,
     createdAt: now,
@@ -214,6 +231,7 @@ export const saveCameraPhoto = async ({
         await db.cameraPhotoFiles.put({
           photoId,
           baseBlob,
+          originalBlob,
           exportedBlob: null,
         });
       }
@@ -227,7 +245,34 @@ export const saveCameraPhoto = async ({
 
 export const listCameraPhotos = async () => {
   try {
-    return await db.cameraPhotos.orderBy('createdAt').reverse().toArray();
+    const rows = await db.cameraPhotos.orderBy('createdAt').reverse().toArray();
+    return rows.map((row, index) => {
+      const createdAt = Number(row.createdAt) || Date.now();
+      const safeFilm = getFilmById(row.filmId);
+      const safeRatio = normalizeCameraRatio(row.ratio || CAMERA_DEFAULT_RATIO);
+      const safeDateText = String(row.dateText || '').trim();
+      const hasDateStamp = Boolean(row.hasDateStamp ?? safeDateText);
+
+      return {
+        ...row,
+        no: Number.isFinite(Number(row.no)) && Number(row.no) > 0
+          ? Math.round(Number(row.no))
+          : Math.max(1, rows.length - index),
+        filmId: safeFilm.id,
+        ratio: safeRatio,
+        hasDateStamp,
+        dateText: hasDateStamp ? safeDateText || formatDateStamp(createdAt) : '',
+        thumbnail: String(row.thumbnail || ''),
+        exportedThumbnail: String(row.exportedThumbnail || ''),
+        frameId: getFrameById(row.frameId || CAMERA_DEFAULT_FRAME_ID).id,
+        stickers: Array.isArray(row.stickers) ? row.stickers : [],
+        exported: Boolean(row.exported),
+        filmIntensity: Number.isFinite(Number(row.filmIntensity))
+          ? Math.max(0, Math.min(1, Number(row.filmIntensity)))
+          : safeFilm.unfiltered ? 0 : 1,
+        flash: Boolean(row.flash),
+      };
+    });
   } catch (error) {
     console.warn('[CameraStorage] 读取相机相册失败：', error);
     return [];
@@ -237,7 +282,15 @@ export const listCameraPhotos = async () => {
 export const getCameraPhotoFiles = async (photoId) => {
   if (!photoId) return null;
   try {
-    return (await db.cameraPhotoFiles.get(photoId)) || null;
+    const row = await db.cameraPhotoFiles.get(photoId);
+    if (!row) return null;
+    return {
+      ...row,
+      // 兼容早期相机版本可能使用的通用 blob 字段名。
+      baseBlob: row.baseBlob || row.blob || row.originalBlob || null,
+      originalBlob: row.originalBlob || null,
+      exportedBlob: row.exportedBlob || row.resultBlob || null,
+    };
   } catch (error) {
     console.warn('[CameraStorage] 读取照片原图失败：', error);
     return null;
@@ -249,6 +302,46 @@ export const updateCameraPhotoStickers = async (photoId, stickers = []) => {
   await db.cameraPhotos.update(photoId, {
     stickers: Array.isArray(stickers) ? stickers : [],
   });
+};
+
+export const updateCameraPhotoFilm = async (
+  photoId,
+  { baseBlob, thumbnail = '', filmIntensity = 1 } = {}
+) => {
+  if (!photoId || !baseBlob) return false;
+  const safeIntensity = Math.max(0, Math.min(1, Number(filmIntensity) || 0));
+
+  return db.transaction('rw', db.cameraPhotos, db.cameraPhotoFiles, async () => {
+    const existingPhoto = await db.cameraPhotos.get(photoId);
+    if (!existingPhoto) return false;
+    const existingFiles = await db.cameraPhotoFiles.get(photoId);
+    const originalBlob = existingFiles?.originalBlob || null;
+
+    await db.cameraPhotos.update(photoId, {
+      thumbnail: String(thumbnail || ''),
+      exported: false,
+      exportedThumbnail: '',
+      filmIntensity: safeIntensity,
+    });
+    await db.cameraPhotoFiles.put({
+      photoId,
+      baseBlob,
+      originalBlob,
+      exportedBlob: null,
+    });
+    return true;
+  });
+};
+
+export const updateCameraPhotoFrame = async (photoId, frameId = CAMERA_DEFAULT_FRAME_ID) => {
+  if (!photoId) return false;
+  const safeFrameId = getFrameById(frameId).id;
+  await db.cameraPhotos.update(photoId, {
+    frameId: safeFrameId,
+    exported: false,
+    exportedThumbnail: '',
+  });
+  return true;
 };
 
 export const saveCameraPhotoExport = async (
@@ -270,10 +363,16 @@ export const saveCameraPhotoExport = async (
     await db.cameraPhotos.update(photoId, patch);
 
     const existingFiles = await db.cameraPhotoFiles.get(photoId);
+    const existingBaseBlob =
+      existingFiles?.baseBlob || existingFiles?.blob || existingFiles?.originalBlob || null;
+    const existingOriginalBlob = existingFiles?.originalBlob || null;
+    const existingExportedBlob =
+      existingFiles?.exportedBlob || existingFiles?.resultBlob || null;
     await db.cameraPhotoFiles.put({
       photoId,
-      baseBlob: existingFiles?.baseBlob || null,
-      exportedBlob: exportedBlob || existingFiles?.exportedBlob || null,
+      baseBlob: existingBaseBlob,
+      originalBlob: existingOriginalBlob,
+      exportedBlob: exportedBlob || existingExportedBlob,
     });
     return true;
   });

@@ -102,7 +102,7 @@ export const FilmSelectSheet = ({ currentFilmId, onSelectFilm, onClose }) => (
   <SheetShell
     title="选择拍摄效果"
     onClose={onClose}
-    footerNote="原片模式不消耗胶卷张数；闪光与日期可单独开关。切换胶卷会重置剩余张数。"
+    footerNote="原片模式不消耗胶卷张数，也不加颗粒与暗角；胶卷成片会保留对应质感。闪光与日期可单独开关。切换胶卷会重置剩余张数。"
   >
     <div className="flex gap-3 overflow-x-auto pb-2 pt-1">
       {CAMERA_FILMS.map((film) => {
@@ -111,6 +111,7 @@ export const FilmSelectSheet = ({ currentFilmId, onSelectFilm, onClose }) => (
           <button
             key={film.id}
             type="button"
+            aria-pressed={active}
             onClick={() => {
               cameraSfx.knob();
               onSelectFilm(film);

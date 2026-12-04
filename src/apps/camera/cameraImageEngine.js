@@ -6,7 +6,13 @@
 //   3. renderFilmPhoto：将真实照片或摄像头帧按画幅裁切，叠加胶卷色彩矩阵、颗粒、暗角与日期水印
 //   4. composeFinalPhoto：高清合成胶片底图与多张角色贴纸图层，导出 JPEG Blob / dataURL
 
-import { CAMERA_RATIOS, getFilmById } from './cameraConstants';
+import {
+  CAMERA_DEFAULT_RATIO,
+  CAMERA_RATIOS,
+  getFilmById,
+  normalizeCameraRatio,
+} from './cameraConstants';
+import { CAMERA_DEFAULT_FRAME_ID, getFrameLayout } from './cameraCreativeConstants';
 
 const TAU = Math.PI * 2;
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -37,8 +43,32 @@ const drawContained = (ctx, img, boxX, boxY, boxW, boxH) => {
 };
 
 export const formatDateStamp = (date = new Date()) => {
-  const d = date instanceof Date ? date : new Date(date);
+  const candidate = date instanceof Date ? date : new Date(date);
+  const d = Number.isNaN(candidate.getTime()) ? new Date() : candidate;
   return `'${String(d.getFullYear()).slice(2)} ${pad2(d.getMonth() + 1)} ${pad2(d.getDate())}`;
+};
+
+/**
+ * 取景器使用同一套胶卷 CSS 参数，并用平均 lift 轻微补偿 Canvas 冲洗中的高光抬升。
+ * 颗粒、暗角和日期分别由取景器叠加层绘制，原片模式保持真正的零滤镜预览。
+ */
+export const getFilmPreviewStyle = (film) => {
+  const targetFilm = film || getFilmById('w200');
+  if (targetFilm.unfiltered) {
+    return {
+      filter: 'none',
+      '--cam-film-grain': 0,
+    };
+  }
+
+  const lift = Array.isArray(targetFilm.lift) ? targetFilm.lift : [0, 0, 0];
+  const averageLift = lift.reduce((sum, value) => sum + (Number(value) || 0), 0) / 3;
+  const liftBrightness = 1 + clamp(averageLift / 255, 0, 0.12);
+
+  return {
+    filter: `${targetFilm.css || 'none'} brightness(${liftBrightness.toFixed(3)})`,
+    '--cam-film-grain': clamp((Number(targetFilm.grain) || 0) * 1.45, 0, 0.2),
+  };
 };
 
 export const canvasToBlob = (canvas, type = 'image/png', quality = 0.92) =>
@@ -621,21 +651,23 @@ const parseCssFilterMatrix = (css) => {
   return M;
 };
 
-export const applyFilmEffect = (ctx, width, height, film) => {
+export const applyFilmEffect = (ctx, width, height, film, intensity = 1) => {
   const targetFilm = film || getFilmById('w200');
-  if (targetFilm.unfiltered) return;
+  const amount = clamp(Number(intensity), 0, 1);
+  if (targetFilm.unfiltered || amount <= 0) return;
   const M = parseCssFilterMatrix(targetFilm.css);
   const lift = targetFilm.lift || [0, 0, 0];
   const grainStrength = (targetFilm.grain || 0.07) * 180;
 
   const imgData = ctx.getImageData(0, 0, width, height);
   const d = imgData.data;
+  const original = new Uint8ClampedArray(d);
 
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i] / 255;
     const g = d[i + 1] / 255;
     const b = d[i + 2] / 255;
-    const noise = (Math.random() - 0.5) * grainStrength;
+    const noise = (Math.random() - 0.5) * grainStrength * amount;
 
     let R = clamp((M[0] * r + M[1] * g + M[2] * b + M[3]) * 255, 0, 255);
     let G = clamp((M[4] * r + M[5] * g + M[6] * b + M[7]) * 255, 0, 255);
@@ -645,15 +677,16 @@ export const applyFilmEffect = (ctx, width, height, film) => {
     G += lift[1] * (1 - G / 255) + noise;
     B += lift[2] * (1 - B / 255) + noise;
 
-    d[i] = clamp(R, 0, 255);
-    d[i + 1] = clamp(G, 0, 255);
-    d[i + 2] = clamp(B, 0, 255);
+    d[i] = clamp(original[i] + (R - original[i]) * amount, 0, 255);
+    d[i + 1] = clamp(original[i + 1] + (G - original[i + 1]) * amount, 0, 255);
+    d[i + 2] = clamp(original[i + 2] + (B - original[i + 2]) * amount, 0, 255);
   }
 
   ctx.putImageData(imgData, 0, 0);
 
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = amount;
   const vignette = ctx.createRadialGradient(
     width / 2,
     height / 2,
@@ -676,14 +709,16 @@ export const renderFilmPhoto = async (
   source,
   {
     filmId = 'w200',
-    ratio = '3:4',
+    ratio = CAMERA_DEFAULT_RATIO,
     flash = false,
     showDate = true,
     dateText = formatDateStamp(),
     mirrorX = false,
+    filmIntensity = 1,
   } = {}
 ) => {
-  const spec = CAMERA_RATIOS[ratio] || CAMERA_RATIOS['3:4'];
+  const safeRatio = normalizeCameraRatio(ratio);
+  const spec = CAMERA_RATIOS[safeRatio];
   const { width, height } = spec;
   const film = getFilmById(filmId);
 
@@ -719,6 +754,10 @@ export const renderFilmPhoto = async (
   ctx.drawImage(media, sx, sy, sw, sh, 0, 0, width, height);
   ctx.restore();
 
+  // 保存未叠加闪光、胶卷、日期的原始裁切底片，供编辑台对比与重新冲洗。
+  const originalCanvas = createCanvas(width, height);
+  originalCanvas.ctx.drawImage(canvas, 0, 0);
+
   if (flash) {
     const grad = ctx.createRadialGradient(
       width / 2,
@@ -734,7 +773,7 @@ export const renderFilmPhoto = async (
     ctx.fillRect(0, 0, width, height);
   }
 
-  applyFilmEffect(ctx, width, height, film);
+  applyFilmEffect(ctx, width, height, film, filmIntensity);
 
   if (showDate && dateText) {
     ctx.save();
@@ -753,19 +792,56 @@ export const renderFilmPhoto = async (
   thumb.ctx.drawImage(canvas, 0, 0, thumbW, thumbH);
 
   const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
+  const originalBlob = await canvasToBlob(originalCanvas.canvas, 'image/jpeg', 0.92);
   const thumbnail = thumb.canvas.toDataURL('image/jpeg', 0.82);
 
   return {
     canvas,
     blob,
+    originalBlob,
     thumbnail,
     width,
     height,
     dateText,
+    ratio: safeRatio,
   };
 };
 
 // -------------------- 4. 高清合影合成导出 --------------------
+
+const drawFramePaper = (ctx, layout) => {
+  const { frame, width, height } = layout;
+  ctx.fillStyle = frame.paper;
+  ctx.fillRect(0, 0, width, height);
+  if (frame.texture === 'none') return;
+
+  ctx.save();
+  if (frame.texture === 'warm-paper') {
+    ctx.globalAlpha = 0.1;
+    for (let y = 0; y < height; y += 9) {
+      ctx.fillStyle = y % 18 === 0 ? '#9d805d' : '#fff8e9';
+      ctx.fillRect(0, y, width, 1);
+    }
+    ctx.globalAlpha = 0.07;
+    for (let x = 7; x < width; x += 13) ctx.fillRect(x, 0, 1, height);
+  } else if (frame.texture === 'darkroom') {
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = frame.edge;
+    ctx.fillRect(0, 0, width, 2);
+    ctx.fillRect(0, height - 2, width, 2);
+  } else {
+    ctx.globalAlpha = 0.08;
+    ctx.strokeStyle = frame.edge;
+    ctx.lineWidth = 1;
+    for (let y = 4; y < height; y += 12) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y + 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+};
 
 /**
  * 将胶片底图与全部角色贴纸图层合成为高清成品图。
@@ -785,15 +861,17 @@ export const composeFinalPhoto = async ({
   baseSource,
   stickers = [],
   includeDataUrl = true,
+  frameId = CAMERA_DEFAULT_FRAME_ID,
 }) => {
   const baseImg = await loadImageSource(baseSource);
-  const width = baseImg.naturalWidth || baseImg.width || 960;
-  const height = baseImg.naturalHeight || baseImg.height || 1280;
+  const imageWidth = baseImg.naturalWidth || baseImg.width || 960;
+  const imageHeight = baseImg.naturalHeight || baseImg.height || 1280;
+  const layout = getFrameLayout(frameId, imageWidth, imageHeight);
+  const { width, height } = layout;
 
   const { canvas, ctx } = createCanvas(width, height);
-  ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(baseImg, 0, 0, width, height);
+  drawFramePaper(ctx, layout);
+  ctx.drawImage(baseImg, layout.left, layout.top, imageWidth, imageHeight);
 
   for (const item of stickers) {
     const src = item.renderedSrc || item.src;
@@ -805,17 +883,17 @@ export const composeFinalPhoto = async ({
       const posX = Number.isFinite(Number(item.x)) ? Number(item.x) : 0.5;
       const posY = Number.isFinite(Number(item.y)) ? Number(item.y) : 0.5;
       const rad = Number.isFinite(Number(item.r)) ? Number(item.r) : 0;
-      const drawSize = width * 0.36 * scaleVal;
+      const drawSize = imageWidth * 0.36 * scaleVal;
 
       ctx.save();
-      ctx.translate(posX * width, posY * height);
+      ctx.translate(layout.left + posX * imageWidth, layout.top + posY * imageHeight);
       ctx.rotate(rad);
       if (item.flipX) {
         ctx.scale(-1, 1);
       }
       ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
-      ctx.shadowBlur = width * 0.012;
-      ctx.shadowOffsetY = width * 0.006;
+      ctx.shadowBlur = imageWidth * 0.012;
+      ctx.shadowOffsetY = imageWidth * 0.006;
       ctx.drawImage(stickerImg, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       ctx.restore();
     } catch (error) {
