@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Calendar,
   Camera,
+  Clapperboard,
   ImagePlus,
   RefreshCcw,
   Sparkles,
@@ -57,6 +58,22 @@ import {
   isCameraSoundEnabled,
   setCameraSoundEnabled,
 } from './cameraSound';
+import {
+  CameraDirectorPanel,
+  CameraDirectorSheet,
+} from './director/CameraDirectorSheet';
+import CameraDirectorReview from './director/CameraDirectorReview';
+import {
+  DIRECTOR_STATUS,
+  normalizeDirectorSettings,
+} from './director/cameraDirectorConstants';
+import {
+  advanceDirectorSession,
+  createDirectorSession,
+  getDirectorCaptureBlockReason,
+  getDirectorEvaluation,
+  getNextDirectorIntent,
+} from './director/cameraDirectorEngine';
 import {
   deleteCameraPhoto,
   deleteCameraSticker,
@@ -181,6 +198,20 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   const [isSendingToChat, setIsSendingToChat] = useState(false);
   const [chatPickerState, setChatPickerState] = useState(null);
 
+  // 角色导演模式状态：设置和评价属于相机页面，会话细节交给 director 引擎。
+  const [directorSettings, setDirectorSettings] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('wiu_camera_director_settings') || '{}');
+      return normalizeDirectorSettings(saved);
+    } catch {
+      return normalizeDirectorSettings();
+    }
+  });
+  const [directorStatus, setDirectorStatus] = useState(DIRECTOR_STATUS.IDLE);
+  const [directorLine, setDirectorLine] = useState('');
+  const [directorShotCount, setDirectorShotCount] = useState(0);
+  const [directorReview, setDirectorReview] = useState(null);
+
   // Refs（用于防止卸载后 setState、异步闭包过期与多请求竞态）
   const mountedRef = useRef(true);
   const fileInputRef = useRef(null);
@@ -193,6 +224,13 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   const toastTimerRef = useRef(null);
   const saveLayersTimerRef = useRef(null);
   const pendingSaveRef = useRef(null);
+  const directorTimerRef = useRef(null);
+  const directorSessionRef = useRef(0);
+  const directorSessionDataRef = useRef(null);
+  const directorCaptureRef = useRef(null);
+  const directorSettingsRef = useRef(directorSettings);
+  const directorStatusRef = useRef(directorStatus);
+  const directorShotCountRef = useRef(directorShotCount);
 
   const screenRef = useRef(screen);
   screenRef.current = screen;
@@ -202,6 +240,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   devJobRef.current = devJob;
   const liveCameraRef = useRef(liveCameraOn);
   liveCameraRef.current = liveCameraOn;
+  directorSettingsRef.current = directorSettings;
+  directorStatusRef.current = directorStatus;
+  directorShotCountRef.current = directorShotCount;
   const importedUrlRef = useRef('');
   const activePhotoUrlRef = useRef('');
   const activeOriginalPhotoUrlRef = useRef('');
@@ -291,6 +332,64 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
     [facingMode, showToast, stopLiveCamera]
   );
 
+  const clearDirectorTimer = useCallback(() => {
+    if (directorTimerRef.current) {
+      window.clearTimeout(directorTimerRef.current);
+      directorTimerRef.current = null;
+    }
+  }, []);
+
+  const exitDirectorMode = useCallback(
+    ({ silent = false } = {}) => {
+      directorSessionRef.current += 1;
+      directorSessionDataRef.current = null;
+      directorCaptureRef.current = null;
+      clearDirectorTimer();
+      shootSessionRef.current += 1;
+      if (!mountedRef.current) return;
+      directorStatusRef.current = DIRECTOR_STATUS.IDLE;
+      setDirectorStatus(DIRECTOR_STATUS.IDLE);
+      setDirectorLine('');
+      setDirectorShotCount(0);
+      setDirectorReview(null);
+      if (!silent) showToast('已退出角色导演模式');
+    },
+    [clearDirectorTimer, showToast]
+  );
+
+  const completeDirectorCapture = useCallback((photo) => {
+    const pending = directorCaptureRef.current;
+    const session = directorSessionDataRef.current;
+    if (
+      !pending ||
+      !session ||
+      pending.photoId !== photo?.id ||
+      pending.sessionId !== directorSessionRef.current
+    ) {
+      return;
+    }
+
+    directorCaptureRef.current = null;
+    const evaluation = getDirectorEvaluation({ session, photoNo: photo.no });
+    if (!mountedRef.current) return;
+    setDirectorReview({ photo, evaluation });
+    setDirectorLine(evaluation.line);
+    directorStatusRef.current = DIRECTOR_STATUS.REVIEW;
+    setDirectorStatus(DIRECTOR_STATUS.REVIEW);
+  }, []);
+
+  const commitDirectorShot = useCallback(() => {
+    const session = directorSessionDataRef.current;
+    if (!mountedRef.current || !session || session.sessionId !== directorSessionRef.current) {
+      return;
+    }
+
+    const committedSession = advanceDirectorSession(session, DIRECTOR_STATUS.PROCESSING);
+    directorSessionDataRef.current = committedSession;
+    directorShotCountRef.current = committedSession.shotCount;
+    setDirectorShotCount(committedSession.shotCount);
+  }, []);
+
   // 当 <video> 真实挂载后可靠绑定摄像头视频流，避免 rAF 竞态黑屏
   useEffect(() => {
     if (!liveCameraOn || !videoRef.current || !streamRef.current) return;
@@ -322,6 +421,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       shootSessionRef.current += 1;
       openPhotoSeqRef.current += 1;
       filmRenderSeqRef.current += 1;
+      clearDirectorTimer();
+      directorSessionRef.current += 1;
+      directorCaptureRef.current = null;
       stopLiveCamera();
       void flushPendingLayerSave();
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -342,7 +444,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         importedUrlRef.current = '';
       }
     };
-  }, [flushPendingLayerSave, refreshStorage, stopLiveCamera]);
+  }, [clearDirectorTimer, flushPendingLayerSave, refreshStorage, stopLiveCamera]);
 
   useEffect(() => {
     const updateFinder = () => {
@@ -414,7 +516,12 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
     async (photoRecord, overrideLayers = null) => {
       if (!photoRecord) return;
       await flushPendingLayerSave();
-      stopLiveCamera();
+      if (
+        directorStatusRef.current === DIRECTOR_STATUS.IDLE &&
+        !directorCaptureRef.current
+      ) {
+        stopLiveCamera();
+      }
       if (!mountedRef.current) return;
       setOpenSheet(null);
 
@@ -536,9 +643,32 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
     setOpenSheet('char');
   }, []);
 
-  // 按下快门拍照/冲洗
-  const handleShoot = async () => {
+  // 按下快门拍照/冲洗。导演模式只能通过这个入口提出拍摄请求。
+  const handleShoot = async (directorRequest = null) => {
+    const isDirectorCapture = Boolean(directorRequest?.sessionId);
     if (isShooting) return;
+
+    if (!isDirectorCapture && directorStatusRef.current !== DIRECTOR_STATUS.IDLE) {
+      showToast('导演模式正在安排拍摄，请先暂停或退出导演模式');
+      return;
+    }
+
+    if (isDirectorCapture && directorRequest.sessionId !== directorSessionRef.current) return;
+
+    if (isDirectorCapture) {
+      const blockReason = getDirectorCaptureBlockReason({
+        session: directorSessionDataRef.current,
+        liveCameraOn: liveCameraRef.current,
+        isShooting,
+        framesLeft,
+      });
+      if (blockReason) {
+        directorStatusRef.current = DIRECTOR_STATUS.ARMED;
+        setDirectorStatus(DIRECTOR_STATUS.ARMED);
+        showToast(blockReason);
+        return;
+      }
+    }
 
     if (!liveCameraRef.current && !importedUrlRef.current) {
       cameraSfx.tick();
@@ -564,18 +694,32 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
     // 在倒计时开始时锁定本次拍摄参数；切换胶卷/画幅不会改变已经开始的快门。
     const shootFilm = film;
     const shootRatio = ratio;
-    const shootFlash = flashOn;
+    const shootFlash = isDirectorCapture
+      ? directorSessionDataRef.current?.flashOn ?? directorSettingsRef.current.flashOn
+      : flashOn;
     const shootShowDate = showDate;
     const shootFacingMode = facingMode;
     const shootAutoVision = autoVisionOnShoot;
     const shootIncludeArtistTags = includeArtistTags;
     const shootCharacter = currentChar;
     const sessionId = ++shootSessionRef.current;
+    const shootTimerSec = isDirectorCapture
+      ? Math.max(1, Number(directorRequest.countdownSec) || 3)
+      : timerSec;
     setIsShooting(true);
 
     try {
-      if (timerSec > 0) {
-        for (let n = timerSec; n > 0; n--) {
+      if (isDirectorCapture) {
+        directorStatusRef.current = DIRECTOR_STATUS.COUNTDOWN;
+        setDirectorStatus(DIRECTOR_STATUS.COUNTDOWN);
+        directorSessionDataRef.current = {
+          ...directorSessionDataRef.current,
+          status: DIRECTOR_STATUS.COUNTDOWN,
+        };
+      }
+
+      if (shootTimerSec > 0) {
+        for (let n = shootTimerSec; n > 0; n--) {
           if (!mountedRef.current || sessionId !== shootSessionRef.current || screenRef.current !== 'cam') {
             if (mountedRef.current) {
               setCountdownNum(0);
@@ -596,6 +740,15 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
           return;
         }
         setCountdownNum(0);
+      }
+
+      if (isDirectorCapture) {
+        directorStatusRef.current = DIRECTOR_STATUS.PROCESSING;
+        setDirectorStatus(DIRECTOR_STATUS.PROCESSING);
+        directorSessionDataRef.current = {
+          ...directorSessionDataRef.current,
+          status: DIRECTOR_STATUS.PROCESSING,
+        };
       }
 
       // 倒计时结束后从最新 ref 读取有效媒体源
@@ -644,6 +797,14 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         originalBlob: rendered.originalBlob,
       });
 
+      if (isDirectorCapture) {
+        directorCaptureRef.current = {
+          sessionId: directorRequest.sessionId,
+          photoId: savedPhoto.id,
+        };
+        commitDirectorShot();
+      }
+
       if (!mountedRef.current) return;
 
       setPhotos((prev) => [savedPhoto, ...prev]);
@@ -683,6 +844,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
           setUnseenReadyCount((c) => c + 1);
           showToast(`No.${pad2(savedPhoto.no)} 底片已冲洗完成`);
         }
+        completeDirectorCapture(savedPhoto);
         return;
       }
 
@@ -742,6 +904,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
           setUnseenReadyCount((c) => c + 1);
           showToast(`No.${pad2(savedPhoto.no)} 显影好了，点相册查看`);
         }
+        completeDirectorCapture(updatedPhoto);
       } catch (error) {
         if (!mountedRef.current) return;
         const isCurrentDevJob = devJobRef.current?.photoId === savedPhoto.id;
@@ -756,15 +919,175 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         } else if (error?.code === 'MISSING_APPEARANCE') {
           openCharSheetForMissingAppearance(targetChar?.id);
         }
+        completeDirectorCapture(savedPhoto);
       }
     } catch (error) {
       if (!mountedRef.current) return;
       setIsShooting(false);
       setCountdownNum(0);
+      if (isDirectorCapture) {
+        directorCaptureRef.current = null;
+        directorSessionDataRef.current = {
+          ...directorSessionDataRef.current,
+          status: DIRECTOR_STATUS.ARMED,
+        };
+        directorStatusRef.current = DIRECTOR_STATUS.ARMED;
+        setDirectorStatus(DIRECTOR_STATUS.ARMED);
+      }
       cameraSfx.thud();
       showToast(error?.message || '拍摄失败，请重试');
     }
   };
+
+  const beginDirectorRound = useCallback(() => {
+    const session = directorSessionDataRef.current;
+    const sessionId = directorSessionRef.current;
+    if (!session || session.sessionId !== sessionId) return;
+    if (directorShotCountRef.current >= session.maxShots) {
+      exitDirectorMode({ silent: true });
+      showToast('本次导演拍摄已完成');
+      return;
+    }
+
+    clearDirectorTimer();
+    const roundSession = { ...session, status: DIRECTOR_STATUS.ARMED };
+    directorSessionDataRef.current = roundSession;
+    directorStatusRef.current = DIRECTOR_STATUS.PROMPTING;
+    setDirectorStatus(DIRECTOR_STATUS.PROMPTING);
+    setDirectorLine(getNextDirectorIntent({ session: roundSession, phase: 'prepare' }).line);
+
+    directorTimerRef.current = window.setTimeout(() => {
+      if (
+        !mountedRef.current ||
+        directorSessionRef.current !== sessionId ||
+        directorStatusRef.current === DIRECTOR_STATUS.PAUSED
+      ) {
+        return;
+      }
+
+      const countdownIntent = getNextDirectorIntent({
+        session: roundSession,
+        phase: 'countdown',
+      });
+      setDirectorLine(countdownIntent.line);
+      directorCaptureRef.current = { sessionId, photoId: null };
+      void handleShoot({
+        sessionId,
+        countdownSec: countdownIntent.countdownSec,
+      });
+    }, 1200);
+  }, [clearDirectorTimer, commitDirectorShot, exitDirectorMode, handleShoot, showToast]);
+
+  const queueNextDirectorRound = useCallback(
+    (message = '') => {
+      const session = directorSessionDataRef.current;
+      if (!session || directorSessionRef.current !== session.sessionId) return;
+
+      setDirectorReview(null);
+      setScreen('cam');
+      if (directorShotCountRef.current >= session.maxShots) {
+        exitDirectorMode({ silent: true });
+        showToast('本次导演拍摄已完成');
+        return;
+      }
+
+      clearDirectorTimer();
+      const cooldownSession = { ...session, status: DIRECTOR_STATUS.COOLDOWN };
+      directorSessionDataRef.current = cooldownSession;
+      directorStatusRef.current = DIRECTOR_STATUS.COOLDOWN;
+      setDirectorStatus(DIRECTOR_STATUS.COOLDOWN);
+      setDirectorLine(message || `导演会在 ${session.cooldownSec} 秒后安排下一张。`);
+      directorTimerRef.current = window.setTimeout(() => {
+        if (!mountedRef.current || directorSessionRef.current !== session.sessionId) return;
+        directorSessionDataRef.current = {
+          ...directorSessionDataRef.current,
+          status: DIRECTOR_STATUS.ARMED,
+        };
+        directorStatusRef.current = DIRECTOR_STATUS.ARMED;
+        setDirectorStatus(DIRECTOR_STATUS.ARMED);
+        beginDirectorRound();
+      }, session.cooldownSec * 1000);
+    }, [beginDirectorRound, clearDirectorTimer, exitDirectorMode, showToast]);
+
+  const handleDirectorAuthorize = useCallback(() => {
+    if (!currentChar) {
+      showToast('请先选择一位合影角色');
+      return;
+    }
+    if (!liveCameraRef.current) {
+      showToast('请先开启实时镜头，再授权导演模式');
+      return;
+    }
+
+    clearDirectorTimer();
+    directorSessionRef.current += 1;
+    const session = createDirectorSession({
+      sessionId: directorSessionRef.current,
+      character: currentChar,
+      settings: directorSettingsRef.current,
+    });
+    directorSessionDataRef.current = session;
+    directorShotCountRef.current = 0;
+    directorCaptureRef.current = null;
+    setCameraSoundEnabled(session.soundOn);
+    setSoundOn(session.soundOn);
+    setFlashOn(session.flashOn);
+    setDirectorShotCount(0);
+    setDirectorReview(null);
+    directorStatusRef.current = DIRECTOR_STATUS.ARMED;
+    setDirectorStatus(DIRECTOR_STATUS.ARMED);
+    setOpenSheet(null);
+    beginDirectorRound();
+  }, [beginDirectorRound, clearDirectorTimer, currentChar, showToast]);
+
+  const handleDirectorSettingsChange = useCallback((patch) => {
+    setDirectorSettings((prev) => {
+      const next = normalizeDirectorSettings({ ...prev, ...patch });
+      directorSettingsRef.current = next;
+      try {
+        localStorage.setItem('wiu_camera_director_settings', JSON.stringify(next));
+      } catch {
+        // 设置仅作为便利项保存，存储不可用时不影响拍摄。
+      }
+      return next;
+    });
+  }, []);
+
+  const handleDirectorPause = useCallback(() => {
+    const currentStatus = directorStatusRef.current;
+    if (currentStatus === DIRECTOR_STATUS.PAUSED) return;
+    if (currentStatus === DIRECTOR_STATUS.PROCESSING) {
+      showToast('当前照片已经拍下，请等待显影完成');
+      return;
+    }
+
+    if (currentStatus === DIRECTOR_STATUS.COUNTDOWN) {
+      shootSessionRef.current += 1;
+      directorCaptureRef.current = null;
+      setCountdownNum(0);
+      setIsShooting(false);
+    }
+
+    clearDirectorTimer();
+    directorSessionDataRef.current = {
+      ...directorSessionDataRef.current,
+      status: DIRECTOR_STATUS.PAUSED,
+    };
+    directorStatusRef.current = DIRECTOR_STATUS.PAUSED;
+    setDirectorStatus(DIRECTOR_STATUS.PAUSED);
+    setDirectorLine('导演已暂停，确认准备好后再继续。');
+  }, [clearDirectorTimer, showToast]);
+
+  const handleDirectorResume = useCallback(() => {
+    if (directorStatusRef.current !== DIRECTOR_STATUS.PAUSED) return;
+    directorSessionDataRef.current = {
+      ...directorSessionDataRef.current,
+      status: DIRECTOR_STATUS.ARMED,
+    };
+    directorStatusRef.current = DIRECTOR_STATUS.ARMED;
+    setDirectorStatus(DIRECTOR_STATUS.ARMED);
+    beginDirectorRound();
+  }, [beginDirectorRound]);
 
   // 从贴纸库挑选一张贴纸贴到当前编辑台
   const handlePickFromLibrary = async (stickerRecord) => {
@@ -1304,6 +1627,64 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
     setOpenSheet('chatPicker');
   };
 
+  const removeCameraPhoto = useCallback(
+    async (photoId, { toastMessage = '' } = {}) => {
+      if (!photoId) return false;
+
+      if (pendingSaveRef.current?.photoId === photoId) {
+        if (saveLayersTimerRef.current) {
+          window.clearTimeout(saveLayersTimerRef.current);
+          saveLayersTimerRef.current = null;
+        }
+        pendingSaveRef.current = null;
+      }
+
+      await deleteCameraPhoto(photoId);
+      if (!mountedRef.current) return false;
+
+      filmRenderSeqRef.current += 1;
+      setIsFilmRendering(false);
+      setPhotos((prev) => prev.filter((p) => p.id !== photoId));
+
+      if (activePhotoIdRef.current === photoId) {
+        if (activePhotoUrlRef.current && activePhotoUrlRef.current.startsWith('blob:')) {
+          URL.revokeObjectURL(activePhotoUrlRef.current);
+          activePhotoUrlRef.current = '';
+        }
+        editorLayersRef.current = [];
+        setActivePhoto(null);
+        setActivePhotoUrl('');
+        if (activeOriginalPhotoUrlRef.current.startsWith('blob:')) {
+          URL.revokeObjectURL(activeOriginalPhotoUrlRef.current);
+        }
+        activeOriginalPhotoUrlRef.current = '';
+        setActiveOriginalPhotoUrl('');
+        setFilmIntensity(1);
+        setEditorLayers([]);
+        setScreen('cam');
+      }
+
+      if (toastMessage) showToast(toastMessage);
+      return true;
+    },
+    [showToast]
+  );
+
+  const handleDirectorRetake = useCallback(async () => {
+    const photoId = directorReview?.photo?.id;
+    if (!photoId) return;
+
+    try {
+      const removed = await removeCameraPhoto(photoId);
+      if (!removed) return;
+      queueNextDirectorRound('这一格已清理好，我们重新找一个时机。');
+    } catch (error) {
+      if (!mountedRef.current) return;
+      cameraSfx.thud();
+      showToast(error?.message || '删除当前照片失败，请重试');
+    }
+  }, [directorReview, queueNextDirectorRound, removeCameraPhoto, showToast]);
+
   const devMeta = devJob ? DEV_STAGE_PROGRESS[devJob.stage] || DEV_STAGE_PROGRESS.film : null;
   const latestPhoto = photos[0] || null;
   const currentFrameNo = film.unfiltered
@@ -1336,6 +1717,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 aria-label="返回主界面"
                 onClick={() => {
                   cameraSfx.knob();
+                  exitDirectorMode({ silent: true });
                   stopLiveCamera();
                   void flushPendingLayerSave();
                   onBack?.();
@@ -1450,6 +1832,22 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
                 >
                   <Sparkles size={12} />
                   {autoVisionOnShoot ? '快门自动看图贴' : '先冲底片再贴纸'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    cameraSfx.tick();
+                    setOpenSheet('director');
+                  }}
+                  className={`wiu-cam-pill ${
+                    directorStatus !== DIRECTOR_STATUS.IDLE ? 'is-active' : ''
+                  }`}
+                >
+                  <Clapperboard size={12} />
+                  {directorStatus !== DIRECTOR_STATUS.IDLE
+                    ? `导演 ${directorShotCount}/${directorSessionDataRef.current?.maxShots || directorSettings.maxShots}`
+                    : '角色导演'}
                 </button>
 
                 <div className="flex items-center gap-1.5">
@@ -1572,6 +1970,19 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
               {hasFinderMedia && showDate ? (
                 <div className="wiu-cam-datestamp">{formatDateStamp()}</div>
+              ) : null}
+              {directorStatus !== DIRECTOR_STATUS.IDLE &&
+              directorStatus !== DIRECTOR_STATUS.REVIEW ? (
+                <CameraDirectorPanel
+                  character={currentChar}
+                  status={directorStatus}
+                  line={directorLine}
+                  shotCount={directorShotCount}
+                  maxShots={directorSessionDataRef.current?.maxShots || directorSettings.maxShots}
+                  onPause={handleDirectorPause}
+                  onResume={handleDirectorResume}
+                  onExit={() => exitDirectorMode()}
+                />
               ) : null}
               {countdownNum > 0 ? <div className="wiu-cam-count">{countdownNum}</div> : null}
               <div key={irisSnapKey} className={`wiu-cam-iris ${irisSnapKey > 0 ? 'is-snap' : ''}`} />
@@ -1821,6 +2232,17 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         />
 
         {/* ============ 底部抽屉集合 ============ */}
+        {openSheet === 'director' ? (
+          <CameraDirectorSheet
+            character={currentChar}
+            settings={directorSettings}
+            liveCameraOn={liveCameraOn}
+            onChange={handleDirectorSettingsChange}
+            onAuthorize={handleDirectorAuthorize}
+            onClose={() => setOpenSheet(null)}
+          />
+        ) : null}
+
         {openSheet === 'film' ? (
           <FilmSelectSheet
             currentFilmId={film.id}
@@ -1919,36 +2341,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
             photos={photos}
             onOpenPhoto={(photo) => void openPhotoInEditor(photo)}
             onDeletePhoto={async (photoId) => {
-              if (pendingSaveRef.current?.photoId === photoId) {
-                if (saveLayersTimerRef.current) {
-                  window.clearTimeout(saveLayersTimerRef.current);
-                  saveLayersTimerRef.current = null;
-                }
-                pendingSaveRef.current = null;
-              }
-              await deleteCameraPhoto(photoId);
-              if (!mountedRef.current) return;
-              filmRenderSeqRef.current += 1;
-              setIsFilmRendering(false);
-              setPhotos((prev) => prev.filter((p) => p.id !== photoId));
-              if (activePhotoIdRef.current === photoId) {
-                if (activePhotoUrlRef.current && activePhotoUrlRef.current.startsWith('blob:')) {
-                  URL.revokeObjectURL(activePhotoUrlRef.current);
-                  activePhotoUrlRef.current = '';
-                }
-                editorLayersRef.current = [];
-                setActivePhoto(null);
-                setActivePhotoUrl('');
-                if (activeOriginalPhotoUrlRef.current.startsWith('blob:')) {
-                  URL.revokeObjectURL(activeOriginalPhotoUrlRef.current);
-                }
-                activeOriginalPhotoUrlRef.current = '';
-                setActiveOriginalPhotoUrl('');
-                setFilmIntensity(1);
-                setEditorLayers([]);
-                setScreen('cam');
-              }
-              showToast('已删除底片');
+              await removeCameraPhoto(photoId, { toastMessage: '已删除底片' });
             }}
             onClose={() => setOpenSheet(null)}
           />
@@ -1978,6 +2371,15 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
               setChatPickerState(null);
               setOpenSheet('export');
             }}
+          />
+        ) : null}
+
+        {directorReview ? (
+          <CameraDirectorReview
+            photo={directorReview.photo}
+            evaluation={directorReview.evaluation}
+            onKeep={() => queueNextDirectorRound('很好，这一张收好。稍微调整一下，我们继续。')}
+            onRetake={handleDirectorRetake}
           />
         ) : null}
 

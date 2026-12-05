@@ -1,0 +1,416 @@
+.wiu-cam-director-layer {
+  z-index: 60;
+}
+
+.wiu-cam-director-sheet {
+  z-index: 61;
+  background: linear-gradient(180deg, #f5eee1, #ded0bd);
+  color: #403025;
+}
+
+.wiu-cam-director-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 4px 12px;
+}
+
+.wiu-cam-director-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8b5d32;
+  font: 700 10px/1 var(--cam-mono, ui-monospace, monospace);
+  letter-spacing: 0.12em;
+}
+
+.wiu-cam-director-head h2 {
+  margin: 8px 0 5px;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.wiu-cam-director-head p {
+  max-width: 290px;
+  margin: 0;
+  color: #735d4c;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.wiu-cam-director-iconbtn {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(73, 46, 27, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+  color: #5a3e2b;
+  cursor: pointer;
+}
+
+.wiu-cam-director-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 4px 12px;
+}
+
+.wiu-cam-director-section {
+  margin-top: 14px;
+}
+
+.wiu-cam-director-label {
+  margin-bottom: 8px;
+  color: #86694e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.wiu-cam-director-personalities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wiu-cam-director-personality,
+.wiu-cam-director-option,
+.wiu-cam-director-toggle {
+  border: 1px solid rgba(95, 62, 37, 0.18);
+  background: rgba(255, 252, 246, 0.55);
+  color: #4c3627;
+  cursor: pointer;
+}
+
+.wiu-cam-director-personality {
+  min-height: 68px;
+  padding: 10px;
+  border-radius: 13px;
+  text-align: left;
+}
+
+.wiu-cam-director-personality[data-active='1'],
+.wiu-cam-director-option[data-active='1'],
+.wiu-cam-director-toggle[data-active='1'] {
+  border-color: #a76627;
+  background: rgba(224, 155, 77, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(167, 102, 39, 0.15);
+}
+
+.wiu-cam-director-personality span {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wiu-cam-director-personality small {
+  display: block;
+  margin-top: 4px;
+  color: #816b58;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.wiu-cam-director-options {
+  display: flex;
+  gap: 8px;
+}
+
+.wiu-cam-director-option {
+  min-height: 40px;
+  flex: 1;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.wiu-cam-director-toggles {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.wiu-cam-director-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.wiu-cam-director-toggle span {
+  flex: 1;
+}
+
+.wiu-cam-director-toggle b {
+  color: #a76627;
+  font-size: 11px;
+}
+
+.wiu-cam-director-future {
+  margin-top: 16px;
+  padding: 11px 12px;
+  border: 1px dashed rgba(95, 62, 37, 0.28);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.wiu-cam-director-future > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wiu-cam-director-future strong {
+  font-size: 12px;
+}
+
+.wiu-cam-director-future span {
+  color: #9a6a38;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.wiu-cam-director-future p {
+  margin: 5px 0 0;
+  color: #816b58;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.wiu-cam-director-consent {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: rgba(112, 83, 50, 0.09);
+  color: #70563e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.wiu-cam-director-footer {
+  display: grid;
+  gap: 9px;
+  padding: 12px 4px 0;
+  border-top: 1px solid rgba(89, 56, 31, 0.15);
+}
+
+.wiu-cam-director-camera-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #76583f;
+  font-size: 11px;
+}
+
+.wiu-cam-director-authorize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+}
+
+.wiu-cam-director-authorize:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.wiu-cam-director-panel {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  z-index: 8;
+  padding: 11px 12px 10px;
+  border: 1px solid rgba(255, 231, 194, 0.34);
+  border-radius: 15px;
+  background: rgba(36, 24, 18, 0.86);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+  color: #f8e6cd;
+  backdrop-filter: blur(8px);
+}
+
+.wiu-cam-director-panel-top,
+.wiu-cam-director-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wiu-cam-director-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f3c27b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.wiu-cam-director-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ec8b52;
+  box-shadow: 0 0 0 4px rgba(236, 139, 82, 0.12);
+}
+
+.wiu-cam-director-count {
+  color: #c8a98a;
+  font: 700 10px var(--cam-mono, ui-monospace, monospace);
+}
+
+.wiu-cam-director-line {
+  min-height: 38px;
+  padding: 9px 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.wiu-cam-director-panel-actions {
+  justify-content: flex-end;
+}
+
+.wiu-cam-director-panel-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 231, 194, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #ead3b5;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.wiu-cam-director-panel-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.wiu-cam-director-review {
+  position: absolute;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  left: 18px;
+  z-index: 61;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #f7f0e5, #e5d5c0);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+  color: #433126;
+  animation: wiuCamDirectorReviewIn 0.25s ease-out;
+}
+
+.wiu-cam-director-review-photo {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 3 / 4;
+  margin: 14px auto 12px;
+  overflow: hidden;
+  border: 7px solid #f6f1e6;
+  background: #241914;
+  box-shadow: 0 8px 18px rgba(55, 33, 20, 0.22);
+}
+
+.wiu-cam-director-review-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wiu-cam-director-review-photo span {
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  padding: 3px 5px;
+  background: rgba(22, 13, 9, 0.7);
+  color: #fff0db;
+  font: 10px var(--cam-mono, ui-monospace, monospace);
+}
+
+.wiu-cam-director-review-line {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.wiu-cam-director-review-note {
+  margin: 7px 0 0;
+  color: #836c56;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.wiu-cam-director-review-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.wiu-cam-director-review-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.wiu-cam-director-retake-confirm {
+  margin-top: 16px;
+  padding: 11px;
+  border: 1px solid rgba(139, 77, 37, 0.24);
+  border-radius: 12px;
+  background: rgba(145, 73, 38, 0.08);
+  color: #704229;
+  font-size: 11px;
+  text-align: center;
+}
+
+.wiu-cam-director-retake-confirm > div {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.wiu-cam-director-retake-confirm button {
+  min-height: 40px;
+}
+
+@keyframes wiuCamDirectorReviewIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wiu-cam-director-review {
+    animation: none;
+  }
+}
