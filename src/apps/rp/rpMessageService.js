@@ -24,6 +24,7 @@
 
 import Dexie from 'dexie';
 import db from '../../db';
+import { touchRpSession } from './rpSessionActivityService';
 
 /**
  * 按时间正序取一个长RP会话的全部消息。
@@ -49,8 +50,9 @@ export const getRpMessages = async (sessionId) => {
  */
 export const addRpMessage = async ({ sessionId, senderType, content, sceneImage = '', timestamp } = {}) => {
   const trimmed = String(content || '');
+  let messageId = null;
   try {
-    return await db.rpMessages.add({
+    messageId = await db.rpMessages.add({
       sessionId: Number(sessionId),
       senderType,
       content: trimmed,
@@ -64,6 +66,17 @@ export const addRpMessage = async ({ sessionId, senderType, content, sceneImage 
     console.error('[rpMessageService] 写入消息失败:', err);
     return null;
   }
+
+  try {
+    const touched = await touchRpSession(sessionId);
+    if (!touched) {
+      console.error('[rpMessageService] 消息已写入，但更新会话活跃时间失败。');
+    }
+  } catch (err) {
+    console.error('[rpMessageService] 消息已写入，但更新会话活跃时间失败:', err);
+  }
+
+  return messageId;
 };
 
 /**
@@ -72,10 +85,10 @@ export const addRpMessage = async ({ sessionId, senderType, content, sceneImage 
  * 新结果，不满意再自己往回翻。
  */
 export const appendRpMessageVersion = async (messageId, newContent) => {
-  if (messageId === null || messageId === undefined) return;
+  if (messageId === null || messageId === undefined) return false;
   try {
     const msg = await db.rpMessages.get(Number(messageId));
-    if (!msg) return;
+    if (!msg) return false;
 
     const versions = [...(msg.versions || [msg.content]), String(newContent || '')];
     await db.rpMessages.update(Number(messageId), {
@@ -83,8 +96,11 @@ export const appendRpMessageVersion = async (messageId, newContent) => {
       currentVersionIndex: versions.length - 1,
       content: versions[versions.length - 1],
     });
+    await touchRpSession(msg.sessionId);
+    return true;
   } catch (err) {
     console.error('[rpMessageService] 追加版本失败:', err);
+    return false;
   }
 };
 
@@ -105,6 +121,7 @@ export const switchRpMessageVersion = async (messageId, direction) => {
       currentVersionIndex: nextIndex,
       content: msg.versions[nextIndex],
     });
+    await touchRpSession(msg.sessionId);
     return nextIndex;
   } catch (err) {
     console.error('[rpMessageService] 切换版本失败:', err);
@@ -140,6 +157,7 @@ export const editRpMessageAndTruncate = async (sessionId, messageId, newContent)
       .between([numericSessionId, target.timestamp], [numericSessionId, Dexie.maxKey])
       .filter((m) => m.id !== numericMessageId)
       .delete();
+    await touchRpSession(numericSessionId);
   } catch (err) {
     console.error('[rpMessageService] 编辑并截断失败:', err);
   }
@@ -162,6 +180,7 @@ export const archiveRpMessagesBefore = async (sessionId, beforeMessageId) => {
       .equals(numericSessionId)
       .filter((m) => m.id < numericBeforeId && !m.archived)
       .modify({ archived: true });
+    await touchRpSession(numericSessionId);
   } catch (err) {
     console.error('[rpMessageService] 存档消息失败:', err);
   }
@@ -175,7 +194,10 @@ export const archiveRpMessagesBefore = async (sessionId, beforeMessageId) => {
 export const deleteRpMessage = async (messageId) => {
   if (messageId === null || messageId === undefined) return;
   try {
+    const message = await db.rpMessages.get(Number(messageId));
+    if (!message) return;
     await db.rpMessages.delete(Number(messageId));
+    await touchRpSession(message.sessionId);
   } catch (err) {
     console.error('[rpMessageService] 删除消息失败:', err);
   }

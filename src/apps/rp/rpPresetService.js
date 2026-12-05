@@ -27,6 +27,21 @@ const DEFAULT_MARKER_PROMPTS = () => ([
 ]);
 
 /**
+ * 新会话在尚未选择持久化预设时使用的内存默认骨架。
+ * 不写入 rpPresets，也不改变 session.presetId，避免影响已有预设选择。
+ */
+export const getDefaultRpPreset = () => {
+  const prompts = DEFAULT_MARKER_PROMPTS();
+  return {
+    id: null,
+    name: '长 RP 默认基础上下文',
+    prompts,
+    promptOrder: prompts.map((prompt) => prompt.identifier),
+    regexScripts: [],
+  };
+};
+
+/**
  * 按更新时间倒序，取所有预设列表。
  */
 export const getAllRpPresets = async () => {
@@ -153,6 +168,7 @@ export const importRpPresetFromJson = async (jsonString) => {
 export default {
   getAllRpPresets,
   getRpPresetById,
+  getDefaultRpPreset,
   createRpPreset,
   updateRpPreset,
   deleteRpPreset,

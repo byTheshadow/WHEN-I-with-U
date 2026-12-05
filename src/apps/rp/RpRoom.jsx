@@ -57,6 +57,7 @@ const RpRoom = ({ sessionId, onBack, onChatRoomStateChange }) => {
   const [showSummary, setShowSummary] = useState(false);
   const [pendingArchiveBeforeId, setPendingArchiveBeforeId] = useState(null);
   const [pendingDeleteMessageId, setPendingDeleteMessageId] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const scrollRef = useRef(null);
   const composerTextareaRef = useRef(null);
@@ -83,6 +84,8 @@ const RpRoom = ({ sessionId, onBack, onChatRoomStateChange }) => {
         setIsTyping(false);
       } else if (event.type === 'RP_SUMMARY_UPDATED') {
         void refreshSession();
+      } else if (event.type === 'RP_ERROR') {
+        setErrorMessage(event.message || '本次生成没有完成。');
       }
     });
     return unsubscribe;
@@ -158,6 +161,7 @@ const RpRoom = ({ sessionId, onBack, onChatRoomStateChange }) => {
   // 时不触发任何请求。
   const handleSend = async () => {
     if (isSending) return;
+    setErrorMessage('');
     const text = inputText.trim();
 
     if (!text) {
@@ -186,7 +190,14 @@ const RpRoom = ({ sessionId, onBack, onChatRoomStateChange }) => {
   };
 
   const handleReroll = async (messageId) => {
-    await rerollRpMessage(sessionId, messageId);
+    if (isSending) return;
+    setErrorMessage('');
+    setIsSending(true);
+    try {
+      await rerollRpMessage(sessionId, messageId);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleEditAndTruncate = (messageId, newContent, hasFollowing) => {
@@ -487,6 +498,15 @@ const RpRoom = ({ sessionId, onBack, onChatRoomStateChange }) => {
 
       {/* 浮动底栏：跟顶栏一样是透明浮动的圆角输入条，不是贴边的实心一整条 */}
       <div className="z-20 shrink-0 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] pt-2">
+        {errorMessage ? (
+          <div
+            role="status"
+            className="mb-2 rounded-xl border px-3 py-2 text-[11px]"
+            style={{ borderColor: 'var(--card-border)', backgroundColor: 'var(--card-bg)', color: 'var(--text-sub)' }}
+          >
+            {errorMessage}
+          </div>
+        ) : null}
         <div
           className="flex items-center gap-2 rounded-[26px] px-4 py-2.5 shadow-lg backdrop-blur-md"
           style={{ backgroundColor: 'color-mix(in srgb, var(--card-bg) 88%, transparent)' }}

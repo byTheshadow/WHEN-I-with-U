@@ -44,12 +44,13 @@ import {
   appendRpMessageVersion,
   archiveRpMessagesBefore,
 } from './rpMessageService';
-import { getRpPresetById } from './rpPresetService';
+import { getRpPresetById, getDefaultRpPreset } from './rpPresetService';
 import { scanRpWorldBooks } from './rpWorldBookService';
 import { assembleRpSystemPrompt, buildRpHistoryContext } from './rpPromptAssembler';
 
 const WORLD_BOOK_SCAN_WINDOW = 6;
 const WORLD_BOOK_MAX_ENTRIES = 5;
+const sessionLocks = new Map();
 
 const listeners = new Set();
 
@@ -62,14 +63,45 @@ const notify = (event) => {
   listeners.forEach((cb) => cb(event));
 };
 
+const withSessionLock = async (sessionId, task) => {
+  const numericSessionId = Number(sessionId);
+  if (!Number.isFinite(numericSessionId)) {
+    notify({
+      type: 'RP_ERROR',
+      sessionId,
+      message: '无效的 RP 会话。',
+    });
+    return false;
+  }
+
+  if (sessionLocks.has(numericSessionId)) {
+    notify({
+      type: 'RP_ERROR',
+      sessionId: numericSessionId,
+      message: '当前会话正在生成中，请稍候。',
+    });
+    return false;
+  }
+
+  const lock = Promise.resolve().then(task);
+  sessionLocks.set(numericSessionId, lock);
+  try {
+    return await lock;
+  } finally {
+    if (sessionLocks.get(numericSessionId) === lock) sessionLocks.delete(numericSessionId);
+  }
+};
+
 /**
- * 组装这个会话当前应该用的 system prompt + 正则脚本。预设找不到
- * （session.presetId 是 null，或者指向的预设已被删除）时静默退回——
- * preset 传 null 给 assembleRpSystemPrompt，它会自己退化成只剩历史文本；
- * regexScripts 退化成空数组，等于不做任何正则处理。
+ * 解析这个会话当前应该用的预设、正则脚本与注入数据。预设找不到
+ * （session.presetId 是 null，或者指向的预设已被删除）时使用默认基础预设，
+ * 确保角色人设、用户人设、世界书注入点和历史注入点始终存在。
  */
 const resolvePresetAndPrompt = async ({ session, character, historyForContext, historyText }) => {
-  const preset = session.presetId ? await getRpPresetById(session.presetId) : null;
+  const storedPreset = session.presetId !== null && session.presetId !== undefined
+    ? await getRpPresetById(session.presetId)
+    : null;
+  const preset = storedPreset || getDefaultRpPreset();
   const regexScripts = preset?.regexScripts || [];
 
   const scanText = historyForContext
@@ -87,16 +119,7 @@ const resolvePresetAndPrompt = async ({ session, character, historyForContext, h
   // 的前情提要正文，不需要知道底下其实是分开存的多个条目。
   const summaryText = (session.summaryEntries || []).map((entry) => entry.text).join('\n\n');
 
-  const systemPrompt = assembleRpSystemPrompt({
-    preset,
-    character,
-    session,
-    worldBookText,
-    summaryText,
-    historyText,
-  });
-
-  return { preset, regexScripts, systemPrompt };
+  return { preset, regexScripts, worldBookText, summaryText };
 };
 
 /**
@@ -114,15 +137,11 @@ const generateAndWriteReply = async ({ session, character, historyForContext, is
   notify({ type: 'RP_TYPING_START', sessionId: session.id });
 
   try {
-    const historyText = historyForContext
-      .map((m) => m.content)
-      .join('\n\n');
-
-    const { systemPrompt, regexScripts } = await resolvePresetAndPrompt({
+    const { preset, regexScripts, worldBookText, summaryText } = await resolvePresetAndPrompt({
       session,
       character,
       historyForContext,
-      historyText,
+      historyText: '',
     });
 
     const historyContext = buildRpHistoryContext(
@@ -131,17 +150,36 @@ const generateAndWriteReply = async ({ session, character, historyForContext, is
       session.contextWindowSize
     );
 
-    const rawReply = await generateResponse([
-      { role: 'system', content: systemPrompt },
-      ...historyContext,
-    ]);
+    const historyText = historyContext
+      .map(({ role, content }) => {
+        const speaker = role === 'user' ? (session.userName || '你') : (character.name || 'TA');
+        return `${speaker}: ${content}`;
+      })
+      .join('\n\n');
+
+    const systemPrompt = assembleRpSystemPrompt({
+      preset,
+      session,
+      character,
+      worldBookText,
+      summaryText,
+      historyText,
+    });
+
+    const rawReply = await generateResponse([{ role: 'system', content: systemPrompt }]);
 
     const content = String(rawReply || '').trim() || '……（AI没有返回任何内容）';
 
     if (isReroll && targetMessageId) {
-      await appendRpMessageVersion(targetMessageId, content);
+      const versionAppended = await appendRpMessageVersion(targetMessageId, content);
+      if (!versionAppended) {
+        throw new Error('重新生成结果写入失败');
+      }
     } else {
-      await addRpMessage({ sessionId: session.id, senderType: 'character', content });
+      const replyMessageId = await addRpMessage({ sessionId: session.id, senderType: 'character', content });
+      if (!replyMessageId) {
+        throw new Error('角色回复写入失败');
+      }
     }
 
     notify({ type: 'RP_MESSAGE_ADDED', sessionId: session.id });
@@ -149,16 +187,11 @@ const generateAndWriteReply = async ({ session, character, historyForContext, is
   } catch (error) {
     console.error('[rpAiService] 生成角色回复失败:', error);
 
-    if (!isReroll) {
-      await addRpMessage({
-        sessionId: session.id,
-        senderType: 'character',
-        content: `[生成失败] ${error?.message || '这条回复没能发出去，可以再试一次。'}`,
-      });
-      notify({ type: 'RP_MESSAGE_ADDED', sessionId: session.id });
-    } else {
-      notify({ type: 'RP_ERROR', sessionId: session.id, message: error?.message || '重新生成失败' });
-    }
+    notify({
+      type: 'RP_ERROR',
+      sessionId: session.id,
+      message: error?.message || (isReroll ? '重新生成失败' : '生成角色回复失败'),
+    });
     return false;
   } finally {
     notify({ type: 'RP_TYPING_END', sessionId: session.id });
@@ -222,31 +255,42 @@ const maybeGenerateSummary = async (session, character, activeMessages) => {
  * -> 顺带检查一下是否该自动总结了。
  */
 export const sendRpMessage = async (sessionId, text) => {
-  const content = String(text || '').trim();
-  if (!content) return;
+  return withSessionLock(sessionId, async () => {
+    const content = String(text || '').trim();
+    if (!content) return false;
 
-  const session = await getRpSessionById(sessionId);
-  if (!session) return;
+    const session = await getRpSessionById(sessionId);
+    if (!session) return false;
 
-  const character = await db.characters.get(session.characterId);
-  if (!character) return;
+    const character = await db.characters.get(session.characterId);
+    if (!character) return false;
 
-  await addRpMessage({ sessionId: session.id, senderType: 'user', content });
-  notify({ type: 'RP_MESSAGE_ADDED', sessionId: session.id });
+    const userMessageId = await addRpMessage({ sessionId: session.id, senderType: 'user', content });
+    if (!userMessageId) {
+      notify({
+        type: 'RP_ERROR',
+        sessionId: session.id,
+        message: '用户消息写入失败',
+      });
+      return false;
+    }
+    notify({ type: 'RP_MESSAGE_ADDED', sessionId: session.id });
 
-  const allMessages = (await getRpMessages(session.id)).filter((m) => !m.archived);
+    const allMessages = (await getRpMessages(session.id)).filter((m) => !m.archived);
 
-  const replied = await generateAndWriteReply({
-    session,
-    character,
-    historyForContext: allMessages,
-    isReroll: false,
+    const replied = await generateAndWriteReply({
+      session,
+      character,
+      historyForContext: allMessages,
+      isReroll: false,
+    });
+
+    if (replied) {
+      const messagesAfterReply = (await getRpMessages(session.id)).filter((m) => !m.archived);
+      await maybeGenerateSummary(session, character, messagesAfterReply);
+    }
+    return replied;
   });
-
-  if (replied) {
-    const messagesAfterReply = (await getRpMessages(session.id)).filter((m) => !m.archived);
-    await maybeGenerateSummary(session, character, messagesAfterReply);
-  }
 };
 
 /**
@@ -259,52 +303,60 @@ export const sendRpMessage = async (sessionId, text) => {
  * 走的是同一套收尾逻辑。
  */
 export const continueRpMessage = async (sessionId) => {
-  const session = await getRpSessionById(sessionId);
-  if (!session) return;
+  return withSessionLock(sessionId, async () => {
+    const session = await getRpSessionById(sessionId);
+    if (!session) return false;
 
-  const character = await db.characters.get(session.characterId);
-  if (!character) return;
+    const character = await db.characters.get(session.characterId);
+    if (!character) return false;
 
-  const allMessages = (await getRpMessages(session.id)).filter((m) => !m.archived);
-  if (allMessages.length === 0) return;
+    const allMessages = (await getRpMessages(session.id)).filter((m) => !m.archived);
+    if (allMessages.length === 0) return false;
 
-  const replied = await generateAndWriteReply({
-    session,
-    character,
-    historyForContext: allMessages,
-    isReroll: false,
+    const replied = await generateAndWriteReply({
+      session,
+      character,
+      historyForContext: allMessages,
+      isReroll: false,
+    });
+
+    if (replied) {
+      const messagesAfterReply = (await getRpMessages(session.id)).filter((m) => !m.archived);
+      await maybeGenerateSummary(session, character, messagesAfterReply);
+    }
+    return replied;
   });
-
-  if (replied) {
-    const messagesAfterReply = (await getRpMessages(session.id)).filter((m) => !m.archived);
-    await maybeGenerateSummary(session, character, messagesAfterReply);
-  }
 };
 
 /**
- * 重新生成某一条角色消息（必须是这个会话当前最后一条消息——UI 侧只在
- * 最后一条角色消息上显示"重新生成"按钮，这里不重复做这层校验，交给UI
- * 保证调用前提）。重新生成不产生新的"轮"，不会触发自动总结检查。
+ * 重新生成某一条角色消息。服务层也校验它必须是当前会话最后一条未存档
+ * 的角色消息，避免绕过 UI 后造成版本错位。重新生成不产生新的"轮"，
+ * 不会触发自动总结检查。
  */
 export const rerollRpMessage = async (sessionId, messageId) => {
-  const session = await getRpSessionById(sessionId);
-  if (!session) return;
+  return withSessionLock(sessionId, async () => {
+    const session = await getRpSessionById(sessionId);
+    if (!session) return false;
 
-  const character = await db.characters.get(session.characterId);
-  if (!character) return;
+    const character = await db.characters.get(session.characterId);
+    if (!character) return false;
 
-  const allMessages = (await getRpMessages(session.id)).filter((m) => !m.archived);
-  const targetIndex = allMessages.findIndex((m) => m.id === Number(messageId));
-  if (targetIndex === -1) return;
+    const allMessages = (await getRpMessages(session.id)).filter((m) => !m.archived);
+    const numericMessageId = Number(messageId);
+    if (!Number.isFinite(numericMessageId)) return false;
+    const targetIndex = allMessages.findIndex((m) => m.id === numericMessageId);
+    const target = allMessages[targetIndex];
+    if (!target || target.senderType !== 'character' || targetIndex !== allMessages.length - 1) return false;
 
-  const historyForContext = allMessages.slice(0, targetIndex);
+    const historyForContext = allMessages.slice(0, targetIndex);
 
-  await generateAndWriteReply({
-    session,
-    character,
-    historyForContext,
-    isReroll: true,
-    targetMessageId: Number(messageId),
+    return generateAndWriteReply({
+      session,
+      character,
+      historyForContext,
+      isReroll: true,
+      targetMessageId: numericMessageId,
+    });
   });
 };
 

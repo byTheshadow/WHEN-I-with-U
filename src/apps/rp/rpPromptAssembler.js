@@ -127,6 +127,7 @@ export const assembleRpSystemPrompt = ({
     : preset.prompts.map((p) => p.identifier);
 
   const blocks = [];
+  let historyInjected = false;
 
   for (const identifier of order) {
     const prompt = promptsById[identifier];
@@ -137,7 +138,11 @@ export const assembleRpSystemPrompt = ({
       if (identifier === 'world-book' || prompt.name === '世界书注入点') {
         if (worldBookText) blocks.push(worldBookText);
       } else if (identifier === 'history' || prompt.name === '聊天历史注入点') {
-        if (combinedHistoryBlock) blocks.push(combinedHistoryBlock);
+        if (historyInjected) continue;
+        if (combinedHistoryBlock) {
+          blocks.push(combinedHistoryBlock);
+          historyInjected = true;
+        }
       }
       continue;
     }
@@ -145,6 +150,10 @@ export const assembleRpSystemPrompt = ({
     const content = applyMacros(prompt.content, { character, session });
     if (content.trim()) blocks.push(content);
   }
+
+  // 兼容没有历史注入点的旧/自定义预设：历史仍只注入一次，避免被
+  // 误删注入点后完全丢失，同时不需要把同一份历史再作为 chat messages 传入。
+  if (!historyInjected && combinedHistoryBlock) blocks.push(combinedHistoryBlock);
 
   return blocks.join('\n\n');
 };
