@@ -140,6 +140,7 @@ const GreetingApp = lazyWithRetry(() => import('./apps/greeting/GreetingApp'), '
 const ImageStudioApp = lazyWithRetry(() => import('./apps/imagestudio/ImageStudioApp'), 'ImageStudioApp');
 const LayoutStudioApp = lazyWithRetry(() => import('./apps/layoutstudio/LayoutStudioApp'), 'LayoutStudioApp');
 const CameraApp = lazyWithRetry(() => import('./apps/camera/CameraPage'), 'CameraApp');
+const RiftPage = lazyWithRetry(() => import('./apps/rift/RiftPage'), 'RiftPage');
 const HabitatApp = lazyWithRetry(() => import('./apps/habitat/HabitatApp'), 'HabitatApp');
 const EphemeraApp = lazyWithRetry(() => import('./apps/ephemera/EphemeraApp'), 'EphemeraApp');
 
@@ -1420,6 +1421,14 @@ const isFictionApp = currentApp === 'fiction';
           <ErrorBoundary>
             <React.Suspense fallback={<AppLoadingFallback />}>
               <CameraApp onBack={() => openApp('hub')} />
+            </React.Suspense>
+          </ErrorBoundary>
+        )}
+
+        {currentApp === 'rift' && (
+          <ErrorBoundary>
+            <React.Suspense fallback={<AppLoadingFallback />}>
+              <RiftPage onBackHub={() => openApp('hub')} />
             </React.Suspense>
           </ErrorBoundary>
         )}

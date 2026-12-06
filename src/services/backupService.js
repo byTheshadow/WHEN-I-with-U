@@ -8,6 +8,13 @@ const BACKUP_EXCLUDED_TABLES = [
   'fictionBackgrounds',
   'cameraStickerFiles',
   'cameraPhotoFiles',
+  'riftSettings',
+  'riftParticipants',
+  'riftSignals',
+  'riftPosts',
+  'riftReplies',
+  'riftBets',
+  'riftAliases',
 ];
 
 const readBlobAsDataUrl = (blob) =>

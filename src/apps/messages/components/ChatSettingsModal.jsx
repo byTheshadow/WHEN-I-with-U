@@ -30,6 +30,7 @@ import ChatReplyLanguageSettingsSection from '../replyLanguage/ChatReplyLanguage
 import ChatImageGenSettingsSection from '../chatImageGen/ChatImageGenSettingsSection';
 import PhoneScreenSettingsSection from '../phoneScreen/PhoneScreenSettingsSection';
 import db from '../../../db';
+import { clearRiftChatData } from '../../rift/riftService';
 import { CHAT_CONTROL_STYLE_OPTIONS } from '../chatControlStylePresets';
 import { compressImageFile } from '../../../utils/imageHelper';
 import ChatLoveProfileSection from '../loveProfile/ChatLoveProfileSection';
@@ -679,6 +680,7 @@ const handleToggleLocation = async () => {
     await db.chats.delete(chat.id);
     await db.messages.where('chatId').equals(chat.id).delete();
         await db.chatToys.where('chatId').equals(chat.id).delete();
+    await clearRiftChatData(chat.id);
     setShowDeleteConfirm(false);
     onClose();
     if (onDeletedChat) onDeletedChat();

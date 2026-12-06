@@ -5220,4 +5220,22 @@ db.version(117).stores({
   cameraPhotoFiles: 'photoId',
 });
 
+// 世界裂缝（src/apps/rift/）：
+//   所有内容都带本地日 key，便于按用户本地时间做 7 天生命周期清理。
+//   裂缝数据不进入全量备份，备份排除名单见 services/backupService.js。
+db.version(118).stores({
+  riftSettings: 'id, updatedAt',
+  riftParticipants: '++id, &chatId, enabled, updatedAt',
+  riftSignals: '++id, dayKey, chatId, kind, createdAt, [dayKey+kind], [chatId+createdAt]',
+  riftPosts: '++id, dayKey, kind, chatId, createdAt, [dayKey+kind], [chatId+createdAt]',
+  riftReplies: '++id, postId, createdAt, [postId+createdAt]',
+  riftBets: '++id, dayKey, createdAt',
+  riftAliases: '++id, &aliasId, updatedAt',
+});
+
+// 世界裂缝赌局的参与聊天框。使用 multiEntry 索引，便于删除某个聊天框时级联删除相关赌局。
+db.version(119).stores({
+  riftBets: '++id, dayKey, createdAt, *chatIds',
+});
+
 export default db;

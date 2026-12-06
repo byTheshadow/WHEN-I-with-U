@@ -1,4 +1,5 @@
 import db from '../../db';
+import { clearRiftChatData } from '../rift/riftService';
 
 import {
   MEMORY_CANDIDATE_PROPOSALS,
@@ -943,6 +944,7 @@ export const destroyChatWithMemories = async (chatId) => {
       await db.chats.delete(chatId);
     }
   );
+  await clearRiftChatData(chatId);
 };
 
 export const clearChatMemoryData = async (chatId) => {
