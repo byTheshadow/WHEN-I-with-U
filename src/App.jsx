@@ -218,6 +218,7 @@ const CHAT_APPS = [
   'habitat',
   'rp',
   'flightchess',
+  'rift',
 ];
 
 const REGISTERED_APPS = [
