@@ -38,6 +38,15 @@ export const ACTION_TYPES = {
 
 const str = (value) => String(value ?? '').trim();
 
+// 节点正文是唯一允许回传给模型的剧情文本。思维链单独存放在
+// node.thinkingText；这里再做一次兜底清洗，防止旧数据或手动编辑把
+// <think> / [THINK] 块混进正文后被带入下一轮上下文。
+export const getContextStoryText = (node) => str(node?.text)
+  .replace(/<think(?:ing)?(?:\s[^>]*)?>[\s\S]*?(?:<\/think(?:ing)?>|$)/gi, '')
+  .replace(/\[THINK\][\s\S]*?(?:\[\/THINK\]|$)/gi, '')
+  .replace(/<\/think(?:ing)?>|\[\/THINK\]/gi, '')
+  .trim();
+
 const clip = (text, max = CAST_FIELD_MAX) => {
   const value = str(text);
 
@@ -340,7 +349,7 @@ const buildHistoryBlock = (pathNodes) => {
       const heading = `【第 ${rawStart + index} 段】`;
       const actionLine = describeActionForHistory(node.userAction);
 
-      return [heading, actionLine ? `（${actionLine}）` : '', str(node.text)].filter(Boolean).join('\n');
+      return [heading, actionLine ? `（${actionLine}）` : '', getContextStoryText(node)].filter(Boolean).join('\n');
     });
 
     const omitted = omittedCount > 0
@@ -527,6 +536,7 @@ export default {
   ACTION_TYPES,
   buildActionKey,
   describeActionForHistory,
+  getContextStoryText,
   resolveCast,
   estimateMaxTokens,
   collectSummaryBatches,

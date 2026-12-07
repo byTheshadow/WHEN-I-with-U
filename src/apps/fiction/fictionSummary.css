@@ -121,6 +121,17 @@
 }
 
 .fic-root .fic-sum-actions .fic-sheet-btn {
-  flex: none;
-  min-width: 96px;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* 总结草稿按钮单独用 flex 对齐图标和文字，避免 SVG 按行内基线漂移。 */
+.fic-root .fic-sum-generate-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
 }

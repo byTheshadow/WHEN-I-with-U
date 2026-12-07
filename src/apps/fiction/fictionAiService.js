@@ -49,6 +49,7 @@ import {
   buildActionKey,
   buildFictionRequest,
   describeActionForHistory,
+  getContextStoryText,
 } from './fictionPromptAssembler';
 import {
   PARSE_WARNING,
@@ -550,7 +551,7 @@ const buildSummaryRequest = ({ nodes, from, to }) => {
     const heading = `【第 ${position} 段】`;
     const actionLine = describeActionForHistory(node.userAction);
 
-    return [heading, actionLine ? `（${actionLine}）` : '', str(node.text)].filter(Boolean).join('\n');
+    return [heading, actionLine ? `（${actionLine}）` : '', getContextStoryText(node)].filter(Boolean).join('\n');
   }).join('\n\n');
 
   const systemPrompt = [

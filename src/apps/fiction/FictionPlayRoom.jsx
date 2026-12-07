@@ -272,9 +272,12 @@ const [viewerId, setViewerId] = useState(null);
     };
   }, [saveId, current?.id]);
 
-  // 新一段出现（或重新生成覆盖了内容）时，滚到这一段的开头。
+  // 首次打开仍定位到当前进度；后续新段、重 roll 或切换节点是否自动移动，
+  // 由阅读设置里的 autoScroll 控制。
   useEffect(() => {
     if (!loaded || !current) return;
+
+    if (scrolledOnceRef.current && !readingPrefs.autoScroll) return;
 
     const section = sectionRefs.current.get(current.id);
     const box = scrollRef.current;
@@ -286,7 +289,7 @@ const [viewerId, setViewerId] = useState(null);
       behavior: scrolledOnceRef.current ? 'smooth' : 'auto',
     });
     scrolledOnceRef.current = true;
-  }, [loaded, current?.id, current?.text]);
+  }, [loaded, current?.id, current?.text, readingPrefs.autoScroll]);
 
   // ---------- 生成 ----------
 

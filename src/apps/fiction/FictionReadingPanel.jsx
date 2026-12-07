@@ -142,6 +142,18 @@ const FictionReadingPanel = ({ prefs, onChange, onClose, bgControls }) => {
           />
         </div>
 
+        <div className="fic-read-row is-inline">
+          <div className="fic-read-label"><span>新内容自动滚到最新一段</span></div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={prefs.autoScroll}
+            aria-label="新内容自动滚到最新一段"
+            className={`fic-btn-reset fic-read-switch ${prefs.autoScroll ? 'is-on' : ''}`}
+            onClick={() => onChange({ autoScroll: !prefs.autoScroll })}
+          />
+        </div>
+
         <FictionBackgroundSection controls={bgControls} />
 
         <div className="fic-sheet-actions">

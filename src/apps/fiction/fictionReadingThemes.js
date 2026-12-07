@@ -26,6 +26,7 @@ export const DEFAULT_READING_PREFS = {
   themeId: 'follow',
   highlightQuotes: true,
   motion: true,
+  autoScroll: true,
 };
 
 const buildThemeVars = ({
@@ -189,6 +190,9 @@ export const normalizeReadingPrefs = (raw) => {
     motion: source.motion === undefined
       ? DEFAULT_READING_PREFS.motion
       : Boolean(source.motion),
+    autoScroll: source.autoScroll === undefined
+      ? DEFAULT_READING_PREFS.autoScroll
+      : Boolean(source.autoScroll),
   };
 };
 

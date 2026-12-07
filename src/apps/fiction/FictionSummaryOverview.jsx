@@ -199,11 +199,11 @@ const FictionSummaryOverview = ({ save, onClose }) => {
             </p>
             <button
               type="button"
-              className="fic-btn-reset fic-sheet-btn fic-s-solid"
+              className="fic-btn-reset fic-sheet-btn fic-s-solid fic-sum-generate-btn"
               disabled={drafting}
               onClick={handleDraft}
             >
-              {drafting ? <>正在生成草稿…</> : <><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" /> AI 生成总结草稿</>}
+              {drafting ? '正在生成草稿…' : <><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" /> <span>AI 生成总结草稿</span></>}
             </button>
           </>
         )}
