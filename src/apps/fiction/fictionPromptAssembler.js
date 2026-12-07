@@ -304,15 +304,69 @@ export const findPendingSummaryBatch = (pathNodes) => {
   return { from: coveredTo + 1, to: nextBoundary };
 };
 
+// 用户保存了阶段总览后，用它替换当前路径上对应的三份普通总结。
+// 记录本身已经在数据层校验过，这里仍做一次纯函数过滤，保证提示词组装不会
+// 因为分支切换或旧记录而串入别的路径。
+export const collectSummaryContextBlocks = (pathNodes, compactions = []) => {
+  const nodes = Array.isArray(pathNodes) ? pathNodes : [];
+  const batches = collectSummaryBatches(nodes);
+  const active = (Array.isArray(compactions) ? compactions : [])
+    .filter((compaction) => {
+      const from = Number(compaction?.from) || 0;
+      const to = Number(compaction?.to) || 0;
+      const sourcePath = Array.isArray(compaction?.pathNodeIds) ? compaction.pathNodeIds : [];
+      const currentPath = nodes.slice(from - 1, to).map((node) => node.id);
+
+      return Boolean(compaction?.text)
+        && from > 0
+        && to >= from
+        && sourcePath.length === currentPath.length
+        && sourcePath.every((id, index) => String(id) === String(currentPath[index]));
+    })
+    .sort((a, b) => (a.from - b.from) || (a.to - b.to));
+  const blocks = [];
+  let cursor = 1;
+
+  while (cursor <= nodes.length) {
+    const compaction = active.find((item) => Number(item.from) === cursor);
+
+    if (compaction) {
+      blocks.push({
+        kind: 'compaction',
+        from: compaction.from,
+        to: compaction.to,
+        text: str(compaction.text),
+        id: compaction.id,
+      });
+      cursor = Number(compaction.to) + 1;
+      continue;
+    }
+
+    const batch = batches.find((item) => item.from === cursor);
+
+    if (!batch) break;
+
+    blocks.push({ ...batch, kind: 'batch' });
+    cursor = batch.to + 1;
+  }
+
+  return {
+    blocks,
+    batches: blocks.filter((block) => block.kind === 'batch'),
+    compactions: blocks.filter((block) => block.kind === 'compaction'),
+    coveredTo: blocks.length > 0 ? blocks[blocks.length - 1].to : 0,
+  };
+};
+
 // 算一次「原文窗口」从哪段开始：从「已总结到」的下一段开始；但至少留
 // RECENT_FULL_SEGMENTS 段做衔接，同时封顶 FULL_TEXT_SEGMENTS 段（总结一直
 // 没做时，退回到原来「最近 50 段」的省略提示）。buildHistoryBlock 和
 // buildFictionRequest 的 meta 统计共用这一个函数，口径不会对不上。
-const planHistoryWindow = (pathNodes) => {
+const planHistoryWindow = (pathNodes, compactions = []) => {
   const nodes = Array.isArray(pathNodes) ? pathNodes : [];
   const total = nodes.length;
-  const batches = collectSummaryBatches(nodes);
-  const coveredTo = batches.length > 0 ? batches[batches.length - 1].to : 0;
+  const summaryContext = collectSummaryContextBlocks(nodes, compactions);
+  const coveredTo = summaryContext.coveredTo;
 
   const rawStart = total === 0 ? 1 : Math.min(
     Math.max(coveredTo + 1, total - FULL_TEXT_SEGMENTS + 1, 1),
@@ -320,23 +374,29 @@ const planHistoryWindow = (pathNodes) => {
   );
   const omittedCount = Math.max(0, rawStart - 1 - coveredTo);
 
-  return { batches, coveredTo, rawStart, omittedCount };
+  return { ...summaryContext, coveredTo, rawStart, omittedCount };
 };
 
 // ---------------- 前情 ----------------
 
-const buildHistoryBlock = (pathNodes) => {
+const buildHistoryBlock = (pathNodes, compactions = []) => {
   const nodes = Array.isArray(pathNodes) ? pathNodes : [];
   const total = nodes.length;
 
   if (total === 0) return '';
 
-  const { batches, coveredTo, rawStart, omittedCount } = planHistoryWindow(nodes);
+  const { blocks, coveredTo, rawStart, omittedCount } = planHistoryWindow(nodes, compactions);
   const parts = [];
 
-  if (batches.length > 0) {
-    const summaryBlock = batches
-      .map((batch) => `【第 ${batch.from}-${batch.to} 段总结】\n${batch.text}`)
+  if (blocks.length > 0) {
+    const summaryBlock = blocks
+      .map((block) => {
+        const label = block.kind === 'compaction'
+          ? `【阶段总览 ${block.from}-${block.to} 段】`
+          : `【第 ${block.from}-${block.to} 段总结】`;
+
+        return `${label}\n${block.text}`;
+      })
       .join('\n\n');
 
     parts.push(`## 前情总结\n${summaryBlock}`);
@@ -454,6 +514,7 @@ export const buildFictionRequest = ({
   worldBookText = '',
   thinking = null,
   imagePrompt = '',
+  summaryCompactions = [],
 }) => {
   const stats = save.stats || [];
   const snapshot = statsSnapshot || buildInitialSnapshot(stats);
@@ -500,7 +561,7 @@ export const buildFictionRequest = ({
     buildPersonaBlock(save),
     str(worldBookText),
     buildStatsBlock(stats, snapshot),
-    buildHistoryBlock(pathNodes),
+    buildHistoryBlock(pathNodes, summaryCompactions),
   ].filter((block) => str(block));
 
   const systemPrompt = blocks.join('\n\n');
@@ -509,7 +570,13 @@ export const buildFictionRequest = ({
     formatReminder: `（记得按格式输出：${useThinking ? '先在 [THINK]…[/THINK] 里按思考预设逐条想完，再写 ' : '先 '}[STORY]…[/STORY]${mode === 'choice' ? '，再 [OPTIONS]…[/OPTIONS]' : ''}${isFreeAction && normalizeStatDefs(stats).length > 0 ? '，最后 [DELTA]…[/DELTA]' : ''}，正文不少于 ${wordMin} 字。）`,
   });
 
-  const { batches, rawStart, omittedCount } = planHistoryWindow(pathNodes);
+  const {
+    batches,
+    compactions,
+    coveredTo,
+    rawStart,
+    omittedCount,
+  } = planHistoryWindow(pathNodes, summaryCompactions);
 
   return {
     systemPrompt,
@@ -523,7 +590,8 @@ export const buildFictionRequest = ({
       historySegments: Math.max(0, pathNodes.length - rawStart + 1),
       historyOmitted: omittedCount,
       summaryBatches: batches.length,
-      summarizedTo: batches.length > 0 ? batches[batches.length - 1].to : 0,
+      summaryCompactions: compactions.length,
+      summarizedTo: coveredTo,
     },
   };
 };
@@ -540,6 +608,7 @@ export default {
   resolveCast,
   estimateMaxTokens,
   collectSummaryBatches,
+  collectSummaryContextBlocks,
   findPendingSummaryBatch,
   buildFictionRequest,
 };

@@ -5238,4 +5238,11 @@ db.version(119).stores({
   riftBets: '++id, dayKey, createdAt, *chatIds',
 });
 
+// 互动文游阶段总览（src/apps/fiction/）：
+//   用户可把连续三份 50 段总结压缩成一份阶段总览；原始总结仍保留在 fictionNodes。
+//   pathNodeIds + sourceBatchTexts 用于校验当前分支和来源总结没有变化，避免串线或使用过期压缩结果。
+db.version(120).stores({
+  fictionSummaryCompactions: '++id, saveId, level, from, to, createdAt, [saveId+from], [saveId+to]',
+});
+
 export default db;

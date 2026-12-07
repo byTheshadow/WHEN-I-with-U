@@ -51,6 +51,7 @@ import {
   describeActionForHistory,
   getContextStoryText,
 } from './fictionPromptAssembler';
+import { listActiveSummaryCompactions } from './fictionSummaryCompactionService';
 import {
   PARSE_WARNING,
   applyDeltas,
@@ -264,6 +265,7 @@ const logRequest = (label, request, result) => {
     historySegments: request.meta.historySegments,
     historyOmitted: request.meta.historyOmitted,
     summaryBatches: request.meta.summaryBatches,
+    summaryCompactions: request.meta.summaryCompactions,
     summarizedTo: request.meta.summarizedTo,
     userChars: request.userMessage.length,
     worldBook: request.worldBook,
@@ -289,6 +291,7 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
     : parentSnapshot;
 
   const pathNodes = parentNode ? await getPathToNode(parentNode.id) : [];
+  const summaryCompactions = await listActiveSummaryCompactions(save.id, pathNodes);
 
   const worldBook = matchWorldBookEntries(
     await loadWorldBookEntries(save),
@@ -332,6 +335,7 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
      worldBookText: renderWorldBookBlock(worldBook.picked),
     imagePrompt,
     thinking,
+    summaryCompactions,
   });
 
   // 日志用：这一轮带了几条世界书（常驻几条、关键词命中几条、因上限没带几条）

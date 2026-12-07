@@ -54,6 +54,18 @@
   border-color: var(--fic-wine-text);
 }
 
+.fic-root .fic-sum-card.is-compaction {
+  border-color: var(--fic-ink);
+  background: color-mix(in srgb, var(--fic-sheet) 82%, var(--fic-soft));
+}
+
+.fic-root .fic-sum-compaction-note {
+  margin: 16px 2px 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--fic-muted);
+}
+
 .fic-root .fic-sum-card-head {
   display: flex;
   align-items: center;
