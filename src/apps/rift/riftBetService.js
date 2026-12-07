@@ -48,7 +48,7 @@ const generateInternal = async ({ now = new Date(), force = false } = {}) => {
   const dayKey = getRiftDayKey(now);
   const existing = await db.riftBets.where('dayKey').equals(dayKey).toArray();
   if (!force && existing.length) return { status: 'cached', bet: existing.sort((a, b) => b.createdAt - a.createdAt)[0] };
-  const signalResult = await extractRiftSignals({ now });
+  const signalResult = await extractRiftSignals({ now, force });
   if (!['ok', 'cached'].includes(signalResult.status)) return { status: signalResult.status, bet: null };
   const signals = signalResult.signals?.length ? signalResult.signals : await getCurrentSignals(now);
   if (signals.length < 3) return { status: 'insufficient_signals', bet: null };

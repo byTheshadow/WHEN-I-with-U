@@ -79,24 +79,25 @@ const HotSearches = ({ onSelect, items = [] }) => (
   </section>
 );
 
-const RiftEmptyState = ({ title, detail }) => (
+const RiftEmptyState = ({ title, detail, actionLabel, onAction, busy = false }) => (
   <div className="rift-empty-panel">
     <LockKeyhole size={18} />
     <strong>{title}</strong>
     <span>{detail}</span>
+    {onAction && <button className="rift-primary-button" type="button" onClick={onAction} disabled={busy}>{busy ? '正在重新生成' : actionLabel}</button>}
   </div>
 );
 
-const RiftAccessGate = ({ participants, onToggle, onEnter, isEntering, status }) => {
+const RiftAccessGate = ({ participants, onToggle, onEnter, isEntering, status, loading = false }) => {
   const enabledCount = participants.filter((person) => person.enabled).length;
-  const canEnter = enabledCount > 0 && !isEntering;
+  const canEnter = enabledCount > 0 && !isEntering && !loading;
   return (
-    <section className="rift-access-gate" aria-labelledby="rift-access-gate-title">
+    <section className="rift-access-gate rift-access-modal" role="dialog" aria-modal="true" aria-labelledby="rift-access-gate-title">
       <div className="rift-gate-kicker">ACCESS CONTROL / BEFORE ENTRY</div>
       <h2 id="rift-access-gate-title">先选择谁能进入这道裂缝</h2>
       <p>只有你准入的聊天框会被提炼。至少选择 1 个聊天框才能进入；少于 3 个时，裂缝会明确提示无法生成真实内容。</p>
       <div className="rift-gate-roster">
-        {participants.length ? participants.map((person) => (
+        {loading ? <RiftEmptyState title="正在读取准入名单" detail="请稍候。" /> : participants.length ? participants.map((person) => (
           <label className={`rift-gate-chat ${person.enabled ? 'is-selected' : ''}`} key={person.chatId}>
             <input type="checkbox" checked={person.enabled} onChange={(event) => onToggle(person.chatId, event.target.checked)} />
             <span><strong>{person.characterName}</strong><small>{person.roomLabel}</small></span>
@@ -104,10 +105,10 @@ const RiftAccessGate = ({ participants, onToggle, onEnter, isEntering, status })
           </label>
         )) : <RiftEmptyState title="没有可用聊天框" detail="请先创建至少 3 个聊天框，再进入世界裂缝。" />}
       </div>
-      <div className="rift-gate-footer">
+      {!loading && <div className="rift-gate-footer">
         <span>{enabledCount} / {participants.length} 个聊天框已选择</span>
         <button className="rift-primary-button" type="button" disabled={!canEnter} onClick={onEnter}>{isEntering ? '正在打开裂缝' : '进入世界裂缝'}</button>
-      </div>
+      </div>}
       {status && <p className="rift-settings-status">{status}</p>}
     </section>
   );
@@ -228,9 +229,9 @@ const SquareTab = ({ onHotSearchesChange, participants, onOpenSettings, aliasNam
       <div className="rift-feed">
         <div className="rift-feed-toolbar">
           <div><span className="rift-live-dot" />{getSignalStatusLabel(signalStatus)} <span className="rift-muted">· {threads.length} 条公开帖子</span></div>
-          <button className="rift-refresh-button" type="button" onClick={refreshSignals} disabled={isRefreshing}><RefreshCw size={14} />追加信号</button>
+          <button className="rift-refresh-button" type="button" onClick={refreshSignals} disabled={isRefreshing}><RefreshCw size={14} />重新生成</button>
         </div>
-        {threads.map((thread) => <ThreadCard key={thread.id} thread={thread} onReply={setReplyingTo} />)}
+        {threads.length ? threads.map((thread) => <ThreadCard key={thread.id} thread={thread} onReply={setReplyingTo} />) : <RiftEmptyState title={signalStatus === 'loading' ? '正在等待 AI 生成裂缝内容' : '还没有真实裂缝内容'} detail={signalStatus === 'loading' ? '正在读取准入聊天框并整理今日信号，请稍候。' : getSignalStatusLabel(signalStatus)} actionLabel="重新生成" onAction={refreshSignals} busy={isRefreshing} />}
       </div>
       <AccessList participants={participants} onOpenSettings={onOpenSettings} />
       {replyingTo && (
@@ -250,13 +251,19 @@ const BetsTab = ({ participants, onOpenSettings }) => {
   const [revealed, setRevealed] = useState(false);
   const [status, setStatus] = useState('loading');
   const [isRevealing, setIsRevealing] = useState(false);
-  useEffect(() => {
-    let active = true;
-    generateRiftBet().then((result) => {
-      if (!active) return;
+  const loadBet = async ({ force = false } = {}) => {
+    setStatus('loading');
+    try {
+      const result = await generateRiftBet({ force });
       setStatus(result.status);
       if (result.bet) { setBet(result.bet); setChoice(result.bet.userChoice || ''); setRevealed(Boolean(result.bet.revealed)); }
-    }).catch(() => active && setStatus('model_error'));
+    } catch {
+      setStatus('model_error');
+    }
+  };
+  useEffect(() => {
+    let active = true;
+    loadBet().finally(() => { if (!active) return; });
     return () => { active = false; };
   }, []);
   const choose = async (option) => {
@@ -285,14 +292,14 @@ const BetsTab = ({ participants, onOpenSettings }) => {
     <div className="rift-content-with-side">
       <section className="rift-bet-card">
         {bet ? <>
-          <div className="rift-card-topline"><Pill tone="amber">{revealed ? '已揭晓' : status === 'loading' ? '正在开盘' : status === 'choice_error' ? '选择未保存' : '等待揭晓'}</Pill><span>{bet.openingLine || '依据最近聊天记录推断'}</span></div>
+          <div className="rift-card-topline"><Pill tone="amber">{revealed ? '已揭晓' : status === 'loading' ? '正在开盘' : status === 'choice_error' ? '选择未保存' : '等待揭晓'}</Pill><span>{bet.openingLine || '依据最近聊天记录推断'}</span><button className="rift-inline-action" type="button" onClick={() => loadBet({ force: true })} disabled={status === 'loading'}><RefreshCw size={13} />重roll</button></div>
           <h2>{bet.question}</h2>
           <div className="rift-option-grid">
             {bet.options.map((option) => <button key={option} type="button" disabled={revealed} className={`rift-option ${choice === option ? 'is-selected' : ''}`} onClick={() => choose(option)}>{option}<span>{option === choice ? '你的选择' : '等待下注'}</span></button>)}
           </div>
           <div className="rift-bet-footer"><span>你的选择：{choice || '尚未下注'}</span><button className="rift-primary-button" type="button" disabled={!choice || !bet.id || revealed || isRevealing} onClick={reveal}>{revealed ? '已揭晓' : isRevealing ? '正在判断' : '手动揭晓'}</button></div>
           {revealed && <div className="rift-reveal-note"><Sparkles size={15} />结果：{bet.winningOption}。{bet.revealReason}</div>}
-        </> : <RiftEmptyState title="等待真实赌局" detail={getSignalStatusLabel(status)} />}
+        </> : <RiftEmptyState title={status === 'loading' ? '正在等待 AI 开盘' : '等待真实赌局'} detail={status === 'loading' ? '正在根据准入聊天内容生成新的竞猜，请稍候。' : getSignalStatusLabel(status)} actionLabel="重新生成" onAction={() => loadBet({ force: true })} busy={status === 'loading'} />}
       </section>
       <AccessList participants={participants} onOpenSettings={onOpenSettings} />
     </div>
@@ -307,14 +314,12 @@ const ConfessionsTab = ({ participants: roster, onOpenSettings }) => {
   const [status, setStatus] = useState('loading');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setStatus('loading');
-      setFeedback('');
-      const signalResult = await extractRiftSignals();
-      const [result, chats] = await Promise.all([generateRiftConfession({ now: new Date() }), getRiftEligibleChats(null)]);
-      if (!active) return;
+  const loadConfession = async ({ force = false } = {}) => {
+    setStatus('loading');
+    setFeedback('');
+    try {
+      const signalResult = await extractRiftSignals({ force });
+      const [result, chats] = await Promise.all([generateRiftConfession({ now: new Date(), force }), getRiftEligibleChats(null)]);
       setStatus(result.status || signalResult.status || 'error');
       if (result.confession) {
         setConfession(result.confession);
@@ -332,14 +337,13 @@ const ConfessionsTab = ({ participants: roster, onOpenSettings }) => {
         setRevealed(false);
         setParticipants([]);
       }
-    };
-    load().catch(() => {
-      if (active) {
-        setStatus('model_error');
-        setFeedback('树洞暂时无法整理，请稍后重试。');
-      }
-    });
-    return () => { active = false; };
+    } catch {
+      setStatus('model_error');
+      setFeedback('树洞暂时无法整理，请稍后重试。');
+    }
+  };
+  useEffect(() => {
+    loadConfession();
   }, []);
   const submitGuess = async () => {
     if (!guess || !confession || revealed || isSubmitting) return;
@@ -364,11 +368,11 @@ const ConfessionsTab = ({ participants: roster, onOpenSettings }) => {
       <section className="rift-confession-card">
         <div className="rift-confession-seal"><LockKeyhole size={18} /></div>
         {confession ? <>
-          <div className="rift-card-topline"><Pill tone="violet">匿名树洞</Pill><span>{status === 'loading' ? '正在整理今日线索' : '只留下语气和线索'}</span></div>
+          <div className="rift-card-topline"><Pill tone="violet">匿名树洞</Pill><span>{status === 'loading' ? '正在整理今日线索' : '只留下语气和线索'}</span><button className="rift-inline-action" type="button" onClick={() => loadConfession({ force: true })} disabled={status === 'loading'}><RefreshCw size={13} />重roll</button></div>
           <blockquote>“{confession.text}”</blockquote>
           <div className="rift-clue-list">{confession.clues.map((clue) => <span key={clue}>{clue}</span>)}</div>
           <div className="rift-guess-row"><select value={guess} onChange={(event) => setGuess(event.target.value)} disabled={revealed || isSubmitting}><option value="">猜猜是谁发的</option>{participants.map((person) => <option key={`${person.id}-${person.room}`} value={person.id}>{person.name} · {person.room}</option>)}</select><button className="rift-primary-button" type="button" disabled={!guess || revealed || isSubmitting} onClick={submitGuess}>{revealed ? '已揭晓' : isSubmitting ? '正在核对' : '确认猜测'}</button></div>
-        </> : <RiftEmptyState title="等待真实树洞" detail={status === 'loading' ? '正在整理今日线索' : getSignalStatusLabel(status)} />}
+        </> : <RiftEmptyState title={status === 'loading' ? '正在等待 AI 整理树洞' : '等待真实树洞'} detail={status === 'loading' ? '正在根据准入聊天内容生成匿名树洞，请稍候。' : getSignalStatusLabel(status)} actionLabel="重新生成" onAction={() => loadConfession({ force: true })} busy={status === 'loading'} />}
         {feedback && <div className="rift-reveal-note">{feedback}</div>}
         {revealed && <div className="rift-reveal-note"><Sparkles size={15} />{confession.revealText || (confession.guessedCorrect ? '猜中了。羁绊彩蛋已记录。' : '猜错了。树洞暂时不肯承认是谁。')}</div>}
       </section>
@@ -468,7 +472,8 @@ export default function RiftPage({ onBackHub }) {
   return (
     <main className="rift-page">
       <RiftHeader onBack={onBackHub} onOpenSettings={() => setShowSettings(true)} settingsDisabled={!accessConfigured} />
-      {accessConfigured === null ? <div className="rift-shell"><RiftEmptyState title="正在读取准入设置" detail="请稍候。" /></div> : !accessConfigured ? <div className="rift-shell"><RiftAccessGate participants={participants} onToggle={toggleParticipant} onEnter={enterRift} isEntering={isEntering} status={settingsStatus} /></div> : <div className="rift-shell">
+      <div className="rift-shell">
+        {accessConfigured === true ? <>
         <HotSearches items={hotSearches} onSelect={(topic) => setActiveTab(topic === '竞猜赌局' ? 'bets' : topic === '盲盒树洞' ? 'confessions' : 'square')} />
         <section className="rift-intro-row">
           <div><p className="rift-eyebrow">A SHARED USER / MANY ROOMS</p><h2 data-glitch="裂缝里，所有未说完的话都有回声。">裂缝里，所有未说完的话都有回声。</h2><p>{activeNote}。这里的每个身份都来自一个独立聊天框。</p></div>
@@ -479,6 +484,10 @@ export default function RiftPage({ onBackHub }) {
           <button type="button" className="rift-alias-button" onClick={() => setShowSettings(true)}><Plus size={15} />管理我的马甲</button>
         </nav>
         {renderTab()}
+        </> : <RiftEmptyState title="裂缝尚未开启" detail="请先完成准入选择。" />}
+      </div>
+      {accessConfigured !== true && <div className="rift-access-backdrop">
+        <RiftAccessGate participants={participants} onToggle={toggleParticipant} onEnter={enterRift} isEntering={isEntering} status={settingsStatus} loading={accessConfigured === null} />
       </div>}
       {showSettings && accessConfigured && <div className="rift-settings-backdrop" role="presentation" onClick={() => setShowSettings(false)}>
         <section className="rift-settings-panel" role="dialog" aria-modal="true" aria-labelledby="rift-settings-title" onClick={(event) => event.stopPropagation()}>
