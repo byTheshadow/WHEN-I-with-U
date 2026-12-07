@@ -6,6 +6,18 @@ export const removeRiftEmoji = (text = '') => (text == null ? '' : String(text))
   .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\p{Extended_Pictographic}]/gu, '')
   .trim();
 
+export const getRiftAlias = async () => {
+  const alias = await db.riftAliases.get('default');
+  return removeRiftEmoji(alias?.name || '夜航马甲').slice(0, 80) || '夜航马甲';
+};
+
+export const setRiftAlias = async (name) => {
+  const cleanName = removeRiftEmoji(name).slice(0, 80);
+  if (!cleanName) throw new Error('invalid_alias');
+  await db.riftAliases.put({ aliasId: 'default', name: cleanName, updatedAt: Date.now() });
+  return cleanName;
+};
+
 export const getRiftDayKey = (date = new Date()) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');

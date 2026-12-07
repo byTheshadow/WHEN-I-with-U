@@ -29,6 +29,15 @@ export const getRiftAutoGenerateEnabled = async () => {
   return setting?.enabled !== false;
 };
 
+export const getRiftAccessConfigured = async () => {
+  const setting = await db.riftSettings.get('accessConfigured');
+  return setting?.enabled === true;
+};
+
+export const setRiftAccessConfigured = async (configured) => {
+  await db.riftSettings.put({ id: 'accessConfigured', enabled: Boolean(configured), updatedAt: Date.now() });
+};
+
 const normalizeMessageText = (message) => {
   const content = message?.content;
   if (typeof content === 'string') return content.trim();

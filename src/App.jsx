@@ -1122,12 +1122,12 @@ const isRiftApp = currentApp === 'rift';
         className={mainClassName}
         style={{
           paddingTop:
-                                           isInsideChatRoom || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp
+                                            isInsideChatRoom || isRiftApp || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp
               ? '0'
               : 'calc(1.5rem + env(safe-area-inset-top, 0px))',
 
           paddingBottom:
-            isInsideChatRoom || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp
+            isInsideChatRoom || isRiftApp || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp
               ? '0'
               : 'calc(5rem + env(safe-area-inset-bottom, 0px))',
         }}
