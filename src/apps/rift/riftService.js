@@ -122,9 +122,11 @@ export const getRiftSquareThreads = async (now = new Date()) => {
 };
 
 export const appendRiftReply = async ({ postId, handle, text, createdAt = Date.now() }) => {
-  if (!postId || !text?.trim()) return null;
+  const cleanText = removeRiftEmoji(text).slice(0, 360);
+  const cleanHandle = removeRiftEmoji(handle || '夜航马甲').slice(0, 80) || '夜航马甲';
+  if (!postId || !cleanText) return null;
   const post = await db.riftPosts.get(postId);
-  if (!post) return null;
-  const id = await db.riftReplies.add({ postId, handle: handle || '夜航马甲', text: text.trim(), createdAt });
+  if (!post || post.kind !== 'square') return null;
+  const id = await db.riftReplies.add({ postId, handle: cleanHandle, text: cleanText, createdAt });
   return db.riftReplies.get(id);
 };

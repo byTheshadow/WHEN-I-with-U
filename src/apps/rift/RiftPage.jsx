@@ -194,7 +194,7 @@ const SquareTab = ({ onHotSearchesChange, participants, onOpenSettings }) => {
     const reply = await appendRiftReply({ postId: replyingTo.id, handle: '夜航马甲', text });
     if (!reply) return;
     setThreads((items) => items.map((thread) => thread.id === replyingTo.id
-      ? { ...thread, replies: [...thread.replies, { handle: '夜航马甲', text }] }
+      ? { ...thread, replies: [...thread.replies, { handle: reply.handle, text: reply.text }] }
       : thread));
     setReplyText('');
     setReplyingTo(null);
@@ -386,6 +386,7 @@ export default function RiftPage({ onBackHub }) {
     try {
       await setRiftChatEnabled(chatId, enabled);
       setParticipants((items) => items.map((item) => item.chatId === String(chatId) ? { ...item, enabled } : item));
+      setRiftRevision((value) => value + 1);
       setSettingsStatus('准入名单已更新');
     } catch {
       setSettingsStatus('准入名单保存失败，请稍后重试');

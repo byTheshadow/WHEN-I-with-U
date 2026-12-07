@@ -218,7 +218,6 @@ const CHAT_APPS = [
   'habitat',
   'rp',
   'flightchess',
-  'rift',
 ];
 
 const REGISTERED_APPS = [
@@ -266,6 +265,7 @@ const REGISTERED_APPS = [
   'tripHome',
   'fiction',
   'flightchess',
+  'rift',
 ];
 
 const DEFAULT_AUDIO_CONFIG = {
@@ -1011,13 +1011,14 @@ const isEmotionKitApp = currentApp === 'emotionkit';
 const isTextGameHallApp = currentApp === 'textgames';
 const isFootprintMapApp = currentApp === 'footprintMap';
 const isFictionApp = currentApp === 'fiction';
+const isRiftApp = currentApp === 'rift';
 
   const mainClassName = currentApp === 'footprintMap' || isFictionApp
     ? 'relative z-10 w-full h-[100dvh] overflow-hidden'
-    : isInsideChatRoom
-    ? 'relative z-10 mx-auto h-[100dvh] w-full max-w-[420px] overflow-hidden'
-    : isEmotionKitApp || isTextGameHallApp
+    : isRiftApp || isEmotionKitApp || isTextGameHallApp
       ? 'relative z-10 w-full min-h-[100dvh] overflow-x-hidden'
+      : isInsideChatRoom
+        ? 'relative z-10 mx-auto h-[100dvh] w-full max-w-[420px] overflow-hidden'
       : isMarginNotesApp || isShellApp
         ? 'relative z-10 mx-auto min-h-[100dvh] w-full max-w-[420px] overflow-x-hidden'
         : 'relative z-10 mx-auto min-h-[100dvh] w-full max-w-[420px] space-y-6 px-4 pb-20 pt-6';

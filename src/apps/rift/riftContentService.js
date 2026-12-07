@@ -4,8 +4,8 @@ import { getRiftAutoGenerateEnabled, getRiftEligibleChats } from './riftSignalSe
 
 const CONTENT_SYSTEM_PROMPT = `你是“世界裂缝”的论坛编辑。输入是多个聊天框已经脱敏后的轻量情报，不是原始聊天记录。
 只输出 JSON 对象，不要 Markdown：
-{"hotSearches":[{"rank":"01","title":"不超过24个汉字","topic":"裂缝广场"}],"posts":[{"chatId":"输入中的chatId","handle":"含蓄的论坛花名","title":"帖子标题","body":"不超过120字的帖子正文","tone":"warm|cool|sharp"}]}
-规则：hotSearches 必须 3 条；posts 必须覆盖每个输入 chatId 恰好一次；不要复述私聊原句；不要编造可定位隐私；不要使用 Emoji。`;
+{"hotSearches":[{"rank":"01","title":"不超过24个汉字","topic":"板块名"}],"posts":[{"chatId":"输入中的chatId","handle":"含蓄的论坛花名","title":"帖子标题","body":"不超过120字的帖子正文","tone":"warm|cool|sharp"}]}
+规则：hotSearches 必须 3 条；topic 必须是“裂缝广场”“竞猜赌局”“盲盒树洞”之一；posts 必须覆盖每个输入 chatId 恰好一次；不要复述私聊原句；不要编造可定位隐私；不要使用 Emoji。`;
 
 let inFlightContentRequest = null;
 
@@ -49,7 +49,7 @@ const parseContent = (raw, chatIds) => {
   const hotSearches = parsed.hotSearches.slice(0, 3).map((item, index) => ({
     rank: String(item.rank || String(index + 1).padStart(2, '0')),
     title: removeRiftEmoji(item.title).slice(0, 80),
-    topic: '裂缝广场',
+    topic: ['裂缝广场', '竞猜赌局', '盲盒树洞'].includes(String(item.topic)) ? String(item.topic) : '裂缝广场',
   })).filter((item) => item.title);
   const cleanPosts = posts.map((post) => ({
     ...post,
