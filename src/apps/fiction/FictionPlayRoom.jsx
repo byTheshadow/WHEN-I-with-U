@@ -33,6 +33,7 @@ import {
   ChevronDown,
   ChevronUp,
   GitBranch,
+  ListTree,
   NotebookText,
   Images,
   RotateCcw,
@@ -67,6 +68,7 @@ import useFictionBackground from './useFictionBackground';
 import FictionStoryline from './FictionStoryline';
 import FictionReveal from './FictionReveal';
 import FictionSummaryOverview from './FictionSummaryOverview';
+import FictionStateMemoryOverview from './FictionStateMemoryOverview';
 import FictionShareSheet from './share/FictionShareSheet';
 import FictionTextEditor from './FictionTextEditor';
 import FictionSegmentFigures from './FictionSegmentFigures';
@@ -130,6 +132,7 @@ const FictionPlayRoom = ({ saveId, sessionStartNodeId = null, onExit, onEditSett
   const [reveal, setReveal] = useState(null); // { nodeId, chosenChildId, number }
   // 5A：总结总览页；是否有待总结的内容只影响入口按钮上的小红点，不影响能不能生成下一段。
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [stateMemoryOpen, setStateMemoryOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(null);
   const [lastRoundNodeId, setLastRoundNodeId] = useState(null);
   const [shareNotice, setShareNotice] = useState('');
@@ -868,6 +871,18 @@ const [viewerId, setViewerId] = useState(null);
       {loaded && save && current && (
         <button
           type="button"
+          className="fic-btn-reset fic-round-btn fic-p-state-btn"
+          aria-label="状态记"
+          disabled={Boolean(busy)}
+          onClick={() => setStateMemoryOpen(true)}
+        >
+          <ListTree size={18} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      )}
+
+      {loaded && save && current && (
+        <button
+          type="button"
           className="fic-btn-reset fic-round-btn fic-p-summary-btn"
           aria-label={summaryPending ? '总结（有待总结的内容）' : '总结'}
           disabled={Boolean(busy)}
@@ -1022,6 +1037,16 @@ const [viewerId, setViewerId] = useState(null);
         <FictionSummaryOverview
           save={save}
           onClose={() => setSummaryOpen(false)}
+        />
+      )}
+
+      {stateMemoryOpen && save && (
+        <FictionStateMemoryOverview
+          save={save}
+          onClose={() => {
+            scrolledOnceRef.current = false;
+            setStateMemoryOpen(false);
+          }}
         />
       )}
 

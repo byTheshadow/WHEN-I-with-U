@@ -52,6 +52,7 @@ import {
   getContextStoryText,
 } from './fictionPromptAssembler';
 import { listActiveSummaryCompactions } from './fictionSummaryCompactionService';
+import { getLatestStateSnapshot } from './fictionStateMemoryService';
 import {
   PARSE_WARNING,
   applyDeltas,
@@ -292,6 +293,7 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
 
   const pathNodes = parentNode ? await getPathToNode(parentNode.id) : [];
   const summaryCompactions = await listActiveSummaryCompactions(save.id, pathNodes);
+  const stateSnapshot = await getLatestStateSnapshot(save.id);
 
   const worldBook = matchWorldBookEntries(
     await loadWorldBookEntries(save),
@@ -336,6 +338,7 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
     imagePrompt,
     thinking,
     summaryCompactions,
+    stateMemory: stateSnapshot?.state || null,
   });
 
   // 日志用：这一轮带了几条世界书（常驻几条、关键词命中几条、因上限没带几条）

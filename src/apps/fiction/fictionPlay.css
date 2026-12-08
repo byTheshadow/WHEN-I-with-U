@@ -157,6 +157,14 @@
   z-index: 20;
 }
 
+/* 状态记入口，位于总结按钮下方，保持右侧工具列的层级关系。 */
+.fic-root .fic-p-state-btn {
+  position: absolute;
+  right: 20px;
+  top: calc(22px + (38px + 8px) * 3 + env(safe-area-inset-top, 0px));
+  z-index: 20;
+}
+
 .fic-root .fic-p-summary-dot {
   position: absolute;
   top: 2px;

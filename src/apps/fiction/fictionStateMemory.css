@@ -1,0 +1,85 @@
+/* 状态记：沿用 fictionStory 的全屏容器，增加轻量档案与可视化层。 */
+.fic-root .fic-state-layer { background: var(--fic-paper); }
+.fic-root .fic-state-scroll { flex:1; min-height:0; overflow:auto; padding:0 22px calc(34px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--fic-line); scrollbar-width:none; }
+.fic-root .fic-state-scroll::-webkit-scrollbar { display:none; }
+.fic-root .fic-state-intro { display:flex; justify-content:space-between; gap:24px; padding:24px 2px 20px; border-bottom:1px solid var(--fic-line); }
+.fic-root .fic-state-kicker { color:var(--fic-wine-text); font-family:var(--fic-display); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+.fic-root .fic-state-intro h1 { max-width:560px; margin:8px 0 8px; font-size:clamp(23px,4vw,33px); line-height:1.25; letter-spacing:-.05em; }
+.fic-root .fic-state-intro p { max-width:570px; margin:0; color:var(--fic-sub); font-size:12.5px; line-height:1.8; }
+.fic-root .fic-state-control { display:flex; flex-direction:column; align-items:flex-end; gap:7px; min-width:150px; padding-top:3px; color:var(--fic-muted); font-size:11px; text-align:right; }
+.fic-root .fic-state-control label { font-family:var(--fic-display); letter-spacing:.1em; }
+.fic-root .fic-state-control select { min-width:106px; padding:7px 9px; border:1px solid var(--fic-line); border-radius:9px; background:var(--fic-soft); color:var(--fic-ink); font-size:12px; }
+.fic-root .fic-state-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; padding:17px 0; }
+.fic-root .fic-state-metric { display:flex; align-items:center; gap:8px; min-width:0; padding:9px; border:1px solid var(--fic-line); border-radius:13px; background:color-mix(in srgb,var(--fic-sheet) 80%,var(--fic-soft)); }
+.fic-root .fic-state-ring { --ring-color:var(--fic-ink); position:relative; display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:50%; background:conic-gradient(var(--ring-color) var(--fic-state-ring-value),var(--fic-line) 0); }
+.fic-root .fic-state-ring::before { content:''; position:absolute; inset:5px; border-radius:50%; background:var(--fic-sheet); }
+.fic-root .fic-state-ring span { position:relative; z-index:1; font-family:var(--fic-display); font-size:11px; }
+.fic-root .fic-state-ring.is-wine { --ring-color:var(--fic-wine-text); }
+.fic-root .fic-state-ring.is-red { --ring-color:var(--fic-wine); }
+.fic-root .fic-state-ring.is-olive { --ring-color:#667365; }
+.fic-root .fic-state-metric strong,.fic-root .fic-state-metric span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fic-root .fic-state-metric strong { font-size:11px; }
+.fic-root .fic-state-metric span { margin-top:2px; color:var(--fic-muted); font-size:10px; }
+.fic-root .fic-state-tabs { display:flex; gap:5px; overflow-x:auto; padding:2px 0 13px; scrollbar-width:none; }
+.fic-root .fic-state-tabs::-webkit-scrollbar { display:none; }
+.fic-root .fic-state-tabs button { flex:none; padding:6px 10px; border-radius:999px; color:var(--fic-muted); font-size:11px; }
+.fic-root .fic-state-tabs button.is-active { background:var(--fic-ink); color:var(--fic-paper); }
+.fic-root .fic-state-pending,.fic-root .fic-state-draft { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 13px; padding:13px 15px; border:1px dashed var(--fic-wine-text); border-radius:13px; background:color-mix(in srgb,var(--fic-wine) 7%,transparent); }
+.fic-root .fic-state-draft { border-style:solid; border-color:var(--fic-ink); background:var(--fic-soft); }
+.fic-root .fic-state-pending strong,.fic-root .fic-state-draft strong { display:block; font-size:12px; }
+.fic-root .fic-state-pending span,.fic-root .fic-state-draft span { display:block; margin-top:3px; color:var(--fic-sub); font-size:11px; line-height:1.5; }
+.fic-root .fic-state-pending button,.fic-root .fic-state-draft button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:115px; white-space:nowrap; }
+.fic-root .fic-state-backfill { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:0 0 13px; padding:13px 15px; border:1px solid var(--fic-line); border-radius:13px; background:var(--fic-sheet); }
+.fic-root .fic-state-backfill-confirm { border-color:var(--fic-wine-text); background:color-mix(in srgb,var(--fic-wine) 7%,transparent); }
+.fic-root .fic-state-backfill-progress { border-color:var(--fic-ink); background:var(--fic-soft); }
+.fic-root .fic-state-backfill-paused { border-color:var(--fic-wine-text); background:color-mix(in srgb,var(--fic-wine) 7%,transparent); }
+.fic-root .fic-state-backfill-error { border-color:var(--fic-wine); background:color-mix(in srgb,var(--fic-wine) 12%,transparent); }
+.fic-root .fic-state-backfill strong { display:block; font-size:12px; }
+.fic-root .fic-state-backfill span { display:block; margin-top:3px; color:var(--fic-sub); font-size:11px; line-height:1.5; }
+.fic-root .fic-state-backfill button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:115px; white-space:nowrap; }
+.fic-root .fic-state-backfill-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.fic-root .fic-state-draft-actions { display:flex; gap:7px; }
+.fic-root .fic-state-error { margin:0 0 13px; padding:10px 12px; border-radius:10px; background:color-mix(in srgb,var(--fic-wine) 12%,transparent); color:var(--fic-wine-text); font-size:12px; }
+.fic-root .fic-state-visual { margin-bottom:16px; padding:13px 15px; border:1px solid var(--fic-line); border-radius:13px; background:var(--fic-sheet); }
+.fic-root .fic-state-visual-head { display:flex; align-items:center; gap:7px; color:var(--fic-sub); font-size:11px; }
+.fic-root .fic-state-visual-head small { margin-left:auto; max-width:58%; overflow:hidden; color:var(--fic-muted); font-family:var(--fic-display); text-overflow:ellipsis; white-space:nowrap; }
+.fic-root .fic-state-pathline { display:flex; align-items:center; margin-top:14px; }
+.fic-root .fic-state-pathline i { display:grid; place-items:center; width:22px; height:22px; border:1px solid var(--fic-line); border-radius:50%; background:var(--fic-soft); color:var(--fic-muted); font:10px var(--fic-display); font-style:normal; }
+.fic-root .fic-state-pathline i.is-current { border-color:var(--fic-wine-text); background:var(--fic-wine-text); color:var(--fic-paper); }
+.fic-root .fic-state-pathline b { flex:1; height:1px; min-width:10px; background:var(--fic-line); }
+.fic-root .fic-state-section,.fic-root .fic-state-history { margin-top:17px; padding:16px 17px 4px; border:1px solid var(--fic-line); border-radius:15px; background:var(--fic-sheet); }
+.fic-root .fic-state-section-head { display:flex; align-items:baseline; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--fic-line); }
+.fic-root .fic-state-section-head span { color:var(--fic-wine-text); font:italic 11px var(--fic-display); letter-spacing:.08em; }
+.fic-root .fic-state-section-head h2 { flex:1; margin:0; font-size:14px; font-weight:700; }
+.fic-root .fic-state-section-head b { color:var(--fic-muted); font:11px var(--fic-display); font-weight:400; }
+.fic-root .fic-state-empty { margin:0; padding:16px 0; color:var(--fic-muted); font-size:12px; }
+.fic-root .fic-state-entry { display:flex; gap:10px; padding:12px 0; border-bottom:1px dotted var(--fic-line); }
+.fic-root .fic-state-entry:last-child { border-bottom:0; }
+.fic-root .fic-state-entry-marker { width:7px; height:7px; flex:none; margin-top:6px; border:1px solid var(--fic-wine-text); border-radius:50%; }
+.fic-root .fic-state-entry-main { flex:1; min-width:0; }
+.fic-root .fic-state-entry-main h3 { margin:0; font-size:12.5px; }
+.fic-root .fic-state-entry-main p { margin:4px 0 0; color:var(--fic-sub); font-size:12px; line-height:1.7; white-space:pre-wrap; }
+.fic-root .fic-state-entry-main input,.fic-root .fic-state-entry-main textarea { width:100%; border:1px solid var(--fic-line); border-radius:8px; background:var(--fic-soft); color:var(--fic-ink); font:inherit; font-size:12px; outline:none; }
+.fic-root .fic-state-entry-main input { padding:6px 8px; }
+.fic-root .fic-state-entry-main textarea { margin-top:5px; min-height:54px; padding:7px 8px; resize:vertical; }
+.fic-root .fic-state-entry-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; color:var(--fic-muted); font-size:10px; }
+.fic-root .fic-state-entry-meta span { padding:2px 6px; border-radius:5px; background:var(--fic-soft); }
+.fic-root .fic-state-history { padding-bottom:13px; }
+.fic-root .fic-state-history-list { display:flex; gap:7px; overflow-x:auto; padding-top:12px; scrollbar-width:none; }
+.fic-root .fic-state-history-list::-webkit-scrollbar { display:none; }
+.fic-root .fic-state-history-item { flex:0 0 128px; padding:9px 10px; border-left:2px solid var(--fic-wine-text); background:var(--fic-soft); }
+.fic-root .fic-state-history-item strong { display:block; font-size:11px; }
+.fic-root .fic-state-history-item span { display:block; margin-top:4px; color:var(--fic-muted); font-size:10px; }
+@media (max-width:680px) {
+  .fic-root .fic-state-intro { display:block; }
+  .fic-root .fic-state-control { align-items:flex-start; margin-top:16px; text-align:left; }
+  .fic-root .fic-state-metrics { grid-template-columns:1fr 1fr; }
+  .fic-root .fic-state-pending,.fic-root .fic-state-draft { align-items:stretch; flex-direction:column; }
+  .fic-root .fic-state-pending button,.fic-root .fic-state-draft button { width:100%; }
+  .fic-root .fic-state-draft-actions { width:100%; }
+  .fic-root .fic-state-draft-actions button { flex:1; min-width:0; }
+  .fic-root .fic-state-backfill { align-items:stretch; flex-direction:column; }
+  .fic-root .fic-state-backfill button { width:100%; }
+  .fic-root .fic-state-backfill-actions { width:100%; }
+  .fic-root .fic-state-backfill-actions button { flex:1; min-width:0; }
+}

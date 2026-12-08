@@ -5245,4 +5245,11 @@ db.version(120).stores({
   fictionSummaryCompactions: '++id, saveId, level, from, to, createdAt, [saveId+from], [saveId+to]',
 });
 
+// 互动文游状态记（src/apps/fiction/fictionStateMemoryService.js）：
+//   每份快照保存当前剧情路径上的结构化状态，不与 50 段 summaryText 混用。
+//   pathKey 由当前路径的节点 id 串组成，用于切换分支时拒绝复用其他路径的快照。
+db.version(121).stores({
+  fictionStateSnapshots: '++id, saveId, currentNodeId, pathKey, fromSegment, toSegment, interval, createdAt, [saveId+createdAt], [saveId+pathKey]',
+});
+
 export default db;

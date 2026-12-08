@@ -18,8 +18,7 @@
 //
 // 第 4B 轮：存档点（setSavePoint / clearSavePoint）只改节点上的标记。
 //
-// 第 5A 轮：总结（summaryText）也只是挂在节点上的一段文本，不新建表、
-// 不用动 db 版本号——节点早就带着这个字段（见 createNode），只是一直是空的。
+// 第 5A 轮：总结（summaryText）也只是挂在节点上的一段文本，不和状态记混用。
 
 import db from '../../db';
 import { collectSummaryBatches, findPendingSummaryBatch } from './fictionPromptAssembler';
@@ -66,6 +65,7 @@ export const buildBlankSave = (overrides = {}) => ({
   coverImageId: null,
   segmentCount: 0,
   branchCount: 0,
+  stateSnapshotInterval: 20,
   ...overrides,
 });
 
@@ -101,6 +101,7 @@ export const deleteSave = async (saveId) => {
     db.fictionImageFiles,
     db.fictionBackgrounds,
     db.fictionSummaryCompactions,
+    db.fictionStateSnapshots,
     async () => {
       const images = await db.fictionImages.where('saveId').equals(saveId).toArray();
       const fileIds = images.map((image) => image.fileId).filter((id) => id != null);
@@ -110,6 +111,7 @@ export const deleteSave = async (saveId) => {
       await db.fictionImages.where('saveId').equals(saveId).delete();
       await db.fictionNodes.where('saveId').equals(saveId).delete();
       await db.fictionSummaryCompactions.where('saveId').equals(saveId).delete();
+      await db.fictionStateSnapshots.where('saveId').equals(saveId).delete();
       await db.fictionSaves.delete(saveId);
       await db.fictionBackgrounds.delete(saveId);
     },

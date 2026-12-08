@@ -503,6 +503,7 @@ const buildUserMessage = ({ action, formatReminder }) => {
  * @param statsSnapshot  传给 AI 看的「当前数值」（点选项时应该是已经加上该选项增减量之后的值）
  * @param stylePrompt    已经拼好的文风描述（预设 + 自定义）
  * @param worldBookText  命中的世界书文本（第 5B 轮接入，现在传空）
+ * @param stateMemory    当前路径最新状态记（可选）
  * @returns { systemPrompt, userMessage, maxTokens, meta }  meta 里是日志用的统计
  */
 export const buildFictionRequest = ({
@@ -515,6 +516,7 @@ export const buildFictionRequest = ({
   thinking = null,
   imagePrompt = '',
   summaryCompactions = [],
+  stateMemory = null,
 }) => {
   const stats = save.stats || [];
   const snapshot = statsSnapshot || buildInitialSnapshot(stats);
@@ -550,6 +552,14 @@ export const buildFictionRequest = ({
     ? `## 故事大纲（请大体按它发展，但可以灵活处理细节）\n${clip(save.outline, 4000)}`
     : '## 故事大纲\n没有提供大纲，请自由发展，让故事有起伏和余地。';
 
+  const stateMemoryBlock = stateMemory && typeof stateMemory === 'object'
+    ? [
+      '## 当前路径状态记',
+      '下面是当前剧情路径最近一次保存的结构化状态。只把与本轮剧情相关的内容作为参考，不要把状态记当成必须发生的剧情；不要跨分支引用其中没有出现在当前路径的内容。',
+      JSON.stringify(stateMemory),
+    ].join('\n')
+    : '';
+
   const blocks = [
     intro,
     `## 输出格式\n${formatRules}`,
@@ -561,6 +571,7 @@ export const buildFictionRequest = ({
     buildPersonaBlock(save),
     str(worldBookText),
     buildStatsBlock(stats, snapshot),
+    stateMemoryBlock,
     buildHistoryBlock(pathNodes, summaryCompactions),
   ].filter((block) => str(block));
 
