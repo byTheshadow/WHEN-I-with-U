@@ -6,6 +6,7 @@ import {
   acceptCall,
   declineCall,
   endCall,
+  isCallOpeningPending,
   isRealVoiceAvailableForCharacter,
   rerollCallTurn,
   sendCallTurn,
@@ -56,6 +57,7 @@ const CallScreen = ({ call, onMinimize }) => {
   const { status, direction, mode, connectedAt, aiThinking } = metadata;
   const turns = Array.isArray(metadata.turns) ? metadata.turns : [];
   const latestTurn = turns[turns.length - 1] || null;
+  const openingPending = isCallOpeningPending(message);
 
   const [draftText, setDraftText] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -219,7 +221,7 @@ const CallScreen = ({ call, onMinimize }) => {
 
   const handleSend = async () => {
     const text = draftText.trim();
-    if (!text || isSending) return;
+    if (!text || isSending || openingPending) return;
 
     setDraftText('');
     setIsSending(true);
@@ -244,7 +246,7 @@ const CallScreen = ({ call, onMinimize }) => {
   // 走的是同一条"点发送才真的发出去"的路；开启开关后跳过这一步，
   // 识别完直接调 sendCallTurn，更接近"说完就说出去了"的通话感。
   const handleToggleVoiceInput = async () => {
-    if (isTranscribing) return;
+    if (isTranscribing || openingPending) return;
 
     if (isRecording) {
       setIsTranscribing(true);
@@ -379,6 +381,7 @@ const CallScreen = ({ call, onMinimize }) => {
             latestTurn={latestTurn}
             revealedText={revealedText}
             aiThinking={aiThinking}
+            openingPending={openingPending}
             transcriptRef={transcriptRef}
             draftText={draftText}
             onDraftChange={setDraftText}
@@ -402,6 +405,7 @@ const CallScreen = ({ call, onMinimize }) => {
             latestTurn={latestTurn}
             revealedText={revealedText}
             aiThinking={aiThinking}
+            openingPending={openingPending}
             transcriptRef={transcriptRef}
             draftText={draftText}
             onDraftChange={setDraftText}

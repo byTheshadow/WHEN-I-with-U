@@ -17,6 +17,7 @@ const CallActiveScreen = ({
   latestTurn,
   revealedText,
   aiThinking,
+  openingPending,
   transcriptRef,
   draftText,
   onDraftChange,
@@ -202,7 +203,7 @@ const CallActiveScreen = ({
         <button
           type="button"
           onClick={onToggleVoiceInput}
-          disabled={isTranscribing}
+          disabled={isTranscribing || openingPending}
           className={`call-active__mic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${
             isRecording ? 'call-active__mic-btn--recording' : ''
           }`}
@@ -229,14 +230,15 @@ const CallActiveScreen = ({
             onSend();
           }
         }}
-        placeholder={isRecording ? '正在听你说话，说完点一下麦克风...' : '在通话中打字说话...'}
+        disabled={openingPending}
+        placeholder={openingPending ? '请先等角色说完开场白...' : isRecording ? '正在听你说话，说完点一下麦克风...' : '在通话中打字说话...'}
         className="call-active__input min-w-0 flex-1 rounded-full px-4 py-3 text-[13px] outline-none"
       />
 
       <button
         type="button"
         onClick={onSend}
-        disabled={isSending || !draftText.trim()}
+        disabled={openingPending || isSending || !draftText.trim()}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40"
         style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}
         aria-label="发送"

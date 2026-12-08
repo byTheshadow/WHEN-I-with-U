@@ -23,6 +23,7 @@ const VideoCallScreen = ({
   latestTurn,
   revealedText,
   aiThinking,
+  openingPending,
   transcriptRef,
   draftText,
   onDraftChange,
@@ -427,7 +428,7 @@ const handleRerollClick = async (turnId) => {
               <button
                 type="button"
                 onClick={handleStartTurn}
-                disabled={aiThinking || isSending}
+                disabled={openingPending || aiThinking || isSending}
                 className="video-call__turn-btn"
               >
                 {voiceInputAvailable ? '开始录像说话' : '轮到我了'}
@@ -449,7 +450,7 @@ const handleRerollClick = async (turnId) => {
                 <button
                   type="button"
                   onClick={onToggleVoiceInput}
-                  disabled={isTranscribing}
+                  disabled={openingPending || isTranscribing}
                   className={`video-call__mic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${
                     isRecording ? 'video-call__mic-btn--recording' : ''
                   }`}
@@ -485,13 +486,14 @@ const handleRerollClick = async (turnId) => {
                         ? '点左边开始录像，或在这里打字...'
                         : '打字说话...'
                 }
+                disabled={openingPending}
                 className="video-call__input"
               />
 
               <button
                 type="button"
                 onClick={onSend}
-                disabled={isSending || isRecording || !draftText.trim()}
+                disabled={openingPending || isSending || isRecording || !draftText.trim()}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40"
                 style={{ background: 'rgba(255,255,255,0.16)', color: '#fff' }}
                 aria-label="发送"

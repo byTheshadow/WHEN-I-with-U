@@ -284,6 +284,32 @@ const setAiThinking = async ({ messageId, aiThinking }) => {
   dispatchCallStateChanged();
 };
 
+// 主动来电接通后，先由角色完成第一句开场白。这个状态必须落在
+// message metadata 里，而不是只靠组件本地状态，否则接听与用户发送之间
+// 的竞态仍可能让两次 AI 请求同时读到不同的 turns。
+export const isCallOpeningPending = (message) => {
+  const metadata = message?.metadata || {};
+  const turns = Array.isArray(metadata.turns) ? metadata.turns : [];
+
+  return metadata.status === 'active'
+    && metadata.direction === 'incoming'
+    && turns.length === 0
+    && (metadata.openingPending === true || metadata.aiThinking === true);
+};
+
+const setCallOpeningPending = async ({ messageId, openingPending }) => {
+  await db.transaction('rw', db.messages, async () => {
+    const message = await db.messages.get(messageId);
+    if (!message) return;
+
+    await db.messages.update(messageId, {
+      metadata: { ...message.metadata, openingPending },
+    });
+  });
+
+  dispatchCallStateChanged();
+};
+
 const fetchAiChatCompletion = async (apiConfig, chatMessages, maxTokens = 160) => {
   const baseUrl = String(apiConfig.baseUrl).replace(/\/$/, '');
 
@@ -565,6 +591,9 @@ const generateCallReply = async ({ messageId }) => {
     return;
   }
 
+  const initialTurns = Array.isArray(message.metadata?.turns) ? message.metadata.turns : [];
+  const openingAttempt = message.metadata?.direction === 'incoming' && initialTurns.length === 0;
+
   await setAiThinking({ messageId, aiThinking: true });
 
   try {
@@ -713,6 +742,9 @@ const generateCallReply = async ({ messageId }) => {
     }
   } finally {
     await setAiThinking({ messageId, aiThinking: false });
+    if (openingAttempt) {
+      await setCallOpeningPending({ messageId, openingPending: false });
+    }
   }
 };
 
@@ -729,6 +761,11 @@ export const sendCallTurn = async ({ messageId, text, frames = [] }) => {
 
   const message = await db.messages.get(messageId);
   if (!message || message.type !== 'call' || message.metadata?.status !== 'active') {
+    return;
+  }
+
+  // 既挡住界面层，也挡住接听后立即发送造成的竞态请求。
+  if (isCallOpeningPending(message)) {
     return;
   }
 
@@ -1090,6 +1127,7 @@ export const startOutgoingCall = async ({ chatId, characterId, mode }) => {
       endedAt: null,
       declined: false,
       aiThinking: false,
+      openingPending: false,
       audioRetentionDecided: false,
       audioRetained: null,
       turns: [],
@@ -1173,6 +1211,7 @@ export const startIncomingCall = async ({ chatId, characterId, inviteId = null, 
       endedAt: null,
       declined: false,
       aiThinking: false,
+      openingPending: false,
       audioRetentionDecided: false,
       audioRetained: null,
            turns: [],
@@ -1273,6 +1312,7 @@ export const acceptCall = async ({ messageId, mode }) => {
       status: 'active',
       mode: resolvedMode,
       connectedAt: new Date().toISOString(),
+      openingPending: message.metadata.direction === 'incoming',
     },
   });
 
