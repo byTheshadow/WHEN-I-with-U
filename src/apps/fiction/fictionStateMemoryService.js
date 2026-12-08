@@ -26,16 +26,48 @@ const MAX_TEXT_LENGTH = 2000;
 const now = () => Date.now();
 const clampText = (value) => String(value ?? '').trim().slice(0, MAX_TEXT_LENGTH);
 
-const normalizeEntry = (entry) => {
-  if (typeof entry === 'string' || typeof entry === 'number') return { text: clampText(entry) };
-  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return { text: '' };
+const hashText = (value) => {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+};
+
+// v1 条目经常没有 id。这个兼容 id 只用于读取、筛选和后续更新定位，
+// 不会回写旧快照，也不会因为缺少 id 而把旧条目当成新条目删除重建。
+export const buildCompatibleStateEntryId = (category, entry = {}) => {
+  const source = entry && typeof entry === 'object' ? entry : { text: entry };
+  const identity = [
+    category,
+    source.title,
+    source.text,
+    source.details,
+    source.characterId,
+    Array.isArray(source.characterIds) ? source.characterIds.join(',') : source.characterIds,
+    source.item,
+    source.location,
+    source.segment,
+    source.startSegment,
+    source.endSegment,
+  ].map((part) => String(part ?? '').trim()).join('|');
+
+  return `legacy-${category}-${hashText(identity)}`;
+};
+
+const normalizeEntry = (category, entry) => {
+  if (typeof entry === 'string' || typeof entry === 'number') {
+    return { id: buildCompatibleStateEntryId(category, { text: entry }), text: clampText(entry) };
+  }
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return { id: buildCompatibleStateEntryId(category), text: '' };
 
   const allowedKeys = [
     'id', 'title', 'text', 'details', 'status', 'segment', 'startSegment', 'endSegment',
     'characterId', 'characterIds', 'item', 'location', 'relation', 'emotion', 'change', 'reason',
   ];
 
-  return allowedKeys.reduce((result, key) => {
+  const normalized = allowedKeys.reduce((result, key) => {
     if (entry[key] == null) return result;
     if (Array.isArray(entry[key])) {
       result[key] = entry[key].map((value) => clampText(value)).slice(0, 12);
@@ -46,6 +78,9 @@ const normalizeEntry = (entry) => {
     }
     return result;
   }, {});
+
+  if (!normalized.id) normalized.id = buildCompatibleStateEntryId(category, normalized);
+  return normalized;
 };
 
 export const buildEmptyStateMemory = () => (
@@ -60,11 +95,119 @@ export const normalizeStateMemory = (value = {}) => {
   return STATE_MEMORY_CATEGORIES.reduce((result, category) => {
     const entries = Array.isArray(source[category]) ? source[category] : [];
     result[category] = entries
-      .map(normalizeEntry)
+      .map((entry) => normalizeEntry(category, entry))
       .filter((entry) => Object.values(entry).some((item) => String(item ?? '').trim()))
       .slice(0, MAX_ENTRIES_PER_CATEGORY);
     return result;
   }, buildEmptyStateMemory());
+};
+
+// 合并状态时只追加或按稳定 id 更新，绝不因为本轮 AI 漏返回某个分类
+// 就把旧条目从新的完整快照里删掉。
+export const mergeStateMemory = (baseState, incomingState) => {
+  const base = normalizeStateMemory(baseState);
+  const incoming = normalizeStateMemory(incomingState);
+
+  return STATE_MEMORY_CATEGORIES.reduce((result, category) => {
+    const entries = [...base[category]];
+    const indexById = new Map(entries.map((entry, index) => [String(entry.id), index]));
+
+    incoming[category].forEach((entry) => {
+      const key = String(entry.id);
+      const existingIndex = indexById.get(key);
+
+      if (existingIndex == null) {
+        indexById.set(key, entries.length);
+        entries.push(entry);
+      } else {
+        entries[existingIndex] = entry;
+      }
+    });
+
+    result[category] = entries;
+    return result;
+  }, buildEmptyStateMemory());
+};
+
+const RESOLVED_STATUS_BY_CATEGORY = Object.freeze({
+  timeline: '已完成',
+  relationships: '已结束',
+  emotions: '已结束',
+  items: '已失效',
+  growth: '已完成',
+  questions: '已解决',
+  foreshadowing: '已回收',
+  agreements: '已完成',
+});
+
+const findEntryLocation = (state, id) => {
+  const key = String(id ?? '').trim();
+  if (!key) return null;
+
+  for (const category of STATE_MEMORY_CATEGORIES) {
+    const index = state[category].findIndex((entry) => String(entry.id) === key);
+    if (index >= 0) return { category, index };
+  }
+
+  return null;
+};
+
+// 第三阶段：把 AI 返回的增量变更应用到完整状态。旧版完整八类数组
+// 仍可作为 incomingState 传入，继续走非破坏合并，方便旧调用和旧草稿兼容。
+export const applyStateMemoryChanges = (baseState, changes = {}) => {
+  const base = normalizeStateMemory(baseState);
+  const legacyCategories = STATE_MEMORY_CATEGORIES.some((category) => Array.isArray(changes?.[category]));
+
+  if (legacyCategories) return mergeStateMemory(base, changes);
+
+  const result = normalizeStateMemory(base);
+  const add = Array.isArray(changes?.add) ? changes.add : [];
+  const update = Array.isArray(changes?.update) ? changes.update : [];
+  const resolve = Array.isArray(changes?.resolve) ? changes.resolve : [];
+  const appendTimeline = Array.isArray(changes?.appendTimeline) ? changes.appendTimeline : [];
+
+  add.forEach((item) => {
+    const category = STATE_MEMORY_CATEGORIES.includes(item?.category) ? item.category : '';
+    if (!category) return;
+
+    const { category: ignoredCategory, ...entry } = item;
+    result[category] = mergeStateMemory(result, { [category]: [entry] })[category];
+  });
+
+  update.forEach((item) => {
+    const location = findEntryLocation(result, item?.id);
+    if (!location) return;
+
+    const changesForEntry = item?.changes && typeof item.changes === 'object'
+      ? item.changes
+      : {};
+    result[location.category][location.index] = {
+      ...result[location.category][location.index],
+      ...changesForEntry,
+      id: result[location.category][location.index].id,
+    };
+  });
+
+  resolve.forEach((item) => {
+    const location = findEntryLocation(result, item?.id);
+    if (!location) return;
+
+    const changesForEntry = item?.changes && typeof item.changes === 'object'
+      ? item.changes
+      : {};
+    result[location.category][location.index] = {
+      ...result[location.category][location.index],
+      ...changesForEntry,
+      status: item?.status || changesForEntry.status || RESOLVED_STATUS_BY_CATEGORY[location.category],
+      id: result[location.category][location.index].id,
+    };
+  });
+
+  if (appendTimeline.length > 0) {
+    result.timeline = mergeStateMemory(result, { timeline: appendTimeline }).timeline;
+  }
+
+  return normalizeStateMemory(result);
 };
 
 export const normalizeStateSnapshotInterval = (value) => {
@@ -102,21 +245,37 @@ export const listStateSnapshots = (saveId) => (
   db.fictionStateSnapshots.where('saveId').equals(saveId).sortBy('createdAt')
 );
 
-export const getCurrentPathStateSnapshots = async (saveId) => {
-  const { pathKey } = await getCurrentPathContext(saveId);
+export const getCurrentPathStateSnapshots = async (saveId, { pathNodes: providedPathNodes } = {}) => {
+  const pathNodes = Array.isArray(providedPathNodes)
+    ? providedPathNodes
+    : (await getCurrentPathContext(saveId)).pathNodes;
+  const currentPathIds = pathNodes.map((node) => String(node.id));
   const snapshots = await listStateSnapshots(saveId);
-  return snapshots.filter((snapshot) => snapshot.pathKey === pathKey);
+
+  // 快照保存时记录的是“保存当时”的完整路径。剧情继续向后新增节点后，
+  // 当前 pathKey 必然变长，因此要按路径前缀读取最近祖先快照；
+  // 只有完整快照路径是当前路径前缀时才算同一分支，避免跨分支复用。
+  return snapshots.filter((snapshot) => {
+    const snapshotPathIds = Array.isArray(snapshot?.pathNodeIds)
+      ? snapshot.pathNodeIds.map((id) => String(id))
+      : String(snapshot?.pathKey || '').split('.').filter(Boolean);
+
+    return snapshotPathIds.length > 0
+      && snapshotPathIds.length <= currentPathIds.length
+      && snapshotPathIds.every((id, index) => id === currentPathIds[index]);
+  });
 };
 
-export const getLatestStateSnapshot = async (saveId) => {
-  const snapshots = await getCurrentPathStateSnapshots(saveId);
+export const getLatestStateSnapshot = async (saveId, options = {}) => {
+  const snapshots = await getCurrentPathStateSnapshots(saveId, options);
   return snapshots.length > 0 ? snapshots[snapshots.length - 1] : null;
 };
 
 export const getStateSnapshotStatus = async (saveId) => {
   const context = await getCurrentPathContext(saveId);
-  const snapshots = await listStateSnapshots(saveId);
-  const currentPathSnapshots = snapshots.filter((snapshot) => snapshot.pathKey === context.pathKey);
+  const currentPathSnapshots = await getCurrentPathStateSnapshots(saveId, {
+    pathNodes: context.pathNodes,
+  });
   const latest = currentPathSnapshots.length > 0
     ? currentPathSnapshots[currentPathSnapshots.length - 1]
     : null;
@@ -209,6 +368,8 @@ export default {
   DEFAULT_STATE_SNAPSHOT_INTERVAL,
   STATE_MEMORY_CATEGORIES,
   buildEmptyStateMemory,
+  mergeStateMemory,
+  applyStateMemoryChanges,
   normalizeStateMemory,
   normalizeStateSnapshotInterval,
   getStateSnapshotInterval,

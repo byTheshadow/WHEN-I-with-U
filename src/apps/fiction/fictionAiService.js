@@ -53,6 +53,7 @@ import {
 } from './fictionPromptAssembler';
 import { listActiveSummaryCompactions } from './fictionSummaryCompactionService';
 import { getLatestStateSnapshot } from './fictionStateMemoryService';
+import { selectRelevantStateMemory } from './fictionStateMemorySelector';
 import {
   PARSE_WARNING,
   applyDeltas,
@@ -270,6 +271,7 @@ const logRequest = (label, request, result) => {
     summarizedTo: request.meta.summarizedTo,
     userChars: request.userMessage.length,
     worldBook: request.worldBook,
+    stateMemory: request.stateMemory,
     maxTokens: request.maxTokens,
     finishReason: result.finishReason,
     usage: result.usage,
@@ -293,7 +295,12 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
 
   const pathNodes = parentNode ? await getPathToNode(parentNode.id) : [];
   const summaryCompactions = await listActiveSummaryCompactions(save.id, pathNodes);
-  const stateSnapshot = await getLatestStateSnapshot(save.id);
+  const stateSnapshot = await getLatestStateSnapshot(save.id, { pathNodes });
+  const stateSelection = selectRelevantStateMemory({
+    state: stateSnapshot?.state,
+    action,
+    pathNodes,
+  });
 
   const worldBook = matchWorldBookEntries(
     await loadWorldBookEntries(save),
@@ -338,7 +345,7 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
     imagePrompt,
     thinking,
     summaryCompactions,
-    stateMemory: stateSnapshot?.state || null,
+    stateMemorySelection: stateSelection,
   });
 
   // 日志用：这一轮带了几条世界书（常驻几条、关键词命中几条、因上限没带几条）
@@ -348,6 +355,11 @@ const runGeneration = async ({ save, parentNode, action, signal, label }) => {
     byKeyword: worldBook.byKeyword,
     skippedByLimit: worldBook.skippedByLimit,
     chars: worldBook.chars,
+  };
+  request.stateMemory = {
+    selectedEntries: stateSelection.count,
+    selectedChars: stateSelection.chars,
+    sourceSnapshotId: stateSnapshot?.id || null,
   };
 
   const result = await callFictionApi({

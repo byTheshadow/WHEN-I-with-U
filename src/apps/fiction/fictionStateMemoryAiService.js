@@ -9,6 +9,7 @@ import {
   getContextStoryText,
 } from './fictionPromptAssembler';
 import {
+  applyStateMemoryChanges,
   getLatestStateSnapshot,
   getStateSnapshotStatus,
   normalizeStateMemory,
@@ -61,28 +62,21 @@ const buildWindowText = (nodes, from) => nodes
   .join('\n\n');
 
 export const buildStateMemoryRequest = ({ nodes, from, to, existingState }) => {
-  const categories = [
-    'timeline',
-    'relationships',
-    'emotions',
-    'items',
-    'growth',
-    'questions',
-    'foreshadowing',
-    'agreements',
-  ];
-  const schema = JSON.stringify(categories.reduce((result, category) => {
-    result[category] = [];
-    return result;
-  }, {}));
+  const schema = JSON.stringify({
+    add: [{ category: 'items', title: '新条目', text: '原文明确出现的事实', status: '未确认', segment: to }],
+    update: [{ id: '已有条目 id', changes: { status: '最新状态', segment: to } }],
+    resolve: [{ id: '已有条目 id', status: '已解决' }],
+    appendTimeline: [{ title: '新时间线事件', text: '原文明确发生的事件', segment: to }],
+  });
 
   const systemPrompt = [
     '你是互动文游的结构化状态记录助手。',
-    '请根据当前剧情窗口，更新已有的状态记。只记录原文明确出现或可以直接推断的事实，不要补写剧情，不要预测未来。',
-    '必须保留已有状态中仍然有效的内容；只有在当前窗口明确改变、解决或否定时才更新对应记录。',
+    '请根据当前剧情窗口，输出对已有状态记的增量变更。只记录原文明确出现或可以直接推断的事实，不要补写剧情，不要预测未来。',
+    '必须保留已有状态中仍然有效的内容；没有变化的条目不要重复输出，也不要因为本窗口没有提及就删除。',
     '输出必须是一个 JSON 对象，不能有 Markdown、代码围栏、解释文字或额外字段。',
-    'JSON 必须包含以下八个数组字段：timeline、relationships、emotions、items、growth、questions、foreshadowing、agreements。',
-    '每个数组元素使用简短对象，优先包含 title/text/status/segment/characterId/characterIds/reason 等字段；没有内容时返回空数组。',
+    'JSON 只能包含 add、update、resolve、appendTimeline 四个数组字段。没有对应变更时返回空数组。',
+    'add 的元素必须包含 category，并且 category 只能是 timeline、relationships、emotions、items、growth、questions、foreshadowing、agreements 之一；新增时间线事件优先放入 appendTimeline。',
+    'update 和 resolve 必须使用已有条目的 id；update 把变化放在 changes 对象中，resolve 用 status 或 changes.status 标记已完成、已解决、已回收或已失效。',
     '人物关系和情感变化必须写清具体人物；约定必须区分已完成、未完成和失效；伏笔必须区分已回收和未回收。',
     '不要删除已有状态，只因为本窗口没有再次提及；不要把思维链写入任何字段。',
     '严禁使用任何 emoji 或颜文字。',
@@ -93,7 +87,7 @@ export const buildStateMemoryRequest = ({ nodes, from, to, existingState }) => {
 
   return {
     systemPrompt,
-    userMessage: '请只输出更新后的状态记 JSON 对象。',
+    userMessage: '请只输出状态变更 JSON 对象。',
   };
 };
 
@@ -108,7 +102,7 @@ export const generateStateMemoryDraft = async (
 
   const pathNodes = await getPathToNode(save.currentNodeId);
   const status = await getStateSnapshotStatus(saveId);
-  const latest = await getLatestStateSnapshot(saveId);
+  const latest = await getLatestStateSnapshot(saveId, { pathNodes });
   const defaultFrom = status.pending?.from
     || Math.max(1, pathNodes.length - status.interval + 1);
   const safeFrom = Math.max(1, Number(from) || defaultFrom);
@@ -134,10 +128,7 @@ export const generateStateMemoryDraft = async (
   });
   const parsed = parseJsonObject(result.content);
   const existingState = normalizeStateMemory(latest?.state);
-  const merged = { ...existingState };
-  Object.keys(parsed || {}).forEach((category) => {
-    if (Array.isArray(parsed[category])) merged[category] = parsed[category];
-  });
+  const merged = applyStateMemoryChanges(existingState, parsed);
 
   console.info('[Fiction]', '状态记草稿 第' + safeFrom + '-' + safeTo + '段', {
     systemChars: request.systemPrompt.length,
@@ -145,7 +136,7 @@ export const generateStateMemoryDraft = async (
     usage: result.usage,
   });
 
-  return normalizeStateMemory(merged);
+  return merged;
 };
 
 export default {

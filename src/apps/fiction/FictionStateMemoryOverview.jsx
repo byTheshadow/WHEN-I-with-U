@@ -28,6 +28,20 @@ const CATEGORY_META = {
 const EMPTY_STATE = normalizeStateMemory({});
 const entryTitle = (entry) => entry.title || entry.item || entry.relation || entry.emotion || entry.text || '未命名记录';
 const entryDetail = (entry) => entry.details || entry.change || entry.reason || entry.text || '';
+const buildPathItems = (pathKey, maxVisible = 8) => {
+  const ids = String(pathKey || '').split('.').filter(Boolean);
+  if (ids.length <= maxVisible) return ids.map((nodeId, index) => ({ nodeId, position: index + 1 }));
+
+  const tailCount = maxVisible - 1;
+  return [
+    { nodeId: ids[0], position: 1 },
+    { kind: 'fold', hiddenCount: ids.length - maxVisible },
+    ...ids.slice(-tailCount).map((nodeId, index) => ({
+      nodeId,
+      position: ids.length - tailCount + index + 1,
+    })),
+  ];
+};
 
 const MetricRing = ({ label, value, total, tone = '' }) => {
   const percent = total > 0 ? Math.round((value / total) * 100) : 0;
@@ -158,7 +172,7 @@ const FictionStateMemoryOverview = ({ save, onClose }) => {
           phase: 'error',
           error: backfillError,
         }));
-        setError(backfillError?.message || '整理旧剧情失败，已保留已完成批次。');
+        setError(backfillError?.message || '批量补齐历史状态失败，已保留已完成批次。');
       }
     } finally {
       backfillAbortRef.current = null;
@@ -182,6 +196,7 @@ const FictionStateMemoryOverview = ({ save, onClose }) => {
   };
 
   const displayState = draft || state;
+  const pathItems = useMemo(() => buildPathItems(status?.pathKey), [status?.pathKey]);
   const counts = useMemo(() => ({
     questions: displayState.questions.filter((item) => item.status !== 'done' && item.status !== '已解决').length,
     foreshadowing: displayState.foreshadowing.filter((item) => item.status !== 'done' && item.status !== '已回收').length,
@@ -235,14 +250,14 @@ const FictionStateMemoryOverview = ({ save, onClose }) => {
         </div>
         <div className="fic-state-tabs">{['all', ...STATE_MEMORY_CATEGORIES].map((category) => <button key={category} type="button" className={'fic-btn-reset ' + (activeCategory === category ? 'is-active' : '')} onClick={() => setActiveCategory(category)}>{category === 'all' ? '全部' : CATEGORY_META[category].short}</button>)}</div>
         {error && <p className="fic-state-error" role="alert">{error}</p>}
-        {backfillPlan.total > 0 && busy !== 'backfill' && !backfillConfirm && <section className="fic-state-backfill"><div><strong>整理旧剧情</strong><span>从第 {backfillPlan.lastSnapshotSegment + 1} 段整理到当前第 {backfillPlan.currentSegment} 段，共 {backfillPlan.total} 批；已有快照不会被覆盖。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" disabled={Boolean(busy)} onClick={() => setBackfillConfirm(true)}><ListChecks size={15} strokeWidth={1.8} aria-hidden="true" />整理到当前</button></section>}
-        {backfillConfirm && <section className="fic-state-backfill fic-state-backfill-confirm"><div><strong>确认整理旧剧情？</strong><span>将按每 {backfillPlan.interval} 段串行整理 {backfillPlan.total} 批。中途停止或失败时，已完成批次会保留，可稍后继续。</span></div><div className="fic-state-backfill-actions"><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" onClick={() => void startBackfill()}>开始整理</button><button type="button" className="fic-btn-reset fic-sheet-btn" onClick={() => setBackfillConfirm(false)}>暂不整理</button></div></section>}
-        {busy === 'backfill' && <section className="fic-state-backfill fic-state-backfill-progress"><div><strong>正在整理旧剧情</strong><span>{backfillProgress?.current ? '当前第 ' + backfillProgress.current.fromSegment + '-' + backfillProgress.current.toSegment + ' 段' : '准备中'} · 已完成 {backfillProgress?.completed || 0} / {backfillProgress?.total || backfillPlan.total} 批</span></div><div className="fic-state-backfill-actions"><button type="button" className="fic-btn-reset fic-sheet-btn" onClick={cancelBackfill}><Square size={14} strokeWidth={1.8} aria-hidden="true" />停止整理</button></div></section>}
-        {backfillProgress?.phase === 'cancelled' && busy !== 'backfill' && backfillPlan.total > 0 && <section className="fic-state-backfill fic-state-backfill-paused"><div><strong>整理已暂停</strong><span>已完成 {backfillProgress.completed || 0} / {backfillProgress.total || backfillPlan.total} 批，可以从断点继续。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" onClick={() => setBackfillConfirm(true)}>继续整理</button></section>}
-        {backfillProgress?.phase === 'error' && busy !== 'backfill' && backfillPlan.total > 0 && <section className="fic-state-backfill fic-state-backfill-error"><div><strong>整理中断</strong><span>已完成 {backfillProgress.completed || 0} / {backfillProgress.total || backfillPlan.total} 批，已保留成功写入的快照。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" onClick={() => setBackfillConfirm(true)}>继续整理</button></section>}
-        {status?.isDue && !draft && <section className="fic-state-pending"><div><strong>这一段状态还没有整理</strong><span>生成草稿后可以逐条修改，确认后才会写入当前路径。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" disabled={busy === 'draft'} onClick={() => void createDraft()}><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" />{busy === 'draft' ? '正在整理…' : '生成状态草稿'}</button></section>}
+        {backfillPlan.total > 0 && busy !== 'backfill' && !backfillConfirm && <section className="fic-state-backfill"><div><strong>批量补齐历史状态</strong><span>从第 {backfillPlan.lastSnapshotSegment + 1} 段补齐到当前第 {backfillPlan.currentSegment} 段，共 {backfillPlan.total} 批；已有快照不会被覆盖。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" disabled={Boolean(busy)} onClick={() => setBackfillConfirm(true)}><ListChecks size={15} strokeWidth={1.8} aria-hidden="true" />补齐到当前</button></section>}
+        {backfillConfirm && <section className="fic-state-backfill fic-state-backfill-confirm"><div><strong>确认补齐历史状态？</strong><span>将按每 {backfillPlan.interval} 段串行补齐 {backfillPlan.total} 批。中途停止或失败时，已完成批次会保留，可稍后继续。</span></div><div className="fic-state-backfill-actions"><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" onClick={() => void startBackfill()}>开始补齐</button><button type="button" className="fic-btn-reset fic-sheet-btn" onClick={() => setBackfillConfirm(false)}>暂不补齐</button></div></section>}
+        {busy === 'backfill' && <section className="fic-state-backfill fic-state-backfill-progress"><div><strong>正在补齐历史状态</strong><span>{backfillProgress?.current ? '当前第 ' + backfillProgress.current.fromSegment + '-' + backfillProgress.current.toSegment + ' 段' : '准备中'} · 已完成 {backfillProgress?.completed || 0} / {backfillProgress?.total || backfillPlan.total} 批</span></div><div className="fic-state-backfill-actions"><button type="button" className="fic-btn-reset fic-sheet-btn" onClick={cancelBackfill}><Square size={14} strokeWidth={1.8} aria-hidden="true" />停止补齐</button></div></section>}
+        {backfillProgress?.phase === 'cancelled' && busy !== 'backfill' && backfillPlan.total > 0 && <section className="fic-state-backfill fic-state-backfill-paused"><div><strong>补齐已暂停</strong><span>已完成 {backfillProgress.completed || 0} / {backfillProgress.total || backfillPlan.total} 批，可以从断点继续。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" onClick={() => setBackfillConfirm(true)}>继续补齐</button></section>}
+        {backfillProgress?.phase === 'error' && busy !== 'backfill' && backfillPlan.total > 0 && <section className="fic-state-backfill fic-state-backfill-error"><div><strong>补齐中断</strong><span>已完成 {backfillProgress.completed || 0} / {backfillProgress.total || backfillPlan.total} 批，已保留成功写入的快照。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" onClick={() => setBackfillConfirm(true)}>继续补齐</button></section>}
+        {status?.isDue && !draft && <section className="fic-state-pending"><div><strong>生成当前批次草稿</strong><span>针对当前待整理区间生成可编辑草稿，确认后才会写入当前路径。</span></div><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" disabled={busy === 'draft'} onClick={() => void createDraft()}><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" />{busy === 'draft' ? '正在生成…' : '生成当前批次草稿'}</button></section>}
         {draft && <section className="fic-state-draft"><div><strong>状态快照草稿</strong><span>第 {status.pending.from}-{status.pending.to} 段 · 保存前可编辑</span></div><div className="fic-state-draft-actions"><button type="button" className="fic-btn-reset fic-sheet-btn fic-s-solid" disabled={busy === 'save'} onClick={() => void saveDraft()}><Check size={15} strokeWidth={1.8} aria-hidden="true" />{busy === 'save' ? '保存中…' : '写入快照'}</button><button type="button" className="fic-btn-reset fic-sheet-btn" onClick={() => setDraft(null)}><RefreshCw size={14} strokeWidth={1.8} aria-hidden="true" />放弃草稿</button></div></section>}
-        <div className="fic-state-visual"><div className="fic-state-visual-head"><GitBranch size={15} strokeWidth={1.7} aria-hidden="true" /><span>当前路径节点</span><small>{status?.pathKey ? status.pathKey.split('.').slice(-4).join(' · ') : '尚无节点'}</small></div><div className="fic-state-pathline">{(status?.pathKey || '').split('.').filter(Boolean).map((nodeId, index, list) => <React.Fragment key={nodeId + '-' + index}><i className={index === list.length - 1 ? 'is-current' : ''} title={nodeId}>{index + 1}</i>{index < list.length - 1 && <b />}</React.Fragment>)}</div></div>
+        <div className="fic-state-visual"><div className="fic-state-visual-head"><GitBranch size={15} strokeWidth={1.7} aria-hidden="true" /><span>当前路径节点</span><small>{status?.pathKey ? status.pathKey.split('.').slice(-4).join(' · ') : '尚无节点'}</small></div><div className="fic-state-pathline">{pathItems.map((item, index) => <React.Fragment key={item.kind === 'fold' ? 'fold' : item.nodeId + '-' + item.position}>{item.kind === 'fold' ? <span className="fic-state-path-fold" title={'已折叠 ' + item.hiddenCount + ' 段'}>…还有 {item.hiddenCount} 段</span> : <i className={index === pathItems.length - 1 ? 'is-current' : ''} title={item.nodeId}>{item.position}</i>}{index < pathItems.length - 1 && <b />}</React.Fragment>)}</div></div>
         {STATE_MEMORY_CATEGORIES.map(renderCategory)}
         {status?.snapshots?.length > 0 && <section className="fic-state-history"><div className="fic-state-section-head"><span>历史</span><h2>状态快照记录</h2><b>{status.snapshots.length}</b></div><div className="fic-state-history-list">{status.snapshots.slice().reverse().map((snapshot) => <div key={snapshot.id} className="fic-state-history-item"><strong>第 {snapshot.fromSegment}-{snapshot.toSegment} 段</strong><span>每 {snapshot.interval} 段 · 当前路径</span></div>)}</div></section>}
       </div>
