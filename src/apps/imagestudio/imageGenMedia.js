@@ -152,7 +152,10 @@ const extensionFromMime = (mime) => {
 };
 
 export const buildImageFileName = (blob, prefix = 'studio') => {
-  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  const stamp = new Date().toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/T/g, '')
+    .slice(0, 14);
   return `${prefix}-${stamp}.${extensionFromMime(blob?.type)}`;
 };
 

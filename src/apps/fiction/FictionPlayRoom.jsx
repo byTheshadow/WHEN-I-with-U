@@ -74,7 +74,7 @@ import FictionTextEditor from './FictionTextEditor';
 import FictionSegmentFigures from './FictionSegmentFigures';
 import FictionImageComposer from './FictionImageComposer';
 import FictionImageViewer from './FictionImageViewer';
-import FictionImageGallery from './FictionImageGallery';
+import FictionImageGallery from './FictionImageGallery.jsx';
 import useFictionLazyImages from './useFictionLazyImages';
 import { deleteImage, retryImage } from './fictionImageService';
 import './fictionPlay.css';
