@@ -15,6 +15,11 @@ import WizardThinkingSection from './WizardThinkingSection';
 import { getAllRpWorldBooks } from '../rp/rpWorldBookService';
 import { FICTION_IMAGE_MODES, FICTION_MODES } from './fictionService';
 import {
+  FICTION_IMAGE_SIZE_LIMITS,
+  FICTION_IMAGE_STEPS,
+  normalizeFictionImagePolicy,
+} from './fictionImagePolicy';
+import {
   MAX_LOCAL_ENTRIES,
   MAX_STATS,
   OPTION_MIN_RANGE,
@@ -91,6 +96,11 @@ const WizardStepRules = ({ form, onChange, onToast }) => {
   const stats = Array.isArray(form.stats) ? form.stats : [];
   const wordMin = Number(form.wordMin) || 2000;
   const optionMin = Number(form.optionMin) || OPTION_MIN_RANGE.min;
+  const imagePolicy = normalizeFictionImagePolicy(form.imagePolicy);
+
+  const patchImagePolicy = (patch) => onChange({
+    imagePolicy: { ...imagePolicy, ...patch },
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -597,6 +607,54 @@ const WizardStepRules = ({ form, onChange, onToast }) => {
           ))}
         </div>
         {form.imageMode !== FICTION_IMAGE_MODES.OFF && <WizardImagePromptsRow />}
+        {form.imageMode !== FICTION_IMAGE_MODES.OFF && (
+          <>
+            <SwitchRow
+              label="允许互动文游使用 Anlas"
+              hint="开启后，可能消耗 NovelAI Anlas；不会每次生成前询问"
+              checked={imagePolicy.allowAnlas}
+              onToggle={() => patchImagePolicy({ allowAnlas: !imagePolicy.allowAnlas })}
+            />
+            <div className="fic-w-meta">
+              只对 NovelAI 生效。生图室继续提供模型、采样器和提示词；这里仅限制本存档实际发送的尺寸与 Steps。
+            </div>
+            <div className="fic-w-sub-label">最大图片尺寸</div>
+            <div className="fic-w-chips is-equal" role="radiogroup" aria-label="最大图片尺寸">
+              {Object.entries(FICTION_IMAGE_SIZE_LIMITS).map(([id, item]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={imagePolicy.maxSize === id}
+                  className={`fic-btn-reset fic-w-chip ${imagePolicy.maxSize === id ? 'is-on' : ''}`}
+                  onClick={() => patchImagePolicy({ maxSize: id })}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div className="fic-w-sub-label">最大 Steps</div>
+            <div className="fic-w-chips is-equal" role="radiogroup" aria-label="最大 Steps">
+              {FICTION_IMAGE_STEPS.map((steps) => (
+                <button
+                  key={steps}
+                  type="button"
+                  role="radio"
+                  aria-checked={imagePolicy.maxSteps === steps}
+                  className={`fic-btn-reset fic-w-chip ${imagePolicy.maxSteps === steps ? 'is-on' : ''}`}
+                  onClick={() => patchImagePolicy({ maxSteps: steps })}
+                >
+                  {steps} Steps
+                </button>
+              ))}
+            </div>
+            {!imagePolicy.allowAnlas && (
+              <div className="fic-w-hint">
+                当前仍使用免费范围：尺寸和 Steps 会按 NovelAI 免费限制自动压缩到安全范围。
+              </div>
+            )}
+          </>
+        )}
         <div className="fic-w-hint">图会插在剧情里，同时收进这个存档的图片页。</div>
       </section>
 

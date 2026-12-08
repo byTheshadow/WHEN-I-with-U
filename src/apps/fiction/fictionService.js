@@ -24,6 +24,7 @@
 import db from '../../db';
 import { collectSummaryBatches, findPendingSummaryBatch } from './fictionPromptAssembler';
 import { PARSE_WARNING } from './fictionParser';
+import { buildDefaultFictionImagePolicy } from './fictionImagePolicy';
 
 export const FICTION_MODES = {
   CHOICE: 'choice',
@@ -53,6 +54,7 @@ export const buildBlankSave = (overrides = {}) => ({
   allowFreeInput: true,
   showDeltas: false,
   imageMode: FICTION_IMAGE_MODES.OFF,
+  imagePolicy: buildDefaultFictionImagePolicy(),
   worldBookIds: [],
   localEntries: [],
   persona: null,

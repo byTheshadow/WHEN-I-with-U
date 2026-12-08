@@ -14,6 +14,10 @@ import { THINKING_MAX_TOKENS, clampThinkingMaxTokens } from './fictionThinkingPr
 import { normalizePersonaAddress } from './fictionPerspective';
 import { APPEARANCE_MAX } from './fictionAppearance';
 import {
+  buildDefaultFictionImagePolicy,
+  normalizeFictionImagePolicy,
+} from './fictionImagePolicy';
+import {
   FICTION_IMAGE_MODES,
   FICTION_MODES,
   createSave,
@@ -255,6 +259,7 @@ export const buildDefaultWizardForm = () => ({
   showDeltas: false,
   stats: [],
   imageMode: FICTION_IMAGE_MODES.OFF,
+  imagePolicy: buildDefaultFictionImagePolicy(),
   thinkingChain: false,
   thinkingPresetId: '',
   thinkingMaxTokens: THINKING_MAX_TOKENS.default,
@@ -391,6 +396,7 @@ const pickFormFields = (form, finish) => {
     imageMode: Object.values(FICTION_IMAGE_MODES).includes(form.imageMode)
       ? form.imageMode
       : FICTION_IMAGE_MODES.OFF,
+    imagePolicy: normalizeFictionImagePolicy(form.imagePolicy),
   };
 };
 
@@ -430,6 +436,7 @@ export const loadWizardForm = async (saveId) => {
   form.stats = asArray(form.stats);
   form.localEntries = asArray(form.localEntries);
   form.worldBookIds = asArray(form.worldBookIds);
+  form.imagePolicy = normalizeFictionImagePolicy(form.imagePolicy);
 
   if (form.title === DRAFT_FALLBACK_TITLE) form.title = '';
 

@@ -28,7 +28,7 @@
 // 节点的 imageIds 数组记录这一段有哪些图（按生成顺序）。
 //
 // 画风（固定前缀、画师串、负面词）沿用生图室的全局设置；人物长相不读生图室里填的外貌，
-// 所以这里不传 chatId / characterId。NovelAI 一律夹到免费额度，和聊天里 AI 自己生图时一样。
+// 所以这里不传 chatId / characterId。NovelAI 是否夹到免费额度由当前存档的 imagePolicy 决定。
 
 import db from '../../db';
 import { getImageGenConfig } from '../imagestudio/imageGenConfigService';
@@ -39,9 +39,10 @@ import {
 } from '../imagestudio/imageGenAdapters';
 import { readSizeAndMakeThumbnail } from '../imagestudio/imageGenMedia';
 import { buildGenerationPrompts, generateSeed, getMissingConfigItems } from '../imagestudio/imageGenRequest';
-import { BACKEND_NOVELAI, clampNovelAiParams } from '../imagestudio/imageGenRules';
+import { BACKEND_NOVELAI } from '../imagestudio/imageGenRules';
 import { loadPromptSources } from '../imagestudio/imageGenRunner';
 import { FICTION_IMAGE_MODES, getSave } from './fictionService';
+import { normalizeFictionImagePolicy, resolveFictionNovelAiParams } from './fictionImagePolicy';
 
 export const FICTION_IMAGE_STATUS = {
   PENDING: 'pending',
@@ -77,13 +78,6 @@ const emitChanged = (row, status) => {
   window.dispatchEvent(new CustomEvent(FICTION_IMAGE_CHANGED_EVENT, {
     detail: { saveId: row.saveId, nodeId: row.nodeId, imageId: row.id, status },
   }));
-};
-
-// 聊天里 AI 自己触发生图时的做法（chatImageGenService.js）：NovelAI 强制免费额度。
-const forceFreeNovelAi = (config) => {
-  if (config.backend !== BACKEND_NOVELAI) return config;
-
-  return { ...config, novelai: { ...config.novelai, allowAnlas: false } };
 };
 
 // ---------------- 读 ----------------
@@ -122,7 +116,7 @@ export const getImageBlob = async (imageId) => {
 
 // 一次生图：读配置、拼提示词、发请求。成功返回 { blob, remoteUrl, prompt, negativePrompt, meta }。
 // 配置没填全、描述为空、请求失败都抛 ImageGenError。
-const requestOnce = async (description) => {
+const requestOnce = async (description, imagePolicy) => {
   const rawConfig = await getImageGenConfig();
   const missing = getMissingConfigItems(rawConfig);
 
@@ -141,19 +135,19 @@ const requestOnce = async (description) => {
     });
   }
 
-  const config = forceFreeNovelAi(rawConfig);
+  const config = rawConfig;
   const sources = await loadPromptSources({ config });
   const { positive, negative } = buildGenerationPrompts({ config, sceneText: scene, ...sources });
 
   if (config.backend === BACKEND_NOVELAI) {
     const nai = config.novelai;
-    const clamped = clampNovelAiParams(nai, nai.allowAnlas);
+    const resolved = resolveFictionNovelAiParams(nai, imagePolicy);
     const seed = generateSeed();
     const result = await requestNovelAiImage({
       config,
       positive,
       negative,
-      params: clamped.params,
+      params: resolved.params,
       seed,
     });
 
@@ -166,13 +160,14 @@ const requestOnce = async (description) => {
         backend: BACKEND_NOVELAI,
         model: nai.model,
         params: {
-          ...clamped.params,
+          ...resolved.params,
           scale: nai.scale,
           sampler: nai.sampler,
           noiseSchedule: nai.noiseSchedule,
           cfgRescale: nai.cfgRescale,
           ucPreset: nai.ucPreset,
           seed,
+          fictionPolicy: resolved.policy,
         },
       },
     };
@@ -188,7 +183,10 @@ const requestOnce = async (description) => {
     meta: {
       backend: config.backend,
       model: config.thirdParty.model,
-      params: { size: config.thirdParty.size },
+      params: {
+        size: config.thirdParty.size,
+        fictionPolicy: normalizeFictionImagePolicy(imagePolicy),
+      },
     },
   };
 };
@@ -248,7 +246,8 @@ const runImageJob = async (imageId) => {
   });
 
   try {
-    const result = await requestOnce(row.description);
+    const save = await getSave(row.saveId);
+    const result = await requestOnce(row.description, normalizeFictionImagePolicy(save?.imagePolicy));
 
     let info = { width: 0, height: 0, thumbnail: '' };
 
