@@ -97,6 +97,8 @@ export const deleteSave = async (saveId) => {
     db.fictionNodes,
     db.fictionImages,
     db.fictionImageFiles,
+    db.fictionBackgrounds,
+    db.fictionSummaryCompactions,
     async () => {
       const images = await db.fictionImages.where('saveId').equals(saveId).toArray();
       const fileIds = images.map((image) => image.fileId).filter((id) => id != null);
@@ -105,6 +107,7 @@ export const deleteSave = async (saveId) => {
 
       await db.fictionImages.where('saveId').equals(saveId).delete();
       await db.fictionNodes.where('saveId').equals(saveId).delete();
+      await db.fictionSummaryCompactions.where('saveId').equals(saveId).delete();
       await db.fictionSaves.delete(saveId);
       await db.fictionBackgrounds.delete(saveId);
     },

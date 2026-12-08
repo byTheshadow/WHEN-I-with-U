@@ -145,5 +145,22 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  line-height: 1;
   white-space: nowrap;
+}
+
+.fic-root .fic-sum-generate-icon,
+.fic-root .fic-sum-generate-label {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.fic-root .fic-sum-generate-icon {
+  flex: 0 0 auto;
+}
+
+.fic-root .fic-sum-generate-icon svg {
+  display: block;
+  flex: 0 0 auto;
 }

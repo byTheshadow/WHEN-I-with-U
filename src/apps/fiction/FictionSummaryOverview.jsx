@@ -277,7 +277,7 @@ const FictionSummaryOverview = ({ save, onClose }) => {
               disabled={drafting}
               onClick={handleDraft}
             >
-              {drafting ? '正在生成草稿…' : <><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" /> <span>AI 生成总结草稿</span></>}
+              {drafting ? '正在生成草稿…' : <><span className="fic-sum-generate-icon"><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" /></span><span className="fic-sum-generate-label">AI 生成总结草稿</span></>}
             </button>
           </>
         )}
@@ -331,7 +331,7 @@ const FictionSummaryOverview = ({ save, onClose }) => {
               disabled={compacting}
               onClick={() => handleCompactionDraft(candidate)}
             >
-              {compacting ? '正在生成阶段总览…' : <><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" /> <span>生成阶段总览</span></>}
+              {compacting ? '正在生成阶段总览…' : <><span className="fic-sum-generate-icon"><Sparkles size={15} strokeWidth={1.8} aria-hidden="true" /></span><span className="fic-sum-generate-label">生成阶段总览</span></>}
             </button>
           </>
         )}
