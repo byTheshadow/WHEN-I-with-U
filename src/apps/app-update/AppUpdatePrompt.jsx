@@ -202,20 +202,28 @@ const AppUpdatePrompt = ({
   const handleApplyUpdate = () => {
     if (isApplying) return;
 
+    setIsApplying(true);
+    setApplyTimedOut(false);
+
     if (!registration) {
-      window.location.reload();
+      // 先让“正在载入”状态完成一次渲染，再刷新页面，避免点击后像没有反应。
+      applyTimerRef.current = window.setTimeout(() => {
+        window.location.reload();
+      }, 250);
       return;
     }
 
     const waitingWorker = registration.waiting;
 
     if (!waitingWorker) {
-      window.location.reload();
+      // 线上版本检查可能已经发现新入口页，但 SW 还没有进入 waiting 状态。
+      // 保留原有刷新策略，同时先给用户一个明确的进行中反馈。
+      registration.update().catch(() => {});
+      applyTimerRef.current = window.setTimeout(() => {
+        window.location.reload();
+      }, 250);
       return;
     }
-
-    setIsApplying(true);
-    setApplyTimedOut(false);
 
     waitingWorker.postMessage(UPDATE_MESSAGE);
 
