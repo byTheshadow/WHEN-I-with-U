@@ -312,6 +312,8 @@ const AbebePage = ({ chatId, character, onBack }) => {
 
   const isBorn = Boolean(doll);
   const currentLevel = bondStatus.effectiveLevel || 1;
+  // 相伴天数是由 createdAt / 首条消息实时计算出的派生状态，不从旧档案字段读取。
+  const companionDays = Math.max(1, Number(bondStatus.companionDays) || 1);
 
   return (
     <div className={`abebe-root ${leaving ? 'leaving' : ''}`}>
@@ -329,7 +331,7 @@ const AbebePage = ({ chatId, character, onBack }) => {
           <i className="topbar-dot" />
           <span>{characterName}</span>
           <span className="topbar-sub">
-            {isBorn ? `伴生第 ${doll.companionDays || 1} 天` : '待缝制'}
+            {isBorn ? `伴生第 ${companionDays} 天` : '待缝制'}
           </span>
         </button>
 
@@ -463,6 +465,7 @@ const AbebePage = ({ chatId, character, onBack }) => {
               characterName={characterName}
               doll={doll}
               bondLevel={currentLevel}
+              companionDays={companionDays}
               flipped={flipped}
               onFlip={(v) => {
                 setFlipped(v);

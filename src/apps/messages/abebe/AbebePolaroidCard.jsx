@@ -621,6 +621,7 @@ export const AbebePolaroidCard = ({
   characterName,
   doll,
   bondLevel = 1,
+  companionDays = null,
   flipped = false,
   onFlip,
   onUpdatePhoto,
@@ -641,7 +642,8 @@ export const AbebePolaroidCard = ({
   const fabric = doll?.fabric || 'coral';
   const modeKey = doll?.mode || 'comfort';
   const modeInfo = ABEBE_MODES[modeKey] || ABEBE_MODES.comfort;
-  const days = doll?.companionDays || 1;
+  // 优先使用页面实时计算的相伴天数，兼容旧档案时才回退到历史字段。
+  const days = Math.max(1, Number(companionDays ?? doll?.companionDays) || 1);
   const photoIdx = doll?.photoIdx ?? 0;
   const currentScene = PHOTO_SET[photoIdx % PHOTO_SET.length];
   const customPhotoUrl = doll?.customPhotoUrl || '';
