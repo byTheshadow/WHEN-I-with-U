@@ -30,7 +30,13 @@ import db from '../../../db';
 import {
   generateCharacterPost, generateNpcPost, generateNewsPost, NEWS_ACCOUNT, getApiConfig
 } from './snapshotAiService';
-import { getNpcsByChatId, ensureAutoNpcPool, ensureNpcPersona, isNpcAutoPostEnabled } from './snapshotNpcService';
+import {
+  getNpcsByChatId,
+  ensureAutoNpcPool,
+  ensureNpcPersona,
+  isNpcAutoPostEnabled,
+  isCharacterAutoPostEnabled,
+} from './snapshotNpcService';
 import { autoGenerateNpcComments } from './snapshotAutoCommentService';
 import { triggerSystemNotification } from '../../../services/aiService';
 import { pickDailyLifeTopic, describeDailyLifeTopicAsHint } from '../../../services/dailyLifeTopicPicker';
@@ -61,8 +67,18 @@ const getNotificationPreview = (content = '') => {
 };
 
 // 角色主动发一条生活动态（该聊天窗对应角色开启了主动消息、且距上次角色发帖超过 4 小时）
-const tryPostForCharacter = async (chat, character, now, budget) => {
-  if (!character || character.isAutoMessageActive === false) return null;
+const tryPostForCharacter = async (
+  chat,
+  character,
+  now,
+  budget,
+  characterAutoPostEnabled,
+) => {
+  if (
+    !character
+    || character.isAutoMessageActive === false
+    || !characterAutoPostEnabled
+  ) return null;
   if (budget.remaining <= 0) return null;
 
   try {
@@ -259,7 +275,13 @@ const tryPostForNews = async (chat, now, budget) => {
   }
 };
 
-const processChat = async (chat, now, budget, npcAutoPostEnabled) => {
+const processChat = async (
+  chat,
+  now,
+  budget,
+  npcAutoPostEnabled,
+  characterAutoPostEnabled,
+) => {
   const character = chat.characterId
     ? await db.characters.get(chat.characterId)
     : null;
@@ -270,7 +292,13 @@ const processChat = async (chat, now, budget, npcAutoPostEnabled) => {
 
   // 角色 / NPC / 本地资讯速报 各自独立判定，互不占用彼此的发帖机会，
   // 但共同消耗同一份跨chat的全局预算（budget）。
-  const charPost = await tryPostForCharacter(chat, character, now, budget);
+  const charPost = await tryPostForCharacter(
+    chat,
+    character,
+    now,
+    budget,
+    characterAutoPostEnabled,
+  );
   const npcPosts = await tryPostForNpc(chat, character, now, budget, npcAutoPostEnabled);
   const newsPost = await tryPostForNews(chat, now, budget);
 
@@ -298,10 +326,17 @@ export const checkAndTriggerGlobalSnapshotPosts = async (providedChats = null) =
     const posted = [];
     const budget = { remaining: MAX_POSTS_PER_ROUND };
     const npcAutoPostEnabled = await isNpcAutoPostEnabled();
+    const characterAutoPostEnabled = await isCharacterAutoPostEnabled();
 
     for (const chat of allChats) {
       if (budget.remaining <= 0) break;
-      const results = await processChat(chat, now, budget, npcAutoPostEnabled);
+      const results = await processChat(
+        chat,
+        now,
+        budget,
+        npcAutoPostEnabled,
+        characterAutoPostEnabled,
+      );
       posted.push(...results);
     }
     return posted;
