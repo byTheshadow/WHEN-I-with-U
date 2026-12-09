@@ -189,10 +189,16 @@
 .fic-root .fic-ig-selbtn {
   flex: 1;
   height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   border-radius: 21px;
   border: 1px solid var(--fic-ink);
   font-size: 14px;
+  line-height: 1;
   color: var(--fic-ink);
+  text-align: center;
 }
 
 .fic-root .fic-ig-selbtn.is-danger {

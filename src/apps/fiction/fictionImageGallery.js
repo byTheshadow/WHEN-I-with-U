@@ -7,7 +7,7 @@
 
 import db from '../../db';
 import { getPathToNode } from './fictionService';
-import { FICTION_IMAGE_CHANGED_EVENT } from './fictionImageService';
+import { FICTION_IMAGE_CHANGED_EVENT, getImageBlob } from './fictionImageService';
 
 export const GALLERY_PAGE_SIZE = 24;
 
@@ -93,4 +93,52 @@ export const deleteImages = async (saveId, imageIds) => {
   }
 
   return removed.length;
+};
+
+const extensionOf = (blob) => {
+  const type = String(blob?.type || '').toLowerCase();
+
+  if (type.includes('jpeg')) return 'jpg';
+  if (type.includes('webp')) return 'webp';
+
+  return 'png';
+};
+
+/**
+ * 把选中的本存档原图打成一个 zip。
+ * 生成中、失败或备份后原图缺失的记录会跳过，并通过 missing 返回数量。
+ */
+export const buildFictionImagesZip = async (saveId, imageIds) => {
+  const wanted = [...new Set(imageIds || [])];
+
+  if (wanted.length === 0) return { blob: null, count: 0, missing: 0 };
+
+  const rows = (await db.fictionImages.bulkGet(wanted))
+    .filter((row) => row && row.saveId === saveId);
+  const files = [];
+
+  for (const row of rows) {
+    const image = await getImageBlob(row.id);
+
+    if (image) {
+      files.push({ blob: image, fileName: `fiction-${row.id}.${extensionOf(image)}` });
+    }
+  }
+
+  if (files.length === 0) {
+    return { blob: null, count: 0, missing: wanted.length };
+  }
+
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+
+  for (const { blob, fileName } of files) {
+    zip.file(fileName, await blob.arrayBuffer());
+  }
+
+  return {
+    blob: await zip.generateAsync({ type: 'blob', compression: 'STORE' }),
+    count: files.length,
+    missing: wanted.length - files.length,
+  };
 };

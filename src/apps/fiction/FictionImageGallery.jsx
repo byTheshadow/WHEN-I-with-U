@@ -10,10 +10,11 @@
 // 缩略图用生成时存的小图，不读原图；只有点开大图才读原图。
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Download } from 'lucide-react';
 
 import FictionImageViewer from './FictionImageViewer';
 import FictionImageWarning from './FictionImageWarning';
+import { saveBlobToDevice } from '../imagestudio/imageGenMedia';
 import {
   FICTION_IMAGE_CHANGED_EVENT,
   FICTION_IMAGE_STATUS,
@@ -23,6 +24,7 @@ import {
 } from './fictionImageService';
 import {
   GALLERY_PAGE_SIZE,
+  buildFictionImagesZip,
   deleteImages,
   describeNodes,
   listImageIds,
@@ -169,6 +171,33 @@ const FictionImageGallery = ({ save, onClose }) => {
       console.warn('[Fiction] 批量删除配图失败：', error);
       setSheet(null);
       showNote('删除失败，请再试一次。');
+    } finally {
+      if (aliveRef.current) setBusy(false);
+    }
+  };
+
+  const handleDownloadSelected = async () => {
+    if (busy || selected.size === 0) return;
+
+    setBusy(true);
+
+    try {
+      const result = await buildFictionImagesZip(saveId, [...selected]);
+
+      if (!result.blob) {
+        showNote('选中的图片没有可下载的原图。');
+        return;
+      }
+
+      const saveResult = await saveBlobToDevice(result.blob, `互动文游图片-${Date.now()}.zip`);
+      const missingNote = result.missing > 0 ? `，另有 ${result.missing} 张没有原图` : '';
+
+      if (saveResult === 'shared' || saveResult === 'downloaded') {
+        showNote(`已准备下载 ${result.count} 张图片${missingNote}。`);
+      }
+    } catch (error) {
+      console.warn('[Fiction] 批量下载配图失败：', error);
+      showNote('下载失败，请再试一次。');
     } finally {
       if (aliveRef.current) setBusy(false);
     }
@@ -347,6 +376,15 @@ const FictionImageGallery = ({ save, onClose }) => {
         <div className="fic-ig-selbar">
           <button type="button" className="fic-btn-reset fic-ig-selbtn" disabled={busy} onClick={handleSelectAll}>
             {allSelected ? '取消全选' : `全选（${total} 张）`}
+          </button>
+          <button
+            type="button"
+            className="fic-btn-reset fic-ig-selbtn"
+            disabled={busy || selected.size === 0}
+            onClick={handleDownloadSelected}
+          >
+            <Download size={15} strokeWidth={1.8} aria-hidden="true" />
+            下载{selected.size > 0 ? `（${selected.size}）` : ''}
           </button>
           <button
             type="button"
