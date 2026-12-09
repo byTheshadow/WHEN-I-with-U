@@ -50,7 +50,10 @@ const StPackChatPanel = lazyWithRetry(
   () => import('../../stmemory/StPackChatPanel'),
   'StPackChatPanel',
 );
-import { releasePhotoObjectUrl } from './cards/PhotoCard';
+import {
+  releasePhotoObjectUrl,
+  releasePhotoObjectUrls,
+} from './cards/PhotoCard';
 import { getLocationSettings, setLocationEnabled } from '../../../apps/location/placeService';
 
 
@@ -677,8 +680,15 @@ const handleToggleLocation = async () => {
   };
 
   const handleDeleteEntireChat = async () => {
+    const photoMessageIds = await db.messages
+      .where('chatId')
+      .equals(chat.id)
+      .filter((message) => message.type === 'photo')
+      .primaryKeys();
+
     await db.chats.delete(chat.id);
     await db.messages.where('chatId').equals(chat.id).delete();
+    releasePhotoObjectUrls(photoMessageIds);
         await db.chatToys.where('chatId').equals(chat.id).delete();
     await clearRiftChatData(chat.id);
     setShowDeleteConfirm(false);

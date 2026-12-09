@@ -92,6 +92,16 @@ const NORMAL_DELAY = 90000;
 const RETRY_DELAY = 10 * 60 * 1000;
 const CONTINUATION_DELAY = 1000;
 const MAX_RETRY_COUNT = 3;
+const MAX_MEMORY_QUERY_BATCH = 200;
+const MEMORY_DIAGNOSTICS_ENABLED = import.meta.env?.DEV === true;
+
+const logMemoryDiagnostic = (event, payload = {}) => {
+  if (!MEMORY_DIAGNOSTICS_ENABLED) {
+    return;
+  }
+
+  console.debug(`[Memory] ${event}`, payload);
+};
 
 /*
  * 累计这么多条新的、生效中的具体记忆（不含反思本身）之后，
@@ -115,11 +125,48 @@ const isDocumentVisible = () => (
   document.visibilityState === 'visible'
 );
 
-const getChatMessagesById = async (chatId) => {
-  const messages = await db.messages
-    .where('chatId')
-    .equals(chatId)
-    .toArray();
+/*
+ * 记忆处理必须按游标读取有限批次，不能使用
+ * db.messages.where('chatId').equals(chatId).toArray()：
+ * 那会把整个长聊天复制到内存，再交给后续逻辑过滤。
+ *
+ * 优先使用 messages 的自增主键读取游标之后的记录，保持与
+ * lastProcessedMessageId 完全一致，不依赖 timestamp 的类型和顺序。
+ * 首次处理或旧数据游标异常时，使用主键顺序的受控扫描，同样限制结果数量。
+ */
+const getChatMessagesById = async (
+  chatId,
+  lastProcessedMessageId = null
+) => {
+  const queryStartedAt = Date.now();
+  const hasCursorValue = (
+    lastProcessedMessageId !== null &&
+    lastProcessedMessageId !== undefined &&
+    lastProcessedMessageId !== ''
+  );
+  const numericCursor = Number(lastProcessedMessageId);
+  const hasUsableCursor = hasCursorValue && Number.isFinite(numericCursor);
+
+  const messages = hasUsableCursor
+    ? await db.messages
+      .where('id')
+      .above(numericCursor)
+      .filter((message) => message.chatId === chatId)
+      .limit(MAX_MEMORY_QUERY_BATCH)
+      .toArray()
+    : await db.messages
+      .toCollection()
+      .filter((message) => message.chatId === chatId)
+      .limit(MAX_MEMORY_QUERY_BATCH)
+      .toArray();
+
+  logMemoryDiagnostic('message query', {
+    strategy: hasUsableCursor ? 'after_primary_key_cursor' : 'bounded_initial_scan',
+    hasCursor: hasUsableCursor,
+    returnedCount: messages.length,
+    limit: MAX_MEMORY_QUERY_BATCH,
+    durationMs: Date.now() - queryStartedAt
+  });
 
   return messages.sort((a, b) => {
     const aId = Number(a.id);
@@ -700,7 +747,10 @@ const scheduleContinuationIfNeeded = async ({
   chatId,
   lastProcessedMessageId
 }) => {
-  const allMessages = await getChatMessagesById(chatId);
+  const allMessages = await getChatMessagesById(
+    chatId,
+    lastProcessedMessageId
+  );
 
   const remainingMessages = getMessagesSinceCursor(
     allMessages,
@@ -836,7 +886,10 @@ export const runMemoryProcessing = async (
      */
     await expireOutdatedPlannedMemories(chatId);
 
-    const allMessages = await getChatMessagesById(chatId);
+    const allMessages = await getChatMessagesById(
+      chatId,
+      job.lastProcessedMessageId
+    );
 
 
     const pendingMessages = getMessagesSinceCursor(
@@ -886,6 +939,12 @@ export const runMemoryProcessing = async (
     const sourceBatch = buildMemorySourceBatch(
       pendingMessages
     );
+
+    logMemoryDiagnostic('processing batch', {
+      pendingCount: pendingMessages.length,
+      usableCount: usableMessages.length,
+      sourceBatchCount: sourceBatch.length
+    });
 
     if (sourceBatch.length === 0) {
       await updateMemoryJob(chatId, {

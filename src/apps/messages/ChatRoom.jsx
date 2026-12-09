@@ -48,7 +48,10 @@ import {
 import Dexie, { liveQuery } from 'dexie';
 import db from '../../db';
 import { clearPhotoMessageMedia } from './chatMediaCleanupService';
-import { releasePhotoObjectUrl } from './components/cards/PhotoCard';
+import {
+  releasePhotoObjectUrl,
+  releasePhotoObjectUrls,
+} from './components/cards/PhotoCard';
 import {
   triggerAiResponse,
   cancelAiResponse,
@@ -381,6 +384,15 @@ const [showCompanionPage, setShowCompanionPage] = useState(false);
   // 的 useEffect），不 import pixelDoll 文件夹，所以这个聊天没开通衣橱时
   // 完全没有额外开销。
   const [pixelDollWidgetEnabled, setPixelDollWidgetEnabled] = useState(false);
+
+  const photoMessageIdsRef = useRef([]);
+  photoMessageIdsRef.current = messages
+    .filter((message) => message.type === 'photo')
+    .map((message) => message.id);
+
+  useEffect(() => (
+    () => releasePhotoObjectUrls(photoMessageIdsRef.current)
+  ), [chatId]);
   // 长按头像打开的资料卡：浮层弹出，不是整页替换，所以不走上面
 // showMemoirPage/showCharacterDiy 那种"整个组件提前 return"的写法，
 // 就近跟 showChatSettings 这类弹层模态共用同一种条件渲染方式。
@@ -1805,7 +1817,12 @@ const handleCancelAiResponse = () => {
   }, [loadChatData]);
 
   const handleDeleteMessage = useCallback(async (messageId) => {
+    const message = await db.messages.get(messageId);
     await db.messages.delete(messageId);
+
+    if (message?.type === 'photo') {
+      releasePhotoObjectUrl(messageId);
+    }
 
     setMessages((previous) => (
       previous.filter((message) => message.id !== messageId)
@@ -1876,7 +1893,14 @@ const handleCancelAiResponse = () => {
       return;
     }
 
+    const messagesToDelete = await db.messages.bulkGet(ids);
     await db.messages.bulkDelete(ids);
+
+    releasePhotoObjectUrls(
+      messagesToDelete
+        .filter((message) => message?.type === 'photo')
+        .map((message) => message.id),
+    );
 
     setMessages((previous) => (
       previous.filter((message) => !selectedMessageIds.has(message.id))
@@ -1976,7 +2000,14 @@ const handleCancelAiResponse = () => {
   }, [loadChatData]);
 
   const handleClearHistory = async () => {
+    const photoMessageIds = await db.messages
+      .where('chatId')
+      .equals(chatId)
+      .filter((message) => message.type === 'photo')
+      .primaryKeys();
+
     await db.messages.where('chatId').equals(chatId).delete();
+    releasePhotoObjectUrls(photoMessageIds);
     setMessages([]);
     setMcpTrace(null);
     loadedMessageCountRef.current = INITIAL_VISIBLE_MESSAGE_COUNT;

@@ -30,6 +30,12 @@ export const releasePhotoObjectUrl = (messageId) => {
   }
 };
 
+export const releasePhotoObjectUrls = (messageIds = []) => {
+  const ids = Array.isArray(messageIds) ? messageIds : [messageIds];
+
+  ids.forEach((messageId) => releasePhotoObjectUrl(messageId));
+};
+
 export const PhotoCard = ({ metadata, messageId, isUser = false }) => {
   const [objectUrl, setObjectUrl] = useState('');
 
