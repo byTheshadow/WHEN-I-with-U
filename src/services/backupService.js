@@ -2,6 +2,7 @@ import db from '../db';
 
 const BACKUP_FORMAT = 'when-i-with-u-backup';
 const BACKUP_VERSION = 1;
+const BACKUP_RECORD_BATCH_SIZE = 200;
 const BACKUP_EXCLUDED_TABLES = [
   'imageGenerationFiles',
   'fictionImageFiles',
@@ -130,39 +131,59 @@ export const restoreBackupValue = async (value, warnings = null) => {
 export const generateBackupData = async () => {
   const data = {};
   const warnings = [];
- const allTables = db.tables
-  .map((t) => t.name)
-  .filter((name) => !BACKUP_EXCLUDED_TABLES.includes(name));
+  const allTables = db.tables
+    .map((t) => t.name)
+    .filter((name) => !BACKUP_EXCLUDED_TABLES.includes(name));
 
   for (const tableName of allTables) {
     try {
-      let records = await db.table(tableName).toArray();
-
-      // 安全隔离：导出时绝不泄露 GitHub Token 的设定
-      if (tableName === 'settings') {
-        records = records.filter((r) => r.key !== 'github_backup_token');
-      }
-
-      const results = await Promise.allSettled(
-        records.map((record) => serializeBackupValue(record, warnings)),
-      );
-
       const serializedRecords = [];
-      results.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
-          serializedRecords.push(result.value);
-        } else {
-          console.warn(
-            `[backupService] 表 ${tableName} 第 ${index} 条记录导出失败，已跳过：`,
-            result.reason,
-          );
-          warnings.push({
-            type: 'record-export-failed',
-            table: tableName,
-            message: result.reason?.message || String(result.reason),
-          });
+      let offset = 0;
+
+      while (true) {
+        const records = await db.table(tableName)
+          .toCollection()
+          .offset(offset)
+          .limit(BACKUP_RECORD_BATCH_SIZE)
+          .toArray();
+
+        if (records.length === 0) {
+          break;
         }
-      });
+
+        const batchStartIndex = offset;
+        offset += records.length;
+
+        // 安全隔离：导出时绝不泄露 GitHub Token 的设定
+        const exportableRecords = tableName === 'settings'
+          ? records.filter((record) => record.key !== 'github_backup_token')
+          : records;
+
+        const results = await Promise.allSettled(
+          exportableRecords.map((record) => serializeBackupValue(record, warnings)),
+        );
+
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled') {
+            serializedRecords.push(result.value);
+          } else {
+            const recordIndex = batchStartIndex + index;
+            console.warn(
+              `[backupService] 表 ${tableName} 第 ${recordIndex} 条记录导出失败，已跳过：`,
+              result.reason,
+            );
+            warnings.push({
+              type: 'record-export-failed',
+              table: tableName,
+              message: result.reason?.message || String(result.reason),
+            });
+          }
+        });
+
+        if (records.length < BACKUP_RECORD_BATCH_SIZE) {
+          break;
+        }
+      }
 
       data[tableName] = serializedRecords;
     } catch (error) {

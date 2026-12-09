@@ -85,6 +85,10 @@ import {
 
 const activeMemoryJobs = new Set();
 const pendingTimers = new Map();
+// 同一个聊天的多个“安排记忆整理”信号合并成一次检查。
+// value 里的 needsRefresh 用来记录检查期间是否又来了新信号，避免
+// 由于并发触发而重复读消息、重复写 memoryJobs；不改变真正执行任务的节奏。
+const pendingScheduleRequests = new Map();
 
 const NORMAL_CHECKPOINT = 30;
 const HIGH_PRIORITY_DELAY = 15000;
@@ -1039,11 +1043,7 @@ proposedConflicts: persisted.proposedConflicts,
   }
 };
 
-export const scheduleMemoryProcessing = async (chatId) => {
-  if (!isValidChatId(chatId)) {
-    return;
-  }
-
+const scheduleMemoryProcessingOnce = async (chatId) => {
   const job = await ensureMemoryJob(chatId);
 
   const allMessages = await getChatMessagesById(chatId);
@@ -1089,6 +1089,45 @@ export const scheduleMemoryProcessing = async (chatId) => {
     delay,
     callback: () => runMemoryProcessing(chatId)
   });
+};
+
+export const scheduleMemoryProcessing = (chatId) => {
+  if (!isValidChatId(chatId)) {
+    return Promise.resolve();
+  }
+
+  const existingRequest = pendingScheduleRequests.get(chatId);
+
+  if (existingRequest) {
+    existingRequest.needsRefresh = true;
+    return existingRequest.promise;
+  }
+
+  const request = {
+    needsRefresh: false,
+    promise: null
+  };
+
+  request.promise = (async () => {
+    do {
+      request.needsRefresh = false;
+
+      try {
+        await scheduleMemoryProcessingOnce(chatId);
+      } catch (error) {
+        // 调度失败不能影响正常消息发送；下一个真实触发仍可再次安排。
+        console.warn('[Memory] Scheduling skipped safely:', error);
+      }
+    } while (request.needsRefresh);
+  })().finally(() => {
+    if (pendingScheduleRequests.get(chatId) === request) {
+      pendingScheduleRequests.delete(chatId);
+    }
+  });
+
+  pendingScheduleRequests.set(chatId, request);
+
+  return request.promise;
 };
 
 export const cancelScheduledMemoryProcessing = (chatId) => {

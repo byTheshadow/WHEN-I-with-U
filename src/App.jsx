@@ -489,10 +489,10 @@ const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
  useEffect(() => {
   let cancelled = false;
 
-   (async () => {
+  const startBackgroundWork = () => {
     if (cancelled) return;
 
-        startAutoMessageScheduler();
+    startAutoMessageScheduler();
     startTravelPostcardScheduler();
     startScheduledMessageScheduler();
     startWorkflowScheduler();
@@ -503,24 +503,45 @@ const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
     // globalChatScheduler.js 的共享基准 tick 里，见该文件顶部说明。
     startGlobalChatScheduler();
 
-      startArchiveScheduler();
+    startArchiveScheduler();
     startAbebeScheduler();
 
     void syncWorkflowsToServer();
     void pullWorkflowRunStatusFromServer();
-  })();
+  };
+
+  const idleCallback = () => {
+    startBackgroundWork();
+  };
+
+  let cancelIdleCallback = () => {};
+
+  if (typeof window.requestIdleCallback === 'function') {
+    const idleId = window.requestIdleCallback(idleCallback, {
+      timeout: 2000,
+    });
+
+    cancelIdleCallback = () => {
+      window.cancelIdleCallback(idleId);
+    };
+  } else {
+    const timerId = window.setTimeout(idleCallback, 0);
+    cancelIdleCallback = () => {
+      window.clearTimeout(timerId);
+    };
+  }
 
   return () => {
     cancelled = true;
+    cancelIdleCallback();
     stopAutoMessageScheduler();
     stopTravelPostcardScheduler();
     stopScheduledMessageScheduler();
     stopWorkflowScheduler();
     stopOfflineSessionScheduler();
-
-        stopOfflineCountdownLockscreenScheduler();
+    stopOfflineCountdownLockscreenScheduler();
     stopGlobalChatScheduler();
-       stopArchiveScheduler();
+    stopArchiveScheduler();
     stopAbebeScheduler();
   };
 }, []);
