@@ -5,7 +5,7 @@
  * 只有酒红 / 蓝是固定的语义点缀色，文字用时和主题文字色混合。
  *
  * 所有类名带 fic- 前缀，并嵌套在 .fic-root 下面，不会和其他子应用撞车。
- * 不用 position: fixed：宽屏上它会跑出中间那条窄栏。定位都相对 .fic-root / .fic-col。
+ * .fic-root 本身固定覆盖整个视口，内容宽度仍由 .fic-col 居中限制，避免外层页面框架露出。
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,700&family=Noto+Serif+SC:wght@400;600;900&family=Ma+Shan+Zheng&display=swap');
@@ -30,13 +30,18 @@
   --fic-display: 'Playfair Display', serif;
   --fic-hand: 'Ma Shan Zheng', serif;
 
-  position: relative;
+  position: fixed;
   top: var(--fic-vt, 0px);
+  right: 0;
+  left: 0;
+  z-index: 40;
   width: 100%;
   /* --fic-vh 由 useFictionViewportHeight 写入（键盘弹出时是键盘上面那一截的高度），
    * 没有时退回 100dvh。 */
   height: var(--fic-vh, 100dvh);
   overflow: hidden;
+  overscroll-behavior: none;
+  isolation: isolate;
   background: var(--fic-paper);
   color: var(--fic-ink);
   font-family: var(--fic-serif);

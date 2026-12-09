@@ -192,6 +192,35 @@ export const DiaryApp = ({ onBackHub }) => {
       infinite;
 }
 
+        .diary-envelope-delete {
+          position: absolute;
+          top: 0.85rem;
+          right: 0.85rem;
+          z-index: 20;
+          display: flex;
+          width: 2rem;
+          height: 2rem;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid var(--envelope-line);
+          border-radius: 9999px;
+          background: color-mix(in srgb, var(--envelope-paper) 88%, transparent);
+          color: var(--envelope-ink);
+          opacity: 0.72;
+          transition: opacity 180ms ease, transform 180ms ease, background 180ms ease;
+        }
+
+        .diary-envelope-delete:hover,
+        .diary-envelope-delete:focus-visible {
+          opacity: 1;
+          background: var(--envelope-fold);
+          transform: scale(1.05);
+        }
+
+        .diary-envelope-delete:active {
+          transform: scale(0.95);
+        }
+
 
         .diary-envelope-clickable {
           position: relative;
@@ -789,6 +818,19 @@ const driftDelay = `${(index % 5) * -0.78}s`;
                   </div>
                 </div>
 
+                <button
+                  type="button"
+                  className="diary-envelope-delete"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setDeleteTargetId(diary.id);
+                  }}
+                  title="抹去这封信件"
+                  aria-label={`抹去信件：${diary.title || '无题心绪信件'}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+
                 <div className="diary-letter-stage">
                   <article className="diary-letter-paper">
                     <div
@@ -811,19 +853,6 @@ const driftDelay = `${(index % 5) * -0.78}s`;
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setDeleteTargetId(diary.id);
-                        }}
-                        className="shrink-0 p-1.5 opacity-45 transition-opacity hover:opacity-100"
-                        style={{ color: 'var(--text-main)' }}
-                        title="抹去这封信件"
-                        aria-label="抹去这封信件"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
                     </div>
 
                     <div className="pt-5">
