@@ -2391,62 +2391,48 @@ const handleToggleLocation = async () => {
             <span>导出聊天记录</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowClearConfirm(true)}
-            className="w-full py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all"
-            style={{
-              background: 'var(--control-soft-bg)',
-              color: 'var(--text-main)',
-              border: '1px solid var(--card-border)'
-            }}
-          >
-                       <Trash2 className="w-3.5 h-3.5" />
-            <span>清空本窗消息</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowVoiceMediaClearConfirm(true)}
-            disabled={isClearingVoiceMedia}
-            className="w-full py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all disabled:opacity-50"
-            style={{
-              background: 'var(--control-soft-bg)',
-              color: 'var(--text-main)',
-              border: '1px solid var(--card-border)'
-            }}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{isClearingVoiceMedia ? '清理中...' : '清理本窗语音缓存'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowPhotoMediaClearConfirm(true)}
-            disabled={isClearingPhotoMedia}
-            className="w-full py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all disabled:opacity-50"
-            style={{
-              background: 'var(--control-soft-bg)',
-              color: 'var(--text-main)',
-              border: '1px solid var(--card-border)'
-            }}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{isClearingPhotoMedia ? '清理中...' : '清理本窗图片缓存'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="w-full py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm"
-            style={{
-              background: 'var(--text-main)',
-              color: 'var(--bg-main)'
-            }}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>彻底销毁此对话实体</span>
-          </button>
+          <div className="maintenance-danger maintenance-danger--all">
+            <div className="maintenance-section-heading">
+              <b>危险操作</b>
+              <span>操作前会再次确认</span>
+            </div>
+            <div className="maintenance-section">
+              <div className="maintenance-section-heading">
+                <b>清理本窗内容</b>
+                <span>聊天设置会保留</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowClearConfirm(true)}
+                className="maintenance-clear-messages"
+              >
+                <span className="maintenance-icon"><Trash2 className="h-4 w-4" /></span>
+                <span className="maintenance-copy"><b>清空本窗消息</b><small>移除消息记录，保留本窗设置</small></span>
+                <ChevronRight className="maintenance-chevron" />
+              </button>
+              <div className="maintenance-media-grid">
+                <button type="button" onClick={() => setShowVoiceMediaClearConfirm(true)} disabled={isClearingVoiceMedia}>
+                  <span className="maintenance-mini-icon"><Trash2 className="h-3.5 w-3.5" /></span>
+                  <b>{isClearingVoiceMedia ? '正在清理' : '语音缓存'}</b>
+                  <small>保留文字转写</small>
+                </button>
+                <button type="button" onClick={() => setShowPhotoMediaClearConfirm(true)} disabled={isClearingPhotoMedia}>
+                  <span className="maintenance-mini-icon"><Trash2 className="h-3.5 w-3.5" /></span>
+                  <b>{isClearingPhotoMedia ? '正在清理' : '图片缓存'}</b>
+                  <small>保留文字与识别</small>
+                </button>
+              </div>
+            </div>
+            <div className="maintenance-section-heading maintenance-final-heading">
+              <b>彻底删除</b>
+              <span>不可恢复</span>
+            </div>
+            <button className="maintenance-danger-final" type="button" onClick={() => setShowDeleteConfirm(true)}>
+              <Trash2 className="h-4 w-4" />
+              <span>彻底销毁此对话实体</span>
+              <ChevronRight className="maintenance-chevron" />
+            </button>
+          </div>
         </div>
         </div>
         </div>
