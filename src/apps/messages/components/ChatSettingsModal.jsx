@@ -15,7 +15,11 @@ import {
     Type,
   Palette,
   Download,
-  Library
+  Library,
+  MessageCircle,
+  Brain,
+  ShieldCheck,
+  ChevronRight,
 } from 'lucide-react';
 import ConfirmModal from '../../../components/ConfirmModal';
 import ColorSettingRow from './ColorSettingRow';
@@ -55,6 +59,7 @@ import {
   releasePhotoObjectUrls,
 } from './cards/PhotoCard';
 import { getLocationSettings, setLocationEnabled } from '../../../apps/location/placeService';
+import './chatSettings.css';
 
 
 export const ChatSettingsModal = ({
@@ -87,6 +92,56 @@ export const ChatSettingsModal = ({
    const [isClearingPhotoMedia, setIsClearingPhotoMedia] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
     const [showStPackPanel, setShowStPackPanel] = useState(false);
+  const [activeSettingsGroup, setActiveSettingsGroup] = useState(null);
+
+  const settingsGroups = [
+    {
+      id: 'me',
+      label: '我',
+      description: '称呼、头像、人设与输入提示',
+      icon: User,
+      count: 2,
+    },
+    {
+      id: 'chat',
+      label: '对话',
+      description: '语言、回复方式与提示词',
+      icon: MessageCircle,
+      count: 7,
+    },
+    {
+      id: 'memory',
+      label: '记忆',
+      description: '暗号、世界书与剧情记录',
+      icon: Brain,
+      count: 5,
+    },
+    {
+      id: 'character',
+      label: '角色',
+      description: '位置感知、寄语与角色功能',
+      icon: Sparkles,
+      count: 6,
+    },
+    {
+      id: 'appearance',
+      label: '外观',
+      description: '背景、字体、颜色与按钮',
+      icon: Palette,
+      count: 9,
+    },
+    {
+      id: 'system',
+      label: '系统',
+      description: '后台保活、导出与清理',
+      icon: ShieldCheck,
+      count: 3,
+    },
+  ];
+
+  const jumpToSettingsGroup = (groupId) => {
+    setActiveSettingsGroup(groupId);
+  };
 
   const handleClearVoiceMedia = async () => {
     if (!chat?.id) return;
@@ -746,7 +801,7 @@ const handleToggleLocation = async () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in-up chat-settings-overlay">
       <div
         className="fixed inset-0 backdrop-blur-md"
         style={{
@@ -756,18 +811,29 @@ const handleToggleLocation = async () => {
       />
 
       <div
-        className="relative w-full max-w-sm rounded-[2rem] p-5 space-y-4 shadow-2xl text-xs text-left z-10 overflow-y-auto max-h-[90vh] no-scrollbar"
+        data-active-settings-group={activeSettingsGroup || ''}
+        className="relative z-10 flex w-full flex-col text-left text-xs chat-settings-modal-shell"
         style={{
-          background: 'var(--card-bg-gradient)',
-          border: '1px solid var(--card-border)',
           color: 'var(--text-main)'
         }}
       >
         <div
-          className="flex items-center justify-between pb-2 border-b"
+          className="flex items-center justify-between border-b chat-settings-header"
           style={{ borderColor: 'var(--divider)' }}
         >
-          <span className="font-bold text-sm">对话空间设置</span>
+          <button
+            type="button"
+            className={activeSettingsGroup ? '' : 'invisible'}
+            onClick={() => setActiveSettingsGroup(null)}
+            aria-label="返回设置目录"
+          >
+            ‹ 目录
+          </button>
+          <span className="font-medium">
+            {activeSettingsGroup
+              ? settingsGroups.find((group) => group.id === activeSettingsGroup)?.label
+              : '聊天窗'}
+          </span>
           <button
             type="button"
             aria-label="关闭对话空间设置"
@@ -777,6 +843,89 @@ const handleToggleLocation = async () => {
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        <div className="chat-settings-directory">
+          <div className="chat-settings-mast">
+            <h1>对话空间<br />设置</h1>
+            <p>把当前聊天窗调成只属于你们的样子。</p>
+          </div>
+          <p className="chat-settings-scope">
+            当前范围：<strong>{character?.name || '当前角色'} · 本聊天窗</strong><br />
+            设置项会标注当前聊天、角色共用或全局默认。
+          </p>
+          <div
+          className="space-y-2.5 rounded-2xl border p-3 chat-settings-directory-card"
+          style={{
+            background: 'var(--control-soft-bg)',
+            borderColor: 'var(--card-border)',
+          }}
+        >
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="font-semibold text-sm">设置目录</p>
+              <p className="mt-1 text-[10px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                先选一个方向，再修改具体内容。
+              </p>
+            </div>
+            <span className="font-mono text-[9px] opacity-45">{settingsGroups.reduce((sum, group) => sum + group.count, 0)} 项</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 chat-settings-directory-grid">
+            {settingsGroups.map((group) => {
+              const Icon = group.icon;
+              const isActive = activeSettingsGroup === group.id;
+
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => jumpToSettingsGroup(group.id)}
+                  className="group flex min-h-[58px] items-center gap-2 rounded-xl border p-2 text-left transition-transform active:scale-[0.98]"
+                  style={{
+                    background: isActive ? 'var(--card-bg)' : 'var(--bg-main)',
+                    borderColor: isActive ? 'var(--accent-color)' : 'var(--divider)',
+                  }}
+                  aria-current={isActive ? 'location' : undefined}
+                >
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                    style={{
+                      background: isActive ? 'var(--accent-color)' : 'var(--control-soft-bg)',
+                      color: isActive ? 'var(--accent-foreground)' : 'var(--text-sub)',
+                    }}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-1">
+                      <span className="font-semibold">{group.label}</span>
+                      <span className="font-mono text-[9px] opacity-45">{group.count}</span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-[9px]" style={{ color: 'var(--text-muted)' }}>
+                      {group.description}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-3 w-3 shrink-0 opacity-35" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+          </div>
+        </div>
+
+        <div className="chat-settings-detail-content">
+          {activeSettingsGroup && (
+            <>
+              <h1 className="chat-settings-detail-title">
+                {settingsGroups.find((group) => group.id === activeSettingsGroup)?.label}
+              </h1>
+              <p className="chat-settings-detail-lede">
+                {settingsGroups.find((group) => group.id === activeSettingsGroup)?.description}
+              </p>
+            </>
+          )}
+          <div data-settings-group="me">
+          <div data-settings-anchor="me" className="scroll-mt-3" aria-hidden="true" />
 
         {/* 独立 User 专属配置区（独立于此聊天窗） */}
         <div
@@ -983,6 +1132,10 @@ const handleToggleLocation = async () => {
           </div>
         </div>
 
+        </div>
+        <div data-settings-group="chat">
+        <div data-settings-anchor="chat" className="scroll-mt-3" aria-hidden="true" />
+
         {/* 语言学习模式（每个聊天窗单独设置） */}
         <LearningModeSettingsSection
           chat={chat}
@@ -1000,6 +1153,10 @@ const handleToggleLocation = async () => {
           chat={chat}
           onUpdated={onUpdatedUserPersona}
         />
+
+        </div>
+        <div data-settings-group="memory">
+        <div data-settings-anchor="memory" className="scroll-mt-3" aria-hidden="true" />
 
                 {/* 专属暗号词典（存在角色上，同一角色的所有聊天窗共用） */}
         <SecretCodeSettingsSection
@@ -1227,6 +1384,10 @@ const handleToggleLocation = async () => {
 
          {/* 情感偏好（单窗覆盖，全局默认在设置页） */}
         <ChatLoveProfileSection chat={chat} onUpdated={onUpdatedUserPersona} />
+
+ </div>
+ <div data-settings-group="character">
+ <div data-settings-anchor="character" className="scroll-mt-3" aria-hidden="true" />
 
  {/* 地理位置 */}
 <div
@@ -1584,6 +1745,10 @@ const handleToggleLocation = async () => {
           )}
         </div>
 
+        </div>
+        <div data-settings-group="appearance">
+        <div data-settings-anchor="appearance" className="scroll-mt-3" aria-hidden="true" />
+
         {/* 背景壁纸配置 */}
         <div
           className="space-y-2 p-3 rounded-2xl border"
@@ -1804,6 +1969,10 @@ const handleToggleLocation = async () => {
             </div>
           )}
         </div>
+
+        </div>
+        <div data-settings-group="system">
+        <div data-settings-anchor="system" className="scroll-mt-3" aria-hidden="true" />
 
         {/* 后台音频保活设置 */}
         <div
@@ -2278,6 +2447,8 @@ const handleToggleLocation = async () => {
             <Trash2 className="w-3.5 h-3.5" />
             <span>彻底销毁此对话实体</span>
           </button>
+        </div>
+        </div>
         </div>
       </div>
 
