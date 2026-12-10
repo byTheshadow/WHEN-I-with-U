@@ -215,6 +215,16 @@
   padding-bottom: 24px;
 }
 
+.chat-settings-detail-content [data-settings-group] {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chat-settings-detail-content [data-settings-anchor] {
+  display: none;
+}
+
 .chat-settings-modal-shell[data-active-settings-group='me'] .chat-settings-directory,
 .chat-settings-modal-shell[data-active-settings-group='chat'] .chat-settings-directory,
 .chat-settings-modal-shell[data-active-settings-group='memory'] .chat-settings-directory,
