@@ -1,0 +1,114 @@
+.global-snow {
+  --snow-white: color-mix(in srgb, var(--text-main) 78%, white 22%);
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.global-snow__mist {
+  position: absolute;
+  inset: auto -12% -12%;
+  height: 42%;
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, white 22%, transparent), transparent 68%);
+  opacity: 0.5;
+  filter: blur(18px);
+}
+
+.global-snow__layer {
+  position: absolute;
+  inset: -12% 0 0;
+  overflow: hidden;
+}
+
+.global-snow__layer--back {
+  filter: blur(0.35px);
+}
+
+.global-snow__layer--near {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, white 35%, transparent));
+}
+
+.global-snow__particle {
+  position: absolute;
+  top: -12vh;
+  width: var(--snow-size);
+  height: var(--snow-size);
+  opacity: var(--snow-opacity);
+  animation: global-snow-fall var(--snow-duration) linear var(--snow-delay) infinite;
+  will-change: transform;
+}
+
+.global-snow__particle--dot {
+  border-radius: 50%;
+  background: var(--snow-white);
+  box-shadow: 0 0 8px color-mix(in srgb, white 42%, transparent);
+}
+
+.global-snow__particle--flake {
+  overflow: visible;
+  color: var(--snow-white);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.25;
+}
+
+.global-snow__layer--near .global-snow__particle--flake {
+  stroke-width: 1.55;
+}
+
+.global-snow__ground {
+  position: absolute;
+  right: -8%;
+  bottom: -2.2rem;
+  left: -8%;
+  height: 6.5rem;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, white 28%, transparent), color-mix(in srgb, white 9%, transparent) 45%, transparent 100%);
+  filter: blur(8px);
+  opacity: 0.44;
+}
+
+.global-snow__ground--far {
+  bottom: 0.5rem;
+  height: 3.8rem;
+  transform: translateX(-4%) rotate(-1deg);
+  opacity: 0.24;
+}
+
+.global-snow__ground--near {
+  height: 5rem;
+  transform: translateX(5%) rotate(1.2deg);
+}
+
+@keyframes global-snow-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(var(--snow-rotate));
+  }
+  50% {
+    transform: translate3d(var(--snow-drift), 50vh, 0) rotate(calc(var(--snow-rotate) + 80deg));
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift) * -0.35), 116vh, 0) rotate(calc(var(--snow-rotate) + 170deg));
+  }
+}
+
+@media (max-width: 640px) {
+  .global-snow__layer--near .global-snow__particle:nth-child(3n) {
+    display: none;
+  }
+
+  .global-snow__ground {
+    opacity: 0.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .global-snow__particle {
+    animation-play-state: paused;
+  }
+}

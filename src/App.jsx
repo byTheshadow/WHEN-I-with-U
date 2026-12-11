@@ -9,6 +9,7 @@ import Preloader from './components/Preloader';
 import PageLoadingBar from './components/PageLoadingBar';
 import NotificationToast from './components/NotificationToast';
 import KeepAliveIndicator from './components/KeepAliveIndicator';
+import GlobalSnowEffect from './components/GlobalSnowEffect';
 import HouseManualModal from './components/manual/HouseManualModal';
 import FullscreenEffectLayer from './apps/messages/screenEffects/FullscreenEffectLayer';
 import { GLOBAL_SCREEN_EFFECT_SCOPE } from './apps/messages/screenEffects/screenEffectPresets';
@@ -1097,6 +1098,8 @@ const isRiftApp = currentApp === 'rift';
       />
 
       <DesktopPetWidget />
+
+      <GlobalSnowEffect />
 
       {/* 不绑定具体聊天窗的全屏文字实例——App启动时触发走这里，
           和聊天室里各自绑定自己chatId的实例互不干扰。 */}
