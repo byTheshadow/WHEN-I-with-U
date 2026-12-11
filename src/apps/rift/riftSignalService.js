@@ -1,6 +1,6 @@
-import Dexie from 'dexie';
 import db from '../../db';
 import { getRiftDayKey, removeRiftEmoji } from './riftService';
+import { buildRiftIdentityContext, buildRiftIdentitySnapshot, RIFT_IDENTITY_BOUNDARY } from './riftPromptUtils';
 
 export const RIFT_RECENT_MESSAGE_LIMIT = 30;
 export const RIFT_DEFAULT_CHAT_LIMIT = null;
@@ -9,6 +9,8 @@ let inFlightSignalRequest = null;
 
 const RIFT_SIGNAL_SYSTEM_PROMPT = `你是“世界裂缝”的情报整理器。你会看到多个独立聊天框中最近的对话。
 请为每个聊天框提炼轻量、模糊、适合匿名论坛使用的信号。
+
+${RIFT_IDENTITY_BOUNDARY}
 
 硬性规则：
 1. 必须保留输入中的 chatId，不能合并或改写 chatId。
@@ -69,13 +71,22 @@ const isEligibleMessage = (message) => {
 };
 
 const loadRecentMessages = async (chatId) => {
-  const rows = await db.messages
+  // 历史消息同时存在数字和 ISO 字符串时间戳，分别限量再合并，避免类型排序漏掉较新的消息。
+  const ranges = [
+    [0, Number.MAX_SAFE_INTEGER],
+    ['', '\uffff'],
+    [new Date(0), new Date(8640000000000000)],
+  ];
+  const groups = await Promise.all(ranges.map(([lower, upper]) => db.messages
     .where('[chatId+timestamp]')
-    .between([chatId, Dexie.minKey], [chatId, Dexie.maxKey])
-    .toArray();
+    .between([chatId, lower], [chatId, upper])
+    .reverse()
+    .filter(isEligibleMessage)
+    .limit(RIFT_RECENT_MESSAGE_LIMIT)
+    .toArray()));
+  const rows = groups.flat();
 
   return rows
-    .filter(isEligibleMessage)
     .sort((a, b) => getTimestampValue(b.timestamp) - getTimestampValue(a.timestamp))
     .slice(0, RIFT_RECENT_MESSAGE_LIMIT)
     .reverse()
@@ -133,7 +144,9 @@ export const getRiftChatRoster = async () => {
 
 export const setRiftChatEnabled = async (chatId, enabled) => {
   const normalizedChatId = String(chatId);
+  const existing = await db.riftParticipants.where('chatId').equals(normalizedChatId).first();
   await db.riftParticipants.put({
+    ...existing,
     chatId: normalizedChatId,
     enabled: Boolean(enabled),
     updatedAt: Date.now(),
@@ -143,18 +156,23 @@ export const setRiftChatEnabled = async (chatId, enabled) => {
 const formatChatBundle = async (chat) => ({
   chatId: String(chat.id),
   roomLabel: chat.roomLabel,
+  identity: buildRiftIdentitySnapshot(chat),
   userPersona: chat.userPersona || chat.userName || 'user 在此聊天框中的身份未命名',
   messages: await loadRecentMessages(chat.id),
 });
 
 const buildUserPrompt = (bundles) => `请整理以下聊天框的近期信号。每个聊天框必须单独输出一项，chatId 必须完全照抄输入值。
+${RIFT_IDENTITY_BOUNDARY}
 
 ${bundles.map((bundle) => [
-  `CHAT_ID: ${bundle.chatId}`,
-  `ROOM_LABEL: ${bundle.roomLabel}`,
+  `BEGIN_CHAT_BLOCK ${bundle.chatId}`,
+  `IDENTITY_JSON: ${buildRiftIdentityContext(bundle.identity)}`,
   `USER_CONTEXT: ${bundle.userPersona}`,
-  'RECENT_MESSAGES:',
-  bundle.messages.map((message) => `${message.sender === 'user' ? 'USER' : 'CHARACTER'}: ${message.content.slice(0, 800)}`).join('\n'),
+  `RECENT_MESSAGES_JSON: ${JSON.stringify(bundle.messages.map((message) => ({
+    sender: message.sender,
+    content: message.content.slice(0, 800),
+  })))}`,
+  `END_CHAT_BLOCK ${bundle.chatId}`,
 ].join('\n')).join('\n\n---\n\n')}`;
 
 const parseSignalResponse = (content, expectedChatIds) => {
@@ -176,16 +194,18 @@ const parseSignalResponse = (content, expectedChatIds) => {
   for (const item of parsed) {
     const chatId = String(item?.chatId || '');
     if (!item || !allowedIds.has(chatId) || seenIds.has(chatId)) return null;
+    if (['relationshipToUser', 'mood', 'interactionPattern', 'tension'].some((field) => typeof item[field] !== 'string')
+      || !Array.isArray(item.topics) || item.topics.some((topic) => typeof topic !== 'string')) return null;
     seenIds.add(chatId);
     normalized.push({
       ...item,
       chatId,
-      relationshipToUser: removeEmoji(item.relationshipToUser),
-      mood: removeEmoji(item.mood),
-      interactionPattern: removeEmoji(item.interactionPattern),
-      tension: removeEmoji(item.tension),
+      relationshipToUser: removeEmoji(item.relationshipToUser).slice(0, 80),
+      mood: removeEmoji(item.mood).slice(0, 80),
+      interactionPattern: removeEmoji(item.interactionPattern).slice(0, 120),
+      tension: removeEmoji(item.tension).slice(0, 120),
       confidence: String(item.confidence || '').toLowerCase(),
-      topics: Array.isArray(item.topics) ? item.topics.slice(0, 4).map(removeEmoji) : [],
+      topics: Array.isArray(item.topics) ? item.topics.slice(0, 4).map((topic) => removeEmoji(topic).slice(0, 18)).filter(Boolean) : [],
     });
   }
   if (normalized.length !== expectedIds.length || seenIds.size !== expectedIds.length) return null;
@@ -276,6 +296,7 @@ const extractRiftSignalsInternal = async ({
     topics: signal.topics,
     tension: removeEmoji(signal.tension),
     confidence: ['low', 'medium', 'high'].includes(signal.confidence) ? signal.confidence : 'medium',
+    identity: bundles.find((bundle) => bundle.chatId === signal.chatId)?.identity || null,
     sourceMessageCount: bundles.find((bundle) => bundle.chatId === signal.chatId)?.messages.length || 0,
     createdAt,
   }));

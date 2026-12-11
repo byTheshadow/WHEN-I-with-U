@@ -7,14 +7,15 @@ export const removeRiftEmoji = (text = '') => (text == null ? '' : String(text))
   .trim();
 
 export const getRiftAlias = async () => {
-  const alias = await db.riftAliases.get('default');
+  const alias = await db.riftAliases.where('aliasId').equals('default').first();
   return removeRiftEmoji(alias?.name || '夜航马甲').slice(0, 80) || '夜航马甲';
 };
 
 export const setRiftAlias = async (name) => {
   const cleanName = removeRiftEmoji(name).slice(0, 80);
   if (!cleanName) throw new Error('invalid_alias');
-  await db.riftAliases.put({ aliasId: 'default', name: cleanName, updatedAt: Date.now() });
+  const existing = await db.riftAliases.where('aliasId').equals('default').first();
+  await db.riftAliases.put({ ...existing, aliasId: 'default', name: cleanName, updatedAt: Date.now() });
   return cleanName;
 };
 
@@ -139,6 +140,8 @@ export const appendRiftReply = async ({ postId, handle, text, createdAt = Date.n
   if (!postId || !cleanText) return null;
   const post = await db.riftPosts.get(postId);
   if (!post || post.kind !== 'square') return null;
+  const participant = await db.riftParticipants.where('chatId').equals(String(post.chatId)).first();
+  if (participant?.enabled === false || !await db.chats.get(Number(post.chatId))) return null;
   const id = await db.riftReplies.add({ postId, handle: cleanHandle, text: cleanText, createdAt });
   return db.riftReplies.get(id);
 };

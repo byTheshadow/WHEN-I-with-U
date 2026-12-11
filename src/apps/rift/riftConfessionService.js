@@ -1,10 +1,12 @@
 import db from '../../db';
 import { getRiftDayKey, removeRiftEmoji } from './riftService';
 import { getRiftAutoGenerateEnabled, getRiftEligibleChats } from './riftSignalService';
+import { buildRiftSignalContext, RIFT_IDENTITY_BOUNDARY } from './riftPromptUtils';
 
 const CONFESSION_SYSTEM_PROMPT = `你是“世界裂缝”的盲盒树洞编辑。输入是多个聊天框的轻量情报。
+${RIFT_IDENTITY_BOUNDARY}
 只输出 JSON：{"text":"匿名树洞正文，不超过120字","clues":["线索1","线索2","线索3"],"answerChatId":"必须复制输入chatId","correctReaction":"猜中后的反应","wrongReaction":"猜错后的反应"}
-正文要像角色偷偷留下的真心话或暗酸吐槽；clues 必须 3 条；不要复述原话，不要使用 Emoji。`;
+正文只能体现被选中 chatId 的单一 signal 和语气倾向，不要把它写成任何角色的直接原话，不要借用其他 chatId 的性格或经历；clues 必须 3 条；不要复述原话，不要使用 Emoji。`;
 
 let inFlightConfessionRequest = null;
 const inFlightGuessRequests = new Map();
@@ -25,7 +27,7 @@ const callModel = async (apiConfig, prompt) => {
     const response = await fetch(`${String(apiConfig.baseUrl).replace(/\/+$/, '')}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiConfig.apiKey}` },
-      body: JSON.stringify({ model: apiConfig.model || 'gpt-3.5-turbo', temperature: 0.9, messages: [{ role: 'system', content: CONFESSION_SYSTEM_PROMPT }, { role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: apiConfig.model || 'gpt-3.5-turbo', temperature: 0.7, messages: [{ role: 'system', content: CONFESSION_SYSTEM_PROMPT }, { role: 'user', content: prompt }] }),
       signal: controller.signal,
     });
     if (!response.ok) return null;
@@ -57,10 +59,14 @@ const generateInternal = async (now = new Date(), { force = false } = {}) => {
     hasSameChatIds(item.chatIds, candidateChatIds)
     && candidateChatIds.includes(String(item.answerChatId))
   ));
-  if (cached) return { status: 'cached', confession: cached };
+  if (!force && cached) return { status: 'cached', confession: cached };
   const apiConfig = await getApiConfig();
   if (!apiConfig.baseUrl || !apiConfig.apiKey) return { status: 'no_api_config', confession: null };
-  const raw = await callModel(apiConfig, JSON.stringify(usable.map((signal) => ({ chatId: signal.chatId, relationshipToUser: signal.relationshipToUser, mood: signal.mood, topics: signal.topics, tension: signal.tension }))));
+  const chatMap = new Map(chats.map((chat) => [String(chat.id), chat]));
+  const prompt = JSON.stringify([
+    { instruction: '先从候选项中选择一个 chatId，再只根据该对象生成 text 和 clues；answerChatId 必须与所选对象一致。', items: usable.map((signal) => buildRiftSignalContext(signal, chatMap.get(String(signal.chatId)))) },
+  ], null, 2);
+  const raw = await callModel(apiConfig, prompt);
   const parsed = parseJson(raw);
   const answerChatId = String(parsed?.answerChatId || '');
   const clues = Array.isArray(parsed?.clues) ? parsed.clues.map(stripEmoji).filter(Boolean).slice(0, 3) : [];
