@@ -57,6 +57,7 @@ import {
 } from './services/mcp/mcpOAuthService';
 
 import db from './db';
+import { clearRiftDevPreviewLocation, isRiftDevPreviewLocation } from './apps/rift/riftDevRoute';
 
 import {
     startAutoMessageScheduler,
@@ -282,7 +283,7 @@ export const App = () => {
   const [activeGlassStyle, setActiveGlassStyle] = useState('frosted');
 const [showTitle, setShowTitle] = useState(true);
 const [hubBackground, setHubBackground] = useState('');
-  const [currentApp, setCurrentApp] = useState('hub');
+  const [currentApp, setCurrentApp] = useState(() => (isRiftDevPreviewLocation() ? 'rift' : 'hub'));
   const [sweetStreetChatId, setSweetStreetChatId] = useState(null);
 const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
 
@@ -929,7 +930,21 @@ const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
     setShowPreloader(false);
   }, []);
 
+  useEffect(() => {
+    const handleRiftPreviewHashChange = () => {
+      if (isRiftDevPreviewLocation()) {
+        setCurrentApp('rift');
+      } else {
+        setCurrentApp((appId) => appId === 'rift' ? 'hub' : appId);
+      }
+    };
+    window.addEventListener('hashchange', handleRiftPreviewHashChange);
+    return () => window.removeEventListener('hashchange', handleRiftPreviewHashChange);
+  }, []);
+
   const openApp = useCallback((appId) => {
+    if (appId === 'rift' && !isRiftDevPreviewLocation()) return;
+    if (appId === 'hub') clearRiftDevPreviewLocation();
     setCurrentApp(appId);
 
     if (!CHAT_APPS.includes(appId)) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
@@ -25,6 +25,7 @@ import { extractRiftSignals, getRiftAccessConfigured, getRiftAutoGenerateEnabled
 import { generateRiftSquareContent, getRiftHotSearches } from './riftContentService';
 import { generateRiftBet, revealRiftBet, saveRiftBetChoice } from './riftBetService';
 import { generateRiftConfession, submitRiftConfessionGuess } from './riftConfessionService';
+import RiftModal from './RiftModal';
 
 const Pill = ({ children, tone = 'default' }) => (
   <span className={`rift-pill rift-pill-${tone}`}>{children}</span>
@@ -35,6 +36,7 @@ const getSignalStatusLabel = (status) => ({
   disabled: '自动生成已关闭',
   insufficient_chats: '暂时没有足够的裂缝信号',
   insufficient_messages: '暂时没有足够的裂缝信号',
+  insufficient_signals: '暂时没有足够的裂缝信号',
   no_api_config: '等待模型配置',
   invalid_response: '今日信号格式无效，请重试',
   model_error: '模型暂时不可用，请稍后重试',
@@ -69,7 +71,7 @@ const HotSearches = ({ onSelect, items = [] }) => (
     <div className="rift-section-label"><Flame size={15} />每日热搜</div>
     <div className="rift-hot-list">
       {items.length ? items.map((item) => (
-        <button key={item.id} type="button" className="rift-hot-item" onClick={() => onSelect(item.topic)}>
+        <button key={`${item.dayKey || 'today'}-${item.rank}`} type="button" className="rift-hot-item" onClick={() => onSelect(item.topic)}>
           <span className="rift-hot-rank">{item.rank}</span>
           <span className="rift-hot-title">{item.title}</span>
           <ChevronRight size={14} />
@@ -88,14 +90,12 @@ const RiftEmptyState = ({ title, detail, actionLabel, onAction, busy = false }) 
   </div>
 );
 
-const RiftAccessGate = ({ participants, onToggle, onEnter, isEntering, status, loading = false }) => {
+const RiftAccessGate = ({ participants, onToggle, onEnter, onClose, isEntering, status, loading = false }) => {
   const enabledCount = participants.filter((person) => person.enabled).length;
-  const canEnter = enabledCount > 0 && !isEntering && !loading;
+  const canEnter = enabledCount >= 3 && !isEntering && !loading;
   return (
-    <section className="rift-access-gate rift-access-modal" role="dialog" aria-modal="true" aria-labelledby="rift-access-gate-title">
-      <div className="rift-gate-kicker">ACCESS CONTROL / BEFORE ENTRY</div>
-      <h2 id="rift-access-gate-title">先选择谁能进入这道裂缝</h2>
-      <p>只有你准入的聊天框会被提炼。至少选择 1 个聊天框才能进入；少于 3 个时，裂缝会明确提示无法生成真实内容。</p>
+    <RiftModal titleId="rift-access-gate-title" title="先选择谁能进入这道裂缝" eyebrow="ACCESS CONTROL / BEFORE ENTRY" onClose={onClose} wide footer={!loading && <><span>{enabledCount} / {participants.length} 个聊天框已选择</span><button className="rift-primary-button" type="button" disabled={!canEnter} onClick={onEnter}>{isEntering ? '正在打开裂缝' : '进入世界裂缝'}</button></>}>
+      <p className="rift-gate-intro">只有你准入的聊天框会被提炼。至少选择 3 个聊天框后，才能生成真实的裂缝内容。</p>
       <div className="rift-gate-roster">
         {loading ? <RiftEmptyState title="正在读取准入名单" detail="请稍候。" /> : participants.length ? participants.map((person) => (
           <label className={`rift-gate-chat ${person.enabled ? 'is-selected' : ''}`} key={person.chatId}>
@@ -105,12 +105,8 @@ const RiftAccessGate = ({ participants, onToggle, onEnter, isEntering, status, l
           </label>
         )) : <RiftEmptyState title="没有可用聊天框" detail="请先创建至少 3 个聊天框，再进入世界裂缝。" />}
       </div>
-      {!loading && <div className="rift-gate-footer">
-        <span>{enabledCount} / {participants.length} 个聊天框已选择</span>
-        <button className="rift-primary-button" type="button" disabled={!canEnter} onClick={onEnter}>{isEntering ? '正在打开裂缝' : '进入世界裂缝'}</button>
-      </div>}
       {status && <p className="rift-settings-status">{status}</p>}
-    </section>
+    </RiftModal>
   );
 };
 
@@ -162,7 +158,7 @@ const ThreadCard = ({ thread, onReply }) => (
   </article>
 );
 
-const SquareTab = ({ onHotSearchesChange, participants, onOpenSettings, aliasName }) => {
+const SquareTab = ({ onHotSearchesChange, participants, onOpenSettings, aliasName, suppressAuto }) => {
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState('');
   const [threads, setThreads] = useState([]);
@@ -173,7 +169,7 @@ const SquareTab = ({ onHotSearchesChange, participants, onOpenSettings, aliasNam
     let active = true;
     const load = async () => {
       await purgeExpiredRiftData();
-      const signalResult = await extractRiftSignals();
+      const signalResult = suppressAuto ? { status: 'disabled' } : await extractRiftSignals();
       const contentResult = signalResult.status === 'disabled'
         ? { status: 'disabled', hotSearches: [] }
         : await generateRiftSquareContent();
@@ -245,26 +241,35 @@ const SquareTab = ({ onHotSearchesChange, participants, onOpenSettings, aliasNam
   );
 };
 
-const BetsTab = ({ participants, onOpenSettings }) => {
+const BetsTab = ({ participants, onOpenSettings, suppressAuto }) => {
   const [bet, setBet] = useState(null);
   const [choice, setChoice] = useState('');
   const [revealed, setRevealed] = useState(false);
   const [status, setStatus] = useState('loading');
   const [isRevealing, setIsRevealing] = useState(false);
+  const requestId = useRef(0);
+  const loadingRef = useRef(false);
   const loadBet = async ({ force = false } = {}) => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    const currentRequest = ++requestId.current;
     setStatus('loading');
     try {
       const result = await generateRiftBet({ force });
+      if (currentRequest !== requestId.current) return;
       setStatus(result.status);
-      if (result.bet) { setBet(result.bet); setChoice(result.bet.userChoice || ''); setRevealed(Boolean(result.bet.revealed)); }
+      setBet(result.bet || null);
+      setChoice(result.bet?.userChoice || '');
+      setRevealed(Boolean(result.bet?.revealed));
     } catch {
-      setStatus('model_error');
+      if (currentRequest === requestId.current) setStatus('model_error');
+    } finally {
+      loadingRef.current = false;
     }
   };
   useEffect(() => {
-    let active = true;
-    loadBet().finally(() => { if (!active) return; });
-    return () => { active = false; };
+    if (suppressAuto) { setStatus('disabled'); } else { loadBet(); }
+    return () => { requestId.current++; };
   }, []);
   const choose = async (option) => {
     if (!bet || revealed) return;
@@ -306,7 +311,7 @@ const BetsTab = ({ participants, onOpenSettings }) => {
   );
 };
 
-const ConfessionsTab = ({ participants: roster, onOpenSettings }) => {
+const ConfessionsTab = ({ participants: roster, onOpenSettings, suppressAuto }) => {
   const [confession, setConfession] = useState(null);
   const [participants, setParticipants] = useState([]);
   const [guess, setGuess] = useState('');
@@ -314,15 +319,22 @@ const ConfessionsTab = ({ participants: roster, onOpenSettings }) => {
   const [status, setStatus] = useState('loading');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const requestId = useRef(0);
+  const loadingRef = useRef(false);
   const loadConfession = async ({ force = false } = {}) => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    const currentRequest = ++requestId.current;
     setStatus('loading');
     setFeedback('');
     try {
       const signalResult = await extractRiftSignals({ force });
       const [result, chats] = await Promise.all([generateRiftConfession({ now: new Date(), force }), getRiftEligibleChats(null)]);
+      if (currentRequest !== requestId.current) return;
       setStatus(result.status || signalResult.status || 'error');
       if (result.confession) {
         setConfession(result.confession);
+        setGuess(result.confession.userGuess || '');
         setRevealed(Boolean(result.confession.revealed));
         const candidateIds = new Set(result.confession.chatIds.map(String));
         setParticipants(chats
@@ -334,16 +346,22 @@ const ConfessionsTab = ({ participants: roster, onOpenSettings }) => {
           })));
       } else {
         setConfession(null);
+        setGuess('');
         setRevealed(false);
         setParticipants([]);
       }
     } catch {
-      setStatus('model_error');
-      setFeedback('树洞暂时无法整理，请稍后重试。');
+      if (currentRequest === requestId.current) {
+        setStatus('model_error');
+        setFeedback('树洞暂时无法整理，请稍后重试。');
+      }
+    } finally {
+      loadingRef.current = false;
     }
   };
   useEffect(() => {
-    loadConfession();
+    if (suppressAuto) { setStatus('disabled'); } else { loadConfession(); }
+    return () => { requestId.current++; };
   }, []);
   const submitGuess = async () => {
     if (!guess || !confession || revealed || isSubmitting) return;
@@ -392,6 +410,7 @@ export default function RiftPage({ onBackHub }) {
   const [showSettings, setShowSettings] = useState(false);
   const [settingsStatus, setSettingsStatus] = useState('');
   const [riftRevision, setRiftRevision] = useState(0);
+  const [suppressAuto, setSuppressAuto] = useState(false);
   const [isEntering, setIsEntering] = useState(false);
   const [isSavingAlias, setIsSavingAlias] = useState(false);
   const activeNote = useMemo(() => RIFT_TABS.find((tab) => tab.id === activeTab)?.note, [activeTab]);
@@ -411,6 +430,8 @@ export default function RiftPage({ onBackHub }) {
     if (!window.confirm('确定清空世界裂缝的全部本地内容吗？此操作不可恢复。')) return;
     try {
       await clearRiftData();
+      setHotSearches([]);
+      setSuppressAuto(true);
       setRiftRevision((value) => value + 1);
       setSettingsStatus('世界裂缝本地内容已清空');
     } catch {
@@ -420,6 +441,7 @@ export default function RiftPage({ onBackHub }) {
   const toggleParticipant = async (chatId, enabled) => {
     try {
       await setRiftChatEnabled(chatId, enabled);
+      setSuppressAuto(false);
       setParticipants((items) => items.map((item) => item.chatId === String(chatId) ? { ...item, enabled } : item));
       setRiftRevision((value) => value + 1);
       setSettingsStatus('准入名单已更新');
@@ -465,9 +487,9 @@ export default function RiftPage({ onBackHub }) {
     }
   };
   const renderTab = () => {
-    if (activeTab === 'bets') return <BetsTab key={`bets-${riftRevision}`} participants={participants} onOpenSettings={() => setShowSettings(true)} />;
-    if (activeTab === 'confessions') return <ConfessionsTab key={`confessions-${riftRevision}`} participants={participants} onOpenSettings={() => setShowSettings(true)} />;
-    return <SquareTab key={`square-${riftRevision}`} participants={participants} aliasName={aliasName} onOpenSettings={() => setShowSettings(true)} onHotSearchesChange={setHotSearches} />;
+    if (activeTab === 'bets') return <BetsTab key={`bets-${riftRevision}`} participants={participants} suppressAuto={suppressAuto} onOpenSettings={() => setShowSettings(true)} />;
+    if (activeTab === 'confessions') return <ConfessionsTab key={`confessions-${riftRevision}`} participants={participants} suppressAuto={suppressAuto} onOpenSettings={() => setShowSettings(true)} />;
+    return <SquareTab key={`square-${riftRevision}`} participants={participants} aliasName={aliasName} suppressAuto={suppressAuto} onOpenSettings={() => setShowSettings(true)} onHotSearchesChange={setHotSearches} />;
   };
   return (
     <main className="rift-page">
@@ -486,12 +508,8 @@ export default function RiftPage({ onBackHub }) {
         {renderTab()}
         </> : <RiftEmptyState title="裂缝尚未开启" detail="请先完成准入选择。" />}
       </div>
-      {accessConfigured !== true && <div className="rift-access-backdrop">
-        <RiftAccessGate participants={participants} onToggle={toggleParticipant} onEnter={enterRift} isEntering={isEntering} status={settingsStatus} loading={accessConfigured === null} />
-      </div>}
-      {showSettings && accessConfigured && <div className="rift-settings-backdrop" role="presentation" onClick={() => setShowSettings(false)}>
-        <section className="rift-settings-panel" role="dialog" aria-modal="true" aria-labelledby="rift-settings-title" onClick={(event) => event.stopPropagation()}>
-          <div className="rift-settings-heading"><div><span className="rift-section-label"><Settings2 size={15} />裂缝设置</span><h3 id="rift-settings-title">选择谁能进入裂缝</h3></div><button className="rift-small-icon" type="button" onClick={() => setShowSettings(false)} aria-label="关闭设置">×</button></div>
+      {accessConfigured !== true && <RiftAccessGate participants={participants} onToggle={toggleParticipant} onEnter={enterRift} onClose={onBackHub} isEntering={isEntering} status={settingsStatus} loading={accessConfigured === null} />}
+      {showSettings && accessConfigured && <RiftModal titleId="rift-settings-title" title="选择谁能进入裂缝" eyebrow="WORLD RIFT / SETTINGS" onClose={() => setShowSettings(false)} footer={<button className="rift-primary-button rift-settings-close" type="button" onClick={() => setShowSettings(false)}>完成</button>}>
           <label className="rift-setting-switch"><span><strong>自动生成今日信号</strong><small>关闭后不自动请求模型；手动刷新仍可追加一批新内容。</small></span><input type="checkbox" checked={autoGenerateEnabled} onChange={(event) => toggleAutoGenerate(event.target.checked)} /></label>
           <div className="rift-settings-divider" />
           <div className="rift-settings-label">我的马甲</div>
@@ -501,9 +519,7 @@ export default function RiftPage({ onBackHub }) {
           <div className="rift-settings-roster">{participants.map((person) => <label className={`rift-setting-chat ${person.enabled ? '' : 'is-disabled'}`} key={person.chatId}><input type="checkbox" checked={person.enabled} onChange={(event) => toggleParticipant(person.chatId, event.target.checked)} /><span><strong>{person.characterName}</strong><small>{person.roomLabel}</small></span></label>)}</div>
           <button className="rift-danger-button" type="button" onClick={handleClearRiftData}>清空世界裂缝本地内容</button>
           {settingsStatus && <p className="rift-settings-status">{settingsStatus}</p>}
-          <button className="rift-primary-button rift-settings-close" type="button" onClick={() => setShowSettings(false)}>完成</button>
-        </section>
-      </div>}
+      </RiftModal>}
     </main>
   );
 }
