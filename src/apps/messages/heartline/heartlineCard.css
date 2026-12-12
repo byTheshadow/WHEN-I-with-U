@@ -1,0 +1,274 @@
+.heartline-card-wrap {
+  width: min(100%, 356px);
+  margin: 0.25rem 0;
+  contain: layout paint style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 430px;
+}
+
+.heartline-card {
+  --heartline-ink: #5c3443;
+  --heartline-muted: rgba(92, 52, 67, 0.62);
+  --heartline-pink: #e87598;
+  position: relative;
+  min-height: 430px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 117, 152, 0.42);
+  border-radius: 2.25rem;
+  padding: 1.25rem 1.15rem 1rem;
+  color: var(--heartline-ink);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.96), transparent 22%),
+    radial-gradient(circle at 18% 14%, rgba(255, 215, 227, 0.82), transparent 32%),
+    linear-gradient(155deg, rgba(255, 247, 250, 0.98), rgba(248, 203, 218, 0.92));
+  box-shadow: 0 18px 50px rgba(188, 82, 121, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  user-select: none;
+  touch-action: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.heartline-card.is-share {
+  min-height: 355px;
+}
+
+.heartline-card.is-share .heartline-card-orb {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.heartline-card.is-share .heartline-card-lyrics {
+  min-height: 5.2rem;
+}
+
+.heartline-card::before,
+.heartline-card::after {
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  content: '';
+  pointer-events: none;
+  filter: blur(18px);
+}
+
+.heartline-card::before {
+  width: 180px;
+  height: 180px;
+  top: 100px;
+  left: calc(50% - 90px);
+  background: rgba(255, 154, 185, 0.28);
+}
+
+.heartline-card::after {
+  width: 240px;
+  height: 90px;
+  right: -100px;
+  bottom: -30px;
+  background: rgba(237, 127, 164, 0.28);
+}
+
+.heartline-card-header,
+.heartline-card-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.heartline-card-kicker {
+  color: var(--heartline-muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.heartline-card-title {
+  margin-top: 0.22rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+}
+
+.heartline-card-sound {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid rgba(92, 52, 67, 0.15);
+  border-radius: 999px;
+  color: var(--heartline-ink);
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+}
+
+.heartline-card-orb {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 154px;
+  height: 154px;
+  margin: 3.6rem auto 1.25rem;
+  place-items: center;
+}
+
+.heartline-card-orb-core,
+.heartline-card-orb-ring {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.heartline-card-orb-core {
+  width: 88px;
+  height: 88px;
+  background: radial-gradient(circle at 35% 30%, #fff6fb, #ff9cbc 48%, #e87298 100%);
+  box-shadow: 0 0 22px rgba(238, 104, 145, 0.42), 0 0 58px rgba(238, 104, 145, 0.26);
+}
+
+.heartline-card-orb-ring {
+  width: 136px;
+  height: 136px;
+  border: 1px solid rgba(229, 108, 145, 0.25);
+  box-shadow: 0 0 34px rgba(236, 119, 157, 0.18);
+}
+
+.heartline-card-rate {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #78384e;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.7);
+}
+
+.heartline-card-rate strong {
+  font-size: 1.55rem;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.heartline-card-rate span {
+  margin-top: 0.15rem;
+  font-size: 0.51rem;
+  letter-spacing: 0.18em;
+}
+
+.heartline-card.is-playing .heartline-card-orb-core {
+  animation: heartline-orb-beat 0.82s ease-in-out infinite;
+}
+
+.heartline-card.is-playing .heartline-card-orb-ring {
+  animation: heartline-orb-ring 1.64s ease-out infinite;
+}
+
+.heartline-card-wave {
+  position: absolute;
+  top: 9.7rem;
+  right: 1rem;
+  left: 1rem;
+  height: 4rem;
+  opacity: 0.68;
+}
+
+.heartline-card-wave svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.heartline-card-wave path {
+  fill: none;
+  stroke: rgba(215, 88, 129, 0.62);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--heartline-progress) * 100);
+  transition: stroke-dashoffset 120ms linear;
+}
+
+.heartline-card-lyrics {
+  position: relative;
+  z-index: 2;
+  min-height: 8.7rem;
+  padding: 0 0.45rem;
+  text-align: center;
+}
+
+.heartline-card-lyrics p {
+  margin: 0.42rem 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.heartline-card-lyrics .is-past {
+  color: rgba(92, 52, 67, 0.42);
+  font-size: 0.76rem;
+  transform: scale(0.96);
+}
+
+.heartline-card-lyrics .is-current {
+  color: var(--heartline-ink);
+  font-weight: 650;
+}
+
+.heartline-card-hint {
+  padding-top: 2.9rem;
+  color: rgba(92, 52, 67, 0.64);
+  font-size: 0.78rem !important;
+}
+
+.heartline-card-footer {
+  align-items: center;
+  color: var(--heartline-muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+}
+
+.heartline-card-progress {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.7rem;
+  left: 1rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(92, 52, 67, 0.12);
+}
+
+.heartline-card-progress::before {
+  display: block;
+  width: calc(var(--heartline-progress) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(215, 88, 129, 0.72);
+  content: '';
+  transition: width 120ms linear;
+}
+
+.heartline-card.is-offscreen,
+.heartline-card.is-offscreen * {
+  animation-play-state: paused !important;
+}
+
+@keyframes heartline-orb-beat {
+  0%, 100% { transform: scale(0.92); }
+  16% { transform: scale(1.06); }
+  28% { transform: scale(0.96); }
+  44% { transform: scale(1); }
+}
+
+@keyframes heartline-orb-ring {
+  0% { opacity: 0.5; transform: scale(0.86); }
+  70%, 100% { opacity: 0; transform: scale(1.14); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heartline-card * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+

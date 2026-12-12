@@ -48,6 +48,7 @@ import { applyPlaceNoteDirective } from '../apps/location/placeMemoryService';
 import { getCompanionOfferNote, applyCompanionOfferDirective } from '../apps/companion/companionOfferService';
 import { buildCompanionStatusPromptBlock } from '../apps/companion/companionStatusPrompt';
 import { buildBubbleStylePromptNote, applyBubbleStyleDirective } from '../apps/messages/bubbleStyleDirective';
+import { heartlineIntegration } from '../apps/messages/heartline/heartlineIntegration';
 import { buildPrivateAreaPromptNote, applyPrivateAreaDirective } from '../apps/characterArea/privateAreaDirective';
 import { buildPrivateAreaInjectionBlock } from '../apps/characterArea/characterAreaInjection';
 import { buildAbebePromptContext } from '../apps/messages/abebe/abebeContextService';
@@ -345,6 +346,8 @@ const getFormattedRealTime = () => {
 
 export const parseAiResponseToMessages = async (text = '') => {
   const result = [];
+  const heartline = heartlineIntegration.parseResponse(text);
+  text = heartline.cleanText;
 
   // 支持的 AI 卡片标签，加入 STICKER
   // GENIMAGE：聊天里AI自主触发的真实生图（跟 IMAGE 的纯文字占位卡完全
@@ -613,6 +616,24 @@ export const parseAiResponseToMessages = async (text = '') => {
 
   if (restText) {
     pushTextMessages(restText);
+  }
+
+  if (heartline.statePatch) {
+    const target = result.find((message) => message.type === 'text') || result[0];
+    if (target) {
+      target.metadata = {
+        ...(target.metadata || {}),
+        heartlineState: heartline.statePatch,
+      };
+    }
+  }
+
+  if (heartline.card) {
+    result.push({
+      type: 'heartline_card',
+      content: heartline.card.kind === 'share' ? '分享了一段心跳' : '心动状态卡',
+      metadata: { card: heartline.card },
+    });
   }
 
   return result;
@@ -1715,6 +1736,10 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
     ? ''
     : await buildAbebePromptContext(chatId, { userName });
 
+  const heartlineContextBlock = chat.mode === 'work'
+    ? ''
+    : await heartlineIntegration.buildContext(chatId, character.id, character);
+
   // 临时诊断日志：每一段动态拼接内容各自多少字符，方便定位是哪一块
   // 突然变大导致单次生成的token暴涨。确认不再需要之后可以整段删掉，
   // 不影响功能本身——纯打印，不改变任何拼接结果。
@@ -1757,6 +1782,7 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
 - 用户称呼：${userName}
 - 用户专属人设背景：${userPersona}
 ${companionStatusBlock}${await buildPrivateAreaInjectionBlock(chatId)}${abebePromptBlock}
+${heartlineContextBlock}
 
 ${worldBooksText}
 ${keywordWorldBookText}
@@ -3166,6 +3192,10 @@ const { content: contentAfterConfirmCard, cardMessage: confirmCardMessage } =
     content: contentAfterMood,
   });
 
+const { content: contentAfterHeartline, wantsChange: wantsHeartlineChange } = heartlineIntegration.applyDirective({
+  content: contentAfterConfirmCard,
+});
+
 const mcpTrace = getMcpChatTraceSummary(
   mcpTraceSession,
 );
@@ -3177,7 +3207,7 @@ const {
   content: contentAfterMemoirNote,
   emotion: memoirEmotion,
   feeling: memoirFeeling,
-} = applyMemoirNoteDirective(contentAfterConfirmCard);
+} = applyMemoirNoteDirective(contentAfterHeartline);
 
 /**
  * 必须先处理真实声音隐藏区块，再解析普通消息。
@@ -3512,6 +3542,13 @@ for (const [messageIndex, msgData] of safeParsedMessages.entries()) {
 
       if (wantsBubbleChange && messageIds.length > 0) {
         void runBubbleStyleSession({
+          chatId,
+          character,
+          triggerReply: safeParsedMessages.find((message) => message.type === 'text')?.content || '',
+        });
+      }
+      if (wantsHeartlineChange && messageIds.length > 0) {
+        void heartlineIntegration.runSession({
           chatId,
           character,
           triggerReply: safeParsedMessages.find((message) => message.type === 'text')?.content || '',
