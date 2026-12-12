@@ -4,7 +4,6 @@ import {
   Trash2, Filter, Heart, Mail, Sparkle
 } from 'lucide-react';
 import db from '../../db';
-import ConfirmModal from '../../components/ConfirmModal';
 import {
   generateCompanionReplyForDiary,
   generateCompanionProactiveDiary
@@ -192,33 +191,46 @@ export const DiaryApp = ({ onBackHub }) => {
       infinite;
 }
 
-        .diary-envelope-delete {
-          position: absolute;
-          top: 0.85rem;
-          right: 0.85rem;
-          z-index: 20;
+        .diary-letter-delete {
           display: flex;
-          width: 2rem;
-          height: 2rem;
+          flex-shrink: 0;
           align-items: center;
+          gap: 0.35rem;
           justify-content: center;
           border: 1px solid var(--envelope-line);
-          border-radius: 9999px;
-          background: color-mix(in srgb, var(--envelope-paper) 88%, transparent);
+          border-radius: 0.45rem;
+          padding: 0.45rem 0.6rem;
+          background: color-mix(in srgb, var(--envelope-paper) 76%, transparent);
           color: var(--envelope-ink);
-          opacity: 0.72;
+          font-size: 0.65rem;
+          opacity: 0.7;
           transition: opacity 180ms ease, transform 180ms ease, background 180ms ease;
         }
 
-        .diary-envelope-delete:hover,
-        .diary-envelope-delete:focus-visible {
+        .diary-letter-delete:hover,
+        .diary-letter-delete:focus-visible {
           opacity: 1;
           background: var(--envelope-fold);
-          transform: scale(1.05);
+          transform: translateY(-1px);
         }
 
-        .diary-envelope-delete:active {
+        .diary-letter-delete:active {
           transform: scale(0.95);
+        }
+
+        .diary-delete-confirm {
+          margin-top: 0.8rem;
+          padding: 0.75rem;
+          border: 1px solid color-mix(in srgb, #f43f5e 36%, var(--envelope-line));
+          border-radius: 0.5rem;
+          background: color-mix(in srgb, #f43f5e 7%, var(--bg-main));
+          color: var(--text-main);
+          animation: diary-delete-confirm-in 180ms ease-out both;
+        }
+
+        @keyframes diary-delete-confirm-in {
+          from { opacity: 0; transform: translateY(-0.35rem); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
 
@@ -818,26 +830,13 @@ const driftDelay = `${(index % 5) * -0.78}s`;
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="diary-envelope-delete"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setDeleteTargetId(diary.id);
-                  }}
-                  title="抹去这封信件"
-                  aria-label={`抹去信件：${diary.title || '无题心绪信件'}`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-
                 <div className="diary-letter-stage">
                   <article className="diary-letter-paper">
                     <div
                       className="flex items-start justify-between gap-3 border-b pb-3"
                       style={{ borderColor: 'var(--divider)' }}
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="diary-letter-kicker">
                           {isUser
                             ? 'MY SEALED LETTER'
@@ -853,7 +852,48 @@ const driftDelay = `${(index % 5) * -0.78}s`;
                         </p>
                       </div>
 
+                      <button
+                        type="button"
+                        className="diary-letter-delete"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setDeleteTargetId(diary.id);
+                        }}
+                        title="抹去这封信件"
+                        aria-label={`抹去信件：${diary.title || '无题心绪信件'}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>抹去</span>
+                      </button>
                     </div>
+
+                    {deleteTargetId === diary.id && (
+                      <div className="diary-delete-confirm" role="alertdialog" aria-label="确认抹去这封信件">
+                        <p className="text-[11px] leading-relaxed">
+                          确定要彻底抹去这封信件及其伴侣回执吗？此操作不可撤销。
+                        </p>
+                        <div className="mt-3 flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTargetId(null)}
+                            className="rounded border px-3 py-1.5 text-[10px] opacity-75 transition-opacity hover:opacity-100"
+                            style={{
+                              background: 'var(--control-soft-bg)',
+                              borderColor: 'var(--divider)'
+                            }}
+                          >
+                            取消
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDeleteDiary}
+                            className="rounded bg-rose-500 px-3 py-1.5 text-[10px] font-semibold text-white transition-opacity hover:opacity-90 active:scale-95"
+                          >
+                            确认抹去
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="pt-5">
                       <p className="whitespace-pre-wrap text-xs leading-7 opacity-90">
@@ -1136,16 +1176,6 @@ const driftDelay = `${(index % 5) * -0.78}s`;
         </div>
       )}
 
-      {/* 删除确认 Modal */}
-      <ConfirmModal
-        isOpen={Boolean(deleteTargetId)}
-        title="抹去信纸"
-        message="确定要彻底抹去这封信件及其伴侣回执吗？此操作不可撤销。"
-        confirmText="确认抹去"
-        cancelText="取消"
-        onConfirm={handleDeleteDiary}
-        onCancel={() => setDeleteTargetId(null)}
-      />
     </div>
   );
 };
