@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>冬季降雪氛围预览</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111a27;
+        --surface: rgba(22, 34, 50, 0.72);
+        --text: #edf6ff;
+        --sub: rgba(237, 246, 255, 0.62);
+        --line: rgba(237, 246, 255, 0.14);
+        --snow: #f4fbff;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { min-height: 100%; margin: 0; }
+
+      body {
+        min-height: 100vh;
+        overflow: hidden;
+        color: var(--text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 48% 14%, rgba(112, 171, 220, 0.22), transparent 28%),
+          radial-gradient(circle at 82% 70%, rgba(91, 132, 183, 0.14), transparent 34%),
+          linear-gradient(160deg, #0b1220 0%, var(--bg) 52%, #18273a 100%);
+      }
+
+      .preview-shell {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .preview-card {
+        width: min(100%, 430px);
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--surface);
+        box-shadow: 0 26px 80px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(20px);
+      }
+
+      .eyebrow { margin: 0 0 12px; color: #b9dbf5; font-size: 11px; letter-spacing: 0.2em; }
+      h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(34px, 9vw, 52px); font-weight: 400; line-height: 0.96; letter-spacing: -0.06em; }
+      .intro { max-width: 31ch; margin: 18px 0 24px; color: var(--sub); font-size: 13px; line-height: 1.8; }
+
+      .status-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+      .status-label { color: var(--sub); font-size: 12px; }
+      .status-label strong { display: block; margin-top: 4px; color: var(--text); font-size: 14px; }
+
+      .switch { position: relative; width: 44px; height: 25px; padding: 0; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.18); cursor: pointer; transition: background 180ms ease; }
+      .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform 180ms ease; }
+      .switch[aria-checked="true"] { background: #bfe8ff; }
+      .switch[aria-checked="true"]::after { transform: translateX(19px); background: #16344d; }
+
+      .force-preview { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--sub); font-size: 11px; }
+      .force-preview input { accent-color: #bfe8ff; }
+
+      .global-snow { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+      .snow-mist { position: absolute; right: -12%; bottom: -12%; left: -12%; height: 42%; background: radial-gradient(ellipse at 50% 100%, rgba(244, 251, 255, 0.22), transparent 68%); opacity: 0.5; filter: blur(18px); }
+      .snow-layer { position: absolute; inset: -12% 0 0; overflow: hidden; }
+      .snow-layer.near { filter: drop-shadow(0 0 5px rgba(244, 251, 255, 0.35)); }
+      .snow-particle { position: absolute; top: -12vh; width: var(--size); height: var(--size); opacity: var(--opacity); animation: snow-fall var(--duration) linear var(--delay) infinite; }
+      .snow-dot { border-radius: 50%; background: var(--snow); box-shadow: 0 0 8px rgba(244, 251, 255, 0.42); }
+      .snow-flake { overflow: visible; fill: none; stroke: var(--snow); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.35; }
+      .snow-ground { position: absolute; right: -8%; bottom: -2.2rem; left: -8%; height: 6.5rem; border-radius: 50% 50% 0 0; background: radial-gradient(ellipse 12rem 2.8rem at 12% 82%, rgba(244, 251, 255, 0.32), transparent 72%), radial-gradient(ellipse 15rem 3.4rem at 39% 72%, rgba(244, 251, 255, 0.38), transparent 72%), radial-gradient(ellipse 13rem 3rem at 70% 86%, rgba(244, 251, 255, 0.29), transparent 72%), radial-gradient(ellipse 10rem 2.6rem at 94% 72%, rgba(244, 251, 255, 0.34), transparent 72%), linear-gradient(180deg, rgba(244, 251, 255, 0.28), rgba(244, 251, 255, 0.09) 45%, transparent); filter: blur(4px); opacity: 0.44; }
+      .snow-ground::before { position: absolute; right: 5%; bottom: 2.1rem; left: 5%; height: 1.4rem; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(157, 187, 213, 0.24), transparent 70%); content: ""; filter: blur(5px); opacity: 0.65; }
+      .snow-ground::after { position: absolute; right: 0; bottom: 0.9rem; left: 0; height: 1.8rem; background: linear-gradient(180deg, transparent, rgba(145, 175, 201, 0.15)); content: ""; filter: blur(9px); }
+      .snow-ground.far { bottom: 0.5rem; height: 3.8rem; transform: translateX(-4%) rotate(-1deg); opacity: 0.24; }
+      .snow-ground.near { transform: translateX(5%) rotate(1.2deg); filter: blur(2.5px); opacity: 0.52; }
+
+      @keyframes snow-fall {
+        0% { transform: translate3d(0, -8vh, 0) rotate(var(--rotate)); }
+        50% { transform: translate3d(var(--drift), 50vh, 0) rotate(calc(var(--rotate) + 80deg)); }
+        100% { transform: translate3d(calc(var(--drift) * -0.35), 116vh, 0) rotate(calc(var(--rotate) + 170deg)); }
+      }
+
+      @media (max-width: 640px) {
+        .preview-shell { padding: 18px; }
+        .preview-card { padding: 24px; border-radius: 24px; }
+        .snow-layer.near .snow-particle:nth-child(3n) { display: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .snow-particle { animation-play-state: paused; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="global-snow" id="snow" aria-hidden="true">
+      <div class="snow-mist"></div>
+      <div class="snow-layer back" id="snow-back"></div>
+      <div class="snow-layer near" id="snow-near"></div>
+      <div class="snow-ground far"></div>
+      <div class="snow-ground near"></div>
+    </div>
+
+    <main class="preview-shell">
+      <section class="preview-card">
+        <p class="eyebrow">WINTER ATMOSPHERE</p>
+        <h1>一场慢慢落下来的雪</h1>
+        <p class="intro">这是当前全局冬季氛围效果的独立预览：远处是轻盈的雪点，近处偶尔掠过完整的六瓣雪花，底部留下一层柔软的积雪。</p>
+        <div class="status-row">
+          <div class="status-label">冬季降雪氛围<strong id="status">已开启</strong></div>
+          <button class="switch" id="toggle" type="button" role="switch" aria-checked="true" aria-label="切换降雪氛围"></button>
+        </div>
+        <label class="force-preview"><input id="force" type="checkbox" checked /> 强制预览模式（忽略日期范围）</label>
+      </section>
+    </main>
+
+    <script>
+      const FLAKE_PATH = 'M24 3v42M6 13.5l36 21M6 34.5l36-21M15 8l9 5 9-5M15 40l9-5 9 5M8 24l9-5v10l-9-5M40 24l-9-5v10l9-5';
+      const seeded = (seed) => { const value = Math.sin(seed * 12.9898) * 43758.5453; return value - Math.floor(value); };
+      const seasonActive = () => [11, 0, 1].includes(new Date().getMonth());
+      const layers = { back: document.getElementById('snow-back'), near: document.getElementById('snow-near') };
+      const toggle = document.getElementById('toggle');
+      const status = document.getElementById('status');
+      const force = document.getElementById('force');
+      let active = true;
+
+      function buildParticles(count, layer) {
+        return Array.from({ length: count }, (_, index) => {
+          const seed = index + (layer === 'near' ? 101 : 7);
+          return {
+            type: index % 4 === 0 ? 'flake' : 'dot',
+            left: 2 + seeded(seed + 1) * 96,
+            size: layer === 'near' ? 10 + seeded(seed) * 13 : 4 + seeded(seed) * 8,
+            opacity: layer === 'near' ? 0.52 + seeded(seed + 2) * 0.32 : 0.28 + seeded(seed + 2) * 0.35,
+            duration: layer === 'near' ? 15 + seeded(seed + 3) * 11 : 19 + seeded(seed + 3) * 15,
+            delay: -seeded(seed + 4) * 24,
+            drift: -36 + seeded(seed + 5) * 72,
+            rotate: seeded(seed + 6) * 180,
+          };
+        });
+      }
+
+      function renderLayer(element, particles) {
+        element.innerHTML = particles.map((particle) => {
+          const style = `left:${particle.left}%;--size:${particle.size}px;--opacity:${particle.opacity};--duration:${particle.duration}s;--delay:${particle.delay}s;--drift:${particle.drift}px;--rotate:${particle.rotate}deg;`;
+          if (particle.type === 'flake') return `<svg class="snow-particle snow-flake" style="${style}" viewBox="0 0 48 48"><path d="${FLAKE_PATH}" /></svg>`;
+          return `<span class="snow-particle snow-dot" style="${style}"></span>`;
+        }).join('');
+      }
+
+      renderLayer(layers.back, buildParticles(28, 'back'));
+      renderLayer(layers.near, buildParticles(20, 'near'));
+
+      function refresh() {
+        const visible = active && (force.checked || seasonActive());
+        document.getElementById('snow').style.display = visible ? '' : 'none';
+        toggle.setAttribute('aria-checked', String(active));
+        status.textContent = active ? (force.checked || seasonActive() ? '已开启' : '当前不在生效季节') : '已关闭';
+      }
+
+      toggle.addEventListener('click', () => { active = !active; refresh(); });
+      force.addEventListener('change', refresh);
+      refresh();
+    </script>
+  </body>
+</html>
