@@ -5252,4 +5252,17 @@ db.version(121).stores({
   fictionStateSnapshots: '++id, saveId, currentNodeId, pathKey, fromSegment, toSegment, interval, createdAt, [saveId+createdAt], [saveId+pathKey]',
 });
 
+// Heartline（src/apps/messages/heartline/）：
+// 当前状态按 chatId 唯一保存；历史心绪只保留最近 20 条，由 heartlineService 写入时清理。
+db.version(122).stores({
+  heartlineStates: '++id, &chatId, characterId, mood, updatedAt',
+  heartlineHistory: '++id, chatId, characterId, reason, createdAt, [chatId+createdAt]',
+});
+
+// Heartline 隔离修正：状态和历史都按聊天与角色的组合键读取，避免同一聊天切换角色时串线。
+db.version(123).stores({
+  heartlineStates: '++id, &[chatId+characterId], chatId, characterId, mood, updatedAt',
+  heartlineHistory: '++id, chatId, characterId, reason, createdAt, [chatId+characterId], [chatId+characterId+createdAt]',
+});
+
 export default db;

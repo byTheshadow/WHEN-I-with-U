@@ -71,6 +71,7 @@ import CompanionOfferCard from './cards/CompanionOfferCard';
 import CompanionStatusAlertCard from './cards/CompanionStatusAlertCard';
 import BubbleCssCard from './cards/BubbleCssCard';
 import ConfirmCard from './cards/ConfirmCard';
+import HeartlineCard from '../heartline/HeartlineCard';
 
 import McdOrderCard from './cards/McdOrderCard';
 import AppleHealthCard from './cards/AppleHealthCard';
@@ -593,6 +594,11 @@ const MessageRow = ({
             />
                    ) : msg.type === 'bubble_css_card' ? (
             <BubbleCssCard message={msg} />
+          ) : msg.type === 'heartline_card' ? (
+            <HeartlineCard
+              card={msg.metadata?.card}
+              character={character}
+            />
           ) : msg.type === 'confirm_card' ? (
             <ConfirmCard
               message={msg}
