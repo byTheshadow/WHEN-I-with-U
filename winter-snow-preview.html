@@ -12,7 +12,7 @@
         --text: #edf6ff;
         --sub: rgba(237, 246, 255, 0.62);
         --line: rgba(237, 246, 255, 0.14);
-        --snow: #f4fbff;
+        --snow: #fff;
       }
 
       * { box-sizing: border-box; }
@@ -65,18 +65,16 @@
       .force-preview { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--sub); font-size: 11px; }
       .force-preview input { accent-color: #bfe8ff; }
 
-      .global-snow { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-      .snow-mist { position: absolute; right: -12%; bottom: -12%; left: -12%; height: 42%; background: radial-gradient(ellipse at 50% 100%, rgba(244, 251, 255, 0.22), transparent 68%); opacity: 0.5; filter: blur(18px); }
+      .global-snow { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+      .snow-mist { position: absolute; right: -12%; bottom: 0; left: -12%; height: 22%; background: radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.18), transparent 68%); opacity: 0.45; filter: blur(18px); }
       .snow-layer { position: absolute; inset: -12% 0 0; overflow: hidden; }
       .snow-layer.near { filter: drop-shadow(0 0 5px rgba(244, 251, 255, 0.35)); }
       .snow-particle { position: absolute; top: -12vh; width: var(--size); height: var(--size); opacity: var(--opacity); animation: snow-fall var(--duration) linear var(--delay) infinite; }
-      .snow-dot { border-radius: 50%; background: var(--snow); box-shadow: 0 0 8px rgba(244, 251, 255, 0.42); }
+      .snow-dot { border-radius: 50%; background: var(--snow); box-shadow: 0 0 8px rgba(255, 255, 255, 0.42); }
       .snow-flake { overflow: visible; fill: none; stroke: var(--snow); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.35; }
-      .snow-ground { position: absolute; right: -8%; bottom: -2.2rem; left: -8%; height: 6.5rem; border-radius: 50% 50% 0 0; background: radial-gradient(ellipse 12rem 2.8rem at 12% 82%, rgba(244, 251, 255, 0.32), transparent 72%), radial-gradient(ellipse 15rem 3.4rem at 39% 72%, rgba(244, 251, 255, 0.38), transparent 72%), radial-gradient(ellipse 13rem 3rem at 70% 86%, rgba(244, 251, 255, 0.29), transparent 72%), radial-gradient(ellipse 10rem 2.6rem at 94% 72%, rgba(244, 251, 255, 0.34), transparent 72%), linear-gradient(180deg, rgba(244, 251, 255, 0.28), rgba(244, 251, 255, 0.09) 45%, transparent); filter: blur(4px); opacity: 0.44; }
-      .snow-ground::before { position: absolute; right: 5%; bottom: 2.1rem; left: 5%; height: 1.4rem; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(157, 187, 213, 0.24), transparent 70%); content: ""; filter: blur(5px); opacity: 0.65; }
-      .snow-ground::after { position: absolute; right: 0; bottom: 0.9rem; left: 0; height: 1.8rem; background: linear-gradient(180deg, transparent, rgba(145, 175, 201, 0.15)); content: ""; filter: blur(9px); }
-      .snow-ground.far { bottom: 0.5rem; height: 3.8rem; transform: translateX(-4%) rotate(-1deg); opacity: 0.24; }
-      .snow-ground.near { transform: translateX(5%) rotate(1.2deg); filter: blur(2.5px); opacity: 0.52; }
+      .snow-ground { position: absolute; right: 0; bottom: 0; left: 0; width: 100%; height: clamp(40px, 8vh, 76px); filter: drop-shadow(0 -3px 8px rgba(216, 233, 246, 0.38)); }
+      .snow-bank-far { fill: rgba(233, 244, 252, 0.66); }
+      .snow-bank-near { fill: url(#preview-snow-bank); }
 
       @keyframes snow-fall {
         0% { transform: translate3d(0, -8vh, 0) rotate(var(--rotate)); }
@@ -88,6 +86,7 @@
         .preview-shell { padding: 18px; }
         .preview-card { padding: 24px; border-radius: 24px; }
         .snow-layer.near .snow-particle:nth-child(3n) { display: none; }
+        .snow-ground { height: clamp(34px, 7vh, 54px); }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -100,8 +99,11 @@
       <div class="snow-mist"></div>
       <div class="snow-layer back" id="snow-back"></div>
       <div class="snow-layer near" id="snow-near"></div>
-      <div class="snow-ground far"></div>
-      <div class="snow-ground near"></div>
+      <svg class="snow-ground" viewBox="0 0 1000 100" preserveAspectRatio="none">
+        <defs><linearGradient id="preview-snow-bank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset="0.6" stop-color="#edf5fb" /><stop offset="1" stop-color="#dbe9f2" /></linearGradient></defs>
+        <path class="snow-bank-far" d="M0 56 C95 37 150 63 250 48 S410 33 510 51 S675 39 770 49 S900 31 1000 47 L1000 100 H0 Z" />
+        <path class="snow-bank-near" d="M0 63 C85 54 145 70 225 61 S360 45 450 58 S610 72 700 55 S825 59 900 48 S965 55 1000 54 L1000 100 H0 Z" />
+      </svg>
     </div>
 
     <main class="preview-shell">
