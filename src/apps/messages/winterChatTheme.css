@@ -58,8 +58,9 @@
   position: relative;
   isolation: isolate;
   overflow: visible;
-  border-color: rgba(255,255,255,.95) !important;
-  box-shadow: 0 8px 24px var(--winter-shadow), inset 0 0 16px rgba(255,255,255,.7) !important;
+  border-color: rgba(94,157,184,.36) !important;
+  border-radius: 17px 17px 17px 4px !important;
+  box-shadow: 0 5px 14px rgba(87,139,163,.12), inset 0 1px 0 rgba(255,255,255,.96) !important;
 }
 
 .winter-chat-theme .user-bubble.bubble-fresh,
@@ -86,11 +87,11 @@
   right: 7%;
   bottom: -1px;
   left: 7%;
-  height: 14px;
+  height: 8px;
   background: rgba(91,151,178,.2);
   clip-path: polygon(0 24%, 9% 43%, 17% 11%, 28% 55%, 39% 20%, 50% 48%, 62% 8%, 75% 45%, 87% 15%, 100% 38%, 100% 100%, 0 100%);
   content: '';
-  opacity: .78;
+  opacity: .48;
   pointer-events: none;
 }
 
@@ -101,6 +102,7 @@
 
 .winter-chat-theme .user-bubble {
   background: linear-gradient(180deg, rgba(224,244,250,.96) 0%, rgba(191,223,235,.94) 46%, rgba(136,191,213,.95) 100%) !important;
+  border-radius: 17px 17px 4px 17px !important;
   color: #244d64 !important;
 }
 
@@ -127,34 +129,72 @@
 .winter-chat-theme .winter-input-more-btn,
 .winter-chat-theme .chat-send-btn,
 .winter-chat-theme .chat-respond-btn {
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: 1.25rem 1.25rem !important;
+  position: relative;
+}
+
+.winter-chat-theme .chat-input-sparkle-btn,
+.winter-chat-theme .winter-input-more-btn,
+.winter-chat-theme .chat-send-btn {
+  display: grid !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  flex: none !important;
+  place-items: center;
+  padding: .5rem !important;
+  background-image: none !important;
 }
 
 .winter-chat-theme .chat-input-sparkle-btn {
-  background-image: var(--winter-menu-icon) !important;
+  overflow: hidden;
 }
 
-.winter-chat-theme .winter-input-more-btn {
-  background-image: var(--winter-more-icon) !important;
+.winter-chat-theme .chat-input-sparkle-btn::after,
+.winter-chat-theme .winter-input-more-btn::after,
+.winter-chat-theme .chat-send-btn::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  content: '';
+  pointer-events: none;
 }
 
-.winter-chat-theme .chat-send-btn {
-  background-image: var(--winter-send-icon) !important;
+.winter-chat-theme .chat-input-sparkle-btn::after {
+  background-image: var(--winter-menu-icon);
 }
 
 .winter-chat-theme .chat-respond-btn {
-  background-image: var(--winter-respond-icon) !important;
-  background-position: .65rem center !important;
-  background-size: 1.15rem 1.15rem !important;
-  padding-left: 2.1rem !important;
+  background-image: none !important;
+}
+
+.winter-chat-theme .winter-input-more-btn::after {
+  background-image: var(--winter-more-icon);
+}
+
+.winter-chat-theme .chat-send-btn::after {
+  background-image: var(--winter-send-icon);
+}
+
+.winter-chat-theme .chat-respond-btn::after {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: .875rem;
+  width: 1rem;
+  height: 1rem;
+  background: var(--winter-respond-icon) center / 100% 100% no-repeat;
+  content: '';
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .winter-chat-theme .chat-input-sparkle-btn svg,
 .winter-chat-theme .winter-input-more-btn svg,
 .winter-chat-theme .chat-send-btn svg,
-.winter-chat-theme .chat-respond-btn svg { display: none; }
+.winter-chat-theme .chat-respond-btn svg { visibility: hidden; }
 
 .winter-hat-overlay {
   display: none;
@@ -164,11 +204,12 @@
   display: block;
   position: absolute;
   z-index: 4;
-  top: -.18rem;
-  right: .05rem;
-  width: 2.9rem;
-  height: 2.2rem;
-  transform: rotate(12deg);
+  top: -.5rem;
+  right: -.18rem;
+  width: 2.8rem;
+  height: 2.5rem;
+  object-fit: contain;
+  transform: rotate(-8deg);
   transform-origin: 75% 85%;
   filter: drop-shadow(0 3px 3px rgba(77, 105, 145, .2));
 }
@@ -180,7 +221,7 @@
   bottom: calc(env(safe-area-inset-bottom, 0px) + 4.35rem);
   left: 1.8rem;
   display: none;
-  height: 5rem;
+  height: 5.2rem;
   pointer-events: none;
 }
 
@@ -191,8 +232,15 @@
   filter: drop-shadow(0 5px 4px rgba(74, 111, 147, .14));
 }
 
-.winter-bottom-scene .winter-house { left: 0; width: 5.8rem; opacity: .36; }
-.winter-bottom-scene .winter-fence { right: 0; width: 8.5rem; opacity: .27; }
+.winter-bottom-scene .winter-house-fence {
+  bottom: 0;
+  left: .1rem;
+  width: 8rem;
+  height: 5.2rem;
+  object-fit: contain;
+  object-position: left bottom;
+  opacity: .42;
+}
 .winter-chat-theme .winter-bottom-scene { display: block; }
 
 .winter-chat-theme .chat-respond-btn,

@@ -16,7 +16,7 @@ import ChatHeaderWeatherAmbience from './ChatHeaderWeatherAmbience';
 import MoodBubble from '../mood/MoodBubble';
 import HeartlinePanel from '../heartline/HeartlinePanel';
 
-const WINTER_HAT_ASSET = `${import.meta.env.BASE_URL}winter-assets/winter-hat.svg`;
+const WINTER_HAT_ASSET = `${import.meta.env.BASE_URL}winter-assets/winter-hat.png`;
 
 export const ChatHeaderBar = ({
   character,
