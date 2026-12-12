@@ -102,8 +102,17 @@ const GlobalSnowEffect = () => {
       <div className="global-snow__layer global-snow__layer--near">
         {particles.near.map((particle) => <SnowParticle key={particle.id} particle={particle} />)}
       </div>
-      <div className="global-snow__ground global-snow__ground--far" />
-      <div className="global-snow__ground global-snow__ground--near" />
+      <svg className="global-snow__ground" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="global-snow-bank" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="0.6" stopColor="#edf5fb" />
+            <stop offset="1" stopColor="#dbe9f2" />
+          </linearGradient>
+        </defs>
+        <path className="global-snow__bank global-snow__bank--far" d="M0 56 C95 37 150 63 250 48 S410 33 510 51 S675 39 770 49 S900 31 1000 47 L1000 100 H0 Z" />
+        <path className="global-snow__bank global-snow__bank--near" d="M0 63 C85 54 145 70 225 61 S360 45 450 58 S610 72 700 55 S825 59 900 48 S965 55 1000 54 L1000 100 H0 Z" />
+      </svg>
     </div>
   );
 };
