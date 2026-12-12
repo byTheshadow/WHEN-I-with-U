@@ -1,4 +1,4 @@
-.rift-modal-layer{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.rift-modal-layer{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-y:auto;overscroll-behavior:contain}
 .rift-modal-backdrop{position:absolute;inset:0;background:var(--modal-overlay,color-mix(in srgb,var(--bg-main) 72%,transparent));backdrop-filter:blur(12px)}
 .rift-modal-panel{--rift-ink:var(--text-main);--rift-muted:var(--text-sub);--rift-rule:var(--card-border);--rift-amber:var(--accent-color);position:relative;z-index:1;display:flex;flex-direction:column;width:min(400px,100%);max-height:calc(100dvh - 24px);min-height:0;overflow:hidden;border:1px solid var(--modal-border,var(--card-border));border-radius:28px;background:var(--modal-bg,var(--card-bg-gradient));box-shadow:var(--modal-shadow,0 24px 70px rgba(0,0,0,.35));color:var(--text-main)}
 .rift-modal-panel.is-wide{width:min(540px,100%)}
@@ -24,5 +24,18 @@
 .rift-modal-panel .rift-settings-status{color:var(--text-sub)}
 .rift-modal-footer .rift-settings-close{width:100%;margin:0}
 .rift-modal-panel .rift-danger-button:hover{background:var(--control-soft-bg);border-color:var(--text-sub)}
+.rift-access-hint{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;margin:0 0 16px;border:1px solid var(--card-border);border-radius:16px;background:var(--control-soft-bg)}
+.rift-access-hint-icon{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--text-muted);color:var(--card-bg);font-size:13px;font-weight:800}
+.rift-access-hint strong{display:block;font-size:13px;line-height:1.35;color:var(--text-main)}
+.rift-access-hint p{margin:4px 0 0;color:var(--text-sub);font-size:12px;line-height:1.55}
+.rift-access-hint.is-blocked{border-color:color-mix(in srgb,var(--accent-color) 36%,var(--card-border));background:color-mix(in srgb,var(--accent-color) 8%,var(--control-soft-bg))}
+.rift-access-hint.is-blocked .rift-access-hint-icon{background:var(--accent-color);color:var(--accent-foreground)}
+.rift-access-hint.is-ready .rift-access-hint-icon{background:var(--accent-color);color:var(--accent-foreground)}
+.rift-gate-roster{display:grid;gap:10px}
+.rift-modal-panel .rift-gate-chat,.rift-modal-panel .rift-setting-chat{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:60px;padding:11px 12px;border:1px solid var(--card-border);border-radius:16px;cursor:pointer}
+.rift-modal-panel .rift-gate-chat > span:nth-child(2),.rift-modal-panel .rift-setting-chat > span:nth-child(2){display:flex;min-width:0;flex-direction:column;gap:3px}
+.rift-modal-panel .rift-gate-chat strong,.rift-modal-panel .rift-setting-chat strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.rift-modal-panel .rift-gate-chat small,.rift-modal-panel .rift-setting-chat small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.rift-gate-check{white-space:nowrap;border:1px solid var(--card-border);border-radius:999px;padding:4px 8px;font-size:10px}
 @media(max-width:600px){.rift-modal-panel.is-wide .rift-modal-footer{align-items:stretch;flex-direction:column}.rift-modal-panel.is-wide .rift-modal-footer .rift-primary-button{width:100%}}
-@media(max-width:430px){.rift-modal-layer{padding:0}.rift-modal-panel,.rift-modal-panel.is-wide{width:100%;height:100dvh;max-height:100dvh;border-radius:0}.rift-modal-header{padding:20px 20px 14px}.rift-modal-body{padding:16px 20px}.rift-modal-footer{padding:14px 20px max(18px,env(safe-area-inset-bottom))}}
+@media(max-width:430px){.rift-modal-layer{align-items:flex-start;padding:0}.rift-modal-panel,.rift-modal-panel.is-wide{width:100%;height:auto;min-height:100dvh;max-height:none;border-radius:0}.rift-modal-header{padding:20px 20px 14px}.rift-modal-body{padding:16px 20px}.rift-modal-footer{padding:14px 20px max(18px,env(safe-area-inset-bottom))}}

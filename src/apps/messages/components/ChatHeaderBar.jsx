@@ -14,6 +14,7 @@ import {
 import { subscribeSummaryStatus } from '../../../services/aiService';
 import ChatHeaderWeatherAmbience from './ChatHeaderWeatherAmbience';
 import MoodBubble from '../mood/MoodBubble';
+import HeartlinePanel from '../heartline/HeartlinePanel';
 
 export const ChatHeaderBar = ({
   character,
@@ -37,21 +38,22 @@ export const ChatHeaderBar = ({
   const [captionStage, setCaptionStage] = useState('idle');
   const [captionDraft, setCaptionDraft] = useState('');
 
-  // 展开卡片中部（简介/总结 <-> 天气氛围）左右滑动的两页，做法跟首页
+  // 展开卡片中部（简介/总结 <-> 天气氛围 <-> Heartline）左右滑动的三页，做法跟首页
   // 应用区的 AppSwiper 一样：横向 scroll-snap + 底部圆点，不引入额外的
   // 手势库。
   const [detailPage, setDetailPage] = useState(0);
   const detailScrollerRef = useRef(null);
   const isProgrammaticDetailScroll = useRef(false);
 
-  // 两页内容天然高矮不一样（简介/总结页矮，天气氛围页高）。横向
-  // scroll-snap 的两个子项默认按"最高的那个"撑开整行高度，结果矮的
-  // 那页下面会空出一大块。这里用 ResizeObserver 分别量出两页各自
+  // 三页内容天然高矮不一样（简介/总结页矮，天气氛围页高）。横向
+  // scroll-snap 的子项默认按"最高的那个"撑开整行高度，结果矮的
+  // 那页下面会空出一大块。这里用 ResizeObserver 分别量出三页各自
   // 的真实高度，外层容器只跟着"当前显示的是哪一页"来定高，不显示
   // 的那一页多出来的高度会被 overflow-hidden 裁掉，不影响布局。
   const detailPage0Ref = useRef(null);
   const detailPage1Ref = useRef(null);
-  const [detailPageHeights, setDetailPageHeights] = useState({ 0: null, 1: null });
+  const detailPage2Ref = useRef(null);
+  const [detailPageHeights, setDetailPageHeights] = useState({ 0: null, 1: null, 2: null });
 
   useEffect(() => {
     if (!isExpanded || typeof ResizeObserver === 'undefined') return undefined;
@@ -59,6 +61,7 @@ export const ChatHeaderBar = ({
     const targets = [
       { index: 0, node: detailPage0Ref.current },
       { index: 1, node: detailPage1Ref.current },
+      { index: 2, node: detailPage2Ref.current },
     ].filter((item) => item.node);
 
     if (targets.length === 0) return undefined;
@@ -472,11 +475,19 @@ export const ChatHeaderBar = ({
                 <div ref={detailPage1Ref} className="w-full shrink-0 snap-start pl-0.5">
                   <ChatHeaderWeatherAmbience active={isExpanded && detailPage === 1} />
                 </div>
+
+                <div ref={detailPage2Ref} className="w-full shrink-0 snap-start pl-0.5">
+                  <HeartlinePanel
+                    chatId={chat.id}
+                    character={character}
+                    active={isExpanded && detailPage === 2}
+                  />
+                </div>
               </div>
             </div>
 
             <div className="mt-2 flex items-center justify-center gap-1.5">
-              {[0, 1].map((pageIndex) => (
+              {[0, 1, 2].map((pageIndex) => (
                 <button
                   key={pageIndex}
                   type="button"

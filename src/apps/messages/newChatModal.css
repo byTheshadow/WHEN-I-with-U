@@ -1,0 +1,47 @@
+.new-chat-modal-layer {
+  --new-chat-safe-top: max(1rem, env(safe-area-inset-top));
+  --new-chat-safe-bottom: max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  isolation: isolate;
+}
+
+.new-chat-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--modal-overlay, color-mix(in srgb, var(--bg-main) 72%, transparent));
+  backdrop-filter: blur(10px);
+}
+
+.new-chat-modal-panel {
+  position: relative;
+  z-index: 1;
+  max-height: calc(100dvh - var(--new-chat-safe-top) - var(--new-chat-safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.new-chat-modal-panel button,
+.new-chat-modal-panel select,
+.new-chat-modal-panel input {
+  min-height: 44px;
+}
+
+@media (max-width: 600px) {
+  .new-chat-modal-layer {
+    align-items: flex-start;
+    padding: var(--new-chat-safe-top) 1rem var(--new-chat-safe-bottom);
+  }
+
+  .new-chat-modal-panel {
+    margin: 0 auto;
+    border-radius: 1.5rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .new-chat-modal-panel {
+    padding: 1.25rem;
+  }
+}
