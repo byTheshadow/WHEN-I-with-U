@@ -57,6 +57,7 @@ export const HUB_APPS = [
   { id: 'imaginarium', en: 'Imaginarium', zh: '幻想沙龙', ko: '환상 살롱', sub: 'Virtual Salon', icon: 'Sparkles', group: 'story', badge: null, status: null },
   { id: 'fiction', en: 'Fiction', zh: '互动文游', ko: '인터랙티브 소설', sub: 'Story Shelf', icon: 'BookMarked', group: 'story', badge: null, status: null },
   { id: 'shared-world', en: 'Shared World', zh: '共享世界', ko: '공유 세계', sub: 'Booklets', icon: 'Globe', group: 'story', badge: null, status: null },
+  { id: 'rift', en: 'World Rift', zh: '世界裂缝', ko: null, sub: 'Cross-room Signals', icon: 'Radio', group: 'story', badge: null, status: null },
   { id: 'margin-notes', en: 'The Margin Notes', zh: '页边注', ko: null, sub: 'A shared reading room', icon: 'BookOpen', group: 'story', badge: null, status: null },
   { id: 'imagestudio', en: 'Studio', zh: '生图室', ko: '이미지 스튜디오', sub: 'Image Studio', icon: 'Palette', group: 'story', badge: null, status: null },
    { id: 'layoutstudio', en: 'Retouch', zh: '修图室', ko: '사진 편집실', sub: 'Layout Studio', icon: 'Wand2', group: 'story', badge: null, status: null },
