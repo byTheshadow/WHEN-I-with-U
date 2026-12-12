@@ -77,6 +77,7 @@ export const ChatSettingsModal = ({
   onUpdatedUserPersona,
   onTogglePinTopToolbar,
   onToggleHeartbeatEffect,
+  onToggleWinterTheme,
   onOpenWorkAssistantSettings,
   fontStatus,
 }) => {
@@ -310,6 +311,16 @@ export const ChatSettingsModal = ({
   const [heartbeatEffectEnabled, setHeartbeatEffectEnabled] = useState(
     chat?.heartbeatEffectEnabled ?? false
   );
+
+  const [winterThemeEnabled, setWinterThemeEnabled] = useState(
+    chat?.winterThemeEnabled === true,
+  );
+
+  const handleToggleWinterTheme = () => {
+    const nextValue = !winterThemeEnabled;
+    setWinterThemeEnabled(nextValue);
+    onToggleWinterTheme?.(nextValue);
+  };
 
   const handleToggleHeartbeatEffectChange = (nextValue) => {
     setHeartbeatEffectEnabled(nextValue);
@@ -1748,6 +1759,30 @@ const handleToggleLocation = async () => {
         </div>
         <div data-settings-group="appearance">
         <div data-settings-anchor="appearance" className="scroll-mt-3" aria-hidden="true" />
+
+        <div className="space-y-2.5 rounded-2xl border p-3" style={{
+          background: 'linear-gradient(135deg, color-mix(in srgb, #dfe8f1 50%, var(--control-soft-bg)), var(--control-soft-bg))',
+          borderColor: winterThemeEnabled ? 'rgba(156, 195, 234, .65)' : 'var(--card-border)',
+        }}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl" style={{
+                background: winterThemeEnabled ? '#d5e8f5' : 'var(--control-soft-bg)',
+                color: winterThemeEnabled ? '#5d7694' : 'var(--text-sub)',
+              }}>
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold">冬季冰晶样式</span>
+                <span className="mt-0.5 block text-[10px] leading-relaxed opacity-60">先应用气泡和组件材质，贴纸稍后添加</span>
+              </span>
+            </div>
+            <button type="button" role="switch" aria-checked={winterThemeEnabled} aria-label="切换当前聊天窗冬季冰晶样式" onClick={handleToggleWinterTheme} className="relative h-7 w-12 shrink-0 rounded-full" style={{ background: winterThemeEnabled ? '#9cc3ea' : 'var(--divider)' }}>
+              <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform" style={{ transform: winterThemeEnabled ? 'translateX(20px)' : 'translateX(0)' }} />
+            </button>
+          </div>
+          <div className="flex items-center justify-between text-[10px] opacity-55"><span>{winterThemeEnabled ? '已开启 · 仅当前聊天' : '默认关闭'}</span><span>STICKERS LATER</span></div>
+        </div>
 
         {/* 背景壁纸配置 */}
         <div

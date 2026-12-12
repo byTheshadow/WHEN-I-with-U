@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="雪花加号">
+  <circle cx="24" cy="24" r="17" fill="#edf8fc" stroke="#7eafd0" stroke-width="2"/>
+  <path d="M24 13v22M14.5 18.5l19 11M33.5 18.5l-19 11" fill="none" stroke="#7eafd0" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M24 9v5M24 34v5" stroke="#a4c8df" stroke-width="2" stroke-linecap="round"/>
+  <path d="M36 36h7M39.5 32.5v7" stroke="#df9cab" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
