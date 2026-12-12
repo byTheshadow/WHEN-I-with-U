@@ -93,9 +93,24 @@ const RiftEmptyState = ({ title, detail, actionLabel, onAction, busy = false }) 
 const RiftAccessGate = ({ participants, onToggle, onEnter, onClose, isEntering, status, loading = false }) => {
   const enabledCount = participants.filter((person) => person.enabled).length;
   const canEnter = enabledCount >= 3 && !isEntering && !loading;
+  const accessHint = loading
+    ? { tone: 'loading', title: '正在检查可用聊天框', detail: '读取完成后会告诉你还需要多少个聊天框。' }
+    : enabledCount < 3
+      ? {
+        tone: 'blocked',
+        title: '暂时不能进入世界裂缝',
+        detail: participants.length < 3
+          ? `目前只有 ${participants.length} 个可用聊天框，至少需要 3 个。请先创建更多聊天框。`
+          : `目前已选择 ${enabledCount} 个聊天框，还需要选择 ${3 - enabledCount} 个。`,
+      }
+      : { tone: 'ready', title: '已满足进入条件', detail: '至少 3 个准入聊天框会被提炼为裂缝信号。' };
   return (
     <RiftModal titleId="rift-access-gate-title" title="先选择谁能进入这道裂缝" eyebrow="ACCESS CONTROL / BEFORE ENTRY" onClose={onClose} wide footer={!loading && <><span>{enabledCount} / {participants.length} 个聊天框已选择</span><button className="rift-primary-button" type="button" disabled={!canEnter} onClick={onEnter}>{isEntering ? '正在打开裂缝' : '进入世界裂缝'}</button></>}>
-      <p className="rift-gate-intro">只有你准入的聊天框会被提炼。至少选择 3 个聊天框后，才能生成真实的裂缝内容。</p>
+      <div className={`rift-access-hint is-${accessHint.tone}`} role="status">
+        <span className="rift-access-hint-icon" aria-hidden="true">{accessHint.tone === 'ready' ? '✓' : '!'}</span>
+        <div><strong>{accessHint.title}</strong><p>{accessHint.detail}</p></div>
+      </div>
+      <p className="rift-gate-intro">只有你准入的聊天框会被提炼。你可以随时调整名单，世界裂缝不会读取未准入聊天框。</p>
       <div className="rift-gate-roster">
         {loading ? <RiftEmptyState title="正在读取准入名单" detail="请稍候。" /> : participants.length ? participants.map((person) => (
           <label className={`rift-gate-chat ${person.enabled ? 'is-selected' : ''}`} key={person.chatId}>

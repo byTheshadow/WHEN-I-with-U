@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Sparkles, ShieldCheck, Briefcase, UserPlus, ChevronRight } from 'lucide-react';
 import db from '../../db';
 import { getOrCreateWorkAssistantCharacter } from './work/workAssistantService';
+import './newChatModal.css';
 
 export const NewChatModal = ({ onClose, onCreated, onCreateNewCharacter, hasPendingFriends = false, onOpenFriends }) => {
   const [characters, setCharacters] = useState([]);
@@ -112,9 +113,10 @@ export const NewChatModal = ({ onClose, onCreated, onCreateNewCharacter, hasPend
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in-up">
+    <div className="new-chat-modal-layer fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in-up">
+      <div className="new-chat-modal-backdrop" onClick={onClose} aria-hidden="true" />
       <div
-        className="w-full max-w-sm rounded-[2rem] p-6 space-y-4 text-left text-xs"
+        className="new-chat-modal-panel w-full max-w-sm rounded-[2rem] p-6 space-y-4 text-left text-xs"
         style={{
           background: 'var(--card-bg-gradient)',
           border: '1px solid var(--card-border)',

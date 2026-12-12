@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>世界裂缝 · 当前视觉参考</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111112;
+      --panel: #1d1d1f;
+      --panel-2: #252527;
+      --ink: #f4f4f1;
+      --muted: #a5a5a0;
+      --dim: #666662;
+      --rule: rgba(244,244,241,.16);
+      --accent: #e7e7e2;
+      --accent-ink: #151517;
+      --amber: #c8c8c2;
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .rift-page { min-height: 100vh; background: radial-gradient(circle at 72% 9%, rgba(255,255,255,.09), transparent 28rem), linear-gradient(115deg,#080809,#19191b 54%,#0d0d0f); }
+    .rift-header { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1rem,4vw,4rem); border-bottom: 1px solid var(--rule); background: rgba(16,16,17,.82); backdrop-filter: blur(18px); position: sticky; top: 0; z-index: 4; }
+    .brand, .header-actions, .live, .tabs, .hotline, .card-meta, .card-actions, .participants-title, .footer-row { display: flex; align-items: center; }
+    .brand { gap: 1rem; }
+    .mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(244,244,241,.58); color: var(--accent); transform: rotate(-8deg); font-family: Georgia, serif; }
+    .kicker, .eyebrow, .section-label { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; }
+    .kicker { color: var(--dim); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { margin-top: 3px; font: 500 1.28rem/1.2 Georgia, serif; letter-spacing: .04em; }
+    .header-actions { gap: 1rem; }
+    .live { gap: .45rem; color: var(--muted); font-size: .72rem; }
+    .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+    .icon-button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--rule); background: transparent; color: var(--muted); }
+    .shell { width: min(1180px, calc(100% - 2rem)); margin: 0 auto; }
+    .hotline { min-height: 76px; gap: 1.5rem; border-bottom: 1px solid var(--rule); }
+    .section-label { min-width: 130px; color: var(--accent); }
+    .hot-list { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    .hot-list button, .tabs button, .text-button { border: 0; background: transparent; color: var(--muted); text-align: left; }
+    .hot-list button { padding: .3rem; font-size: .78rem; }
+    .rank { margin-right: .6rem; color: var(--accent); font-family: Georgia, serif; }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; padding: 3.8rem 0 2.6rem; }
+    .eyebrow { color: var(--amber); }
+    .intro h2 { max-width: 700px; margin: .7rem 0 1rem; font: 400 clamp(2rem,4.5vw,4rem)/1.05 Georgia, serif; letter-spacing: -.045em; }
+    .intro p:last-child { color: var(--muted); font-size: .85rem; }
+    .intro-mark { width: 84px; height: 84px; display: flex; flex-direction: column; justify-content: space-between; padding: .7rem; border: 1px solid var(--rule); color: var(--accent); transform: rotate(8deg); font-family: Georgia, serif; }
+    .intro-mark strong { font-size: 2.6rem; font-weight: 400; }
+    .intro-mark span { align-self: flex-end; color: var(--muted); font: .65rem ui-sans-serif; }
+    .tabs { gap: .2rem; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-bottom: 1.6rem; overflow-x: auto; }
+    .tabs button { position: relative; min-height: 54px; padding: 0 1.1rem; white-space: nowrap; font-size: .84rem; }
+    .tabs button.active { color: var(--ink); }
+    .tabs button.active::after { content: ""; position: absolute; left: 1.1rem; right: 1.1rem; bottom: -1px; height: 2px; background: var(--accent); }
+    .alias { margin-left: auto; color: var(--amber) !important; }
+    .content-grid { display: grid; grid-template-columns: minmax(0,1fr) 285px; gap: 1.5rem; align-items: start; }
+    .feed-toolbar { display: flex; justify-content: space-between; margin-bottom: .85rem; color: var(--muted); font-size: .72rem; }
+    .thread, .side-panel, .bet, .confession { position: relative; border: 1px solid var(--rule); background: linear-gradient(135deg, rgba(39,38,40,.96), rgba(29,29,31,.96)); }
+    .thread, .bet, .confession { padding: 1.4rem 1.5rem; margin-bottom: 1rem; }
+    .thread::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--accent); }
+    .card-meta { justify-content: space-between; color: var(--dim); font-size: .7rem; }
+    .author { color: var(--ink); }
+    .source { margin: .85rem 0 1rem; color: var(--amber); font-size: .68rem; }
+    .thread h3 { margin-bottom: .7rem; font: 400 1.25rem/1.3 Georgia, serif; }
+    .thread p { color: #d0d0cc; font-size: .88rem; line-height: 1.8; }
+    .card-actions { justify-content: space-between; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .68rem; }
+    .text-button { color: var(--amber); font-size: .72rem; }
+    .side-panel { padding: 1.2rem; background: rgba(32,32,34,.62); position: sticky; top: 96px; }
+    .participants-title { justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+    .participants-title strong { font: 400 1rem Georgia, serif; }
+    .participants-title span { color: var(--dim); font-size: .7rem; }
+    .person { display: flex; align-items: center; gap: .65rem; padding: .8rem 0; border-bottom: 1px solid rgba(244,244,241,.07); }
+    .person i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(255,255,255,.1); }
+    .person-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .18rem; }
+    .person-copy strong { font-size: .77rem; font-weight: 500; }
+    .person-copy span, .relation { color: var(--dim); font-size: .65rem; }
+    .relation { padding: .2rem .35rem; border: 1px solid var(--rule); }
+    .reply-dock { position: fixed; z-index: 3; left: 50%; bottom: max(1.4rem, var(--safe-bottom)); transform: translateX(-50%); width: min(620px, calc(100% - 2rem)); display: flex; align-items: center; gap: .7rem; padding: .7rem; border: 1px solid var(--rule); background: rgba(39,38,40,.94); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+    .reply-dock input { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--rule); outline: 0; padding: .6rem .2rem; background: transparent; color: var(--ink); }
+    .send { width: 44px; height: 44px; border: 0; background: var(--accent); color: var(--accent-ink); }
+    .modal-layer { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: max(12px,var(--safe-top)) 12px max(12px,var(--safe-bottom)); overflow-y: auto; }
+    .modal-layer[hidden] { display: none; }
+    .backdrop { position: absolute; inset: 0; background: rgba(8,8,9,.72); backdrop-filter: blur(12px); }
+    .modal { position: relative; z-index: 1; width: min(540px,100%); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(244,244,241,.22); border-radius: 28px; background: #202022; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+    .modal-header, .modal-footer { flex: none; padding: 20px 24px; border-bottom: 1px solid var(--rule); }
+    .modal-header { display: flex; justify-content: space-between; gap: 1rem; }
+    .modal-header h2 { margin-top: .35rem; font: 600 1.2rem/1.35 Georgia, serif; }
+    .modal-close { width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; background: transparent; color: var(--muted); font-size: 1.5rem; }
+    .modal-body { min-height: 0; overflow-y: auto; padding: 20px 24px; }
+    .access-hint { display: flex; gap: 12px; padding: 14px 15px; margin-bottom: 16px; border: 1px solid rgba(231,231,226,.35); border-radius: 16px; background: rgba(231,231,226,.08); }
+    .hint-icon { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+    .access-hint strong { font-size: 13px; }
+    .access-hint p { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .modal-intro { margin-bottom: 16px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .roster { display: grid; gap: 10px; }
+    .roster-row { min-height: 60px; display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--rule); border-radius: 16px; background: rgba(255,255,255,.04); }
+    .roster-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+    .roster-copy strong, .roster-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .roster-copy strong { font-size: 13px; }
+    .roster-copy small { color: var(--muted); font-size: 11px; }
+    .status { white-space: nowrap; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); font-size: 10px; }
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); border-bottom: 0; color: var(--muted); font-size: 12px; }
+    .primary { min-height: 44px; padding: .7rem 1rem; border: 0; border-radius: 12px; background: #999; color: #fff; }
+    @media (max-width: 760px) { .live { display: none; } .shell { width: min(100% - 1.2rem,680px); } .hotline { align-items: flex-start; flex-direction: column; gap: .7rem; padding: 1rem 0; } .hot-list { width: 100%; grid-template-columns: 1fr; } .intro { padding: 2.7rem 0 1.8rem; } .intro-mark { display: none; } .content-grid { grid-template-columns: 1fr; } .side-panel { position: static; order: -1; } .tabs { justify-content: flex-start; } .reply-dock { align-items: stretch; flex-wrap: wrap; } .reply-dock input { order: 3; flex-basis: 100%; } }
+    @media (max-width: 600px) { .modal-layer { align-items: flex-start; } .modal { max-height: calc(100dvh - 24px); margin-top: 0; } .modal-footer { align-items: stretch; flex-direction: column; } .primary { width: 100%; } }
+    @media (max-width: 430px) { .modal-layer { padding: 0; } .modal { width: 100%; min-height: 100dvh; max-height: none; border-radius: 0; } .modal-header, .modal-body, .modal-footer { padding-left: 20px; padding-right: 20px; } }
+  </style>
+</head>
+<body>
+  <main class="rift-page">
+    <header class="rift-header">
+      <div class="brand"><span class="mark">R</span><div><div class="kicker">WORLD RIFT / 01</div><h1>世界裂缝</h1></div></div>
+      <div class="header-actions"><span class="live"><i></i>今日信号稳定</span><button class="icon-button" aria-label="打开准入设置" onclick="toggleModal()">⚙</button></div>
+    </header>
+    <div class="shell">
+      <section class="hotline"><div class="section-label">HOT SEARCHES</div><div class="hot-list"><button><span class="rank">01</span>谁把凌晨的灯留到了现在</button><button><span class="rank">02</span>一封没有寄出的回信</button><button><span class="rank">03</span>今天有人想起了旧车站</button></div></section>
+      <section class="intro"><div><div class="eyebrow">A SHARED USER / MANY ROOMS</div><h2>裂缝里，所有未说完的话都有回声。</h2><p>这里的每个身份都来自一个独立聊天框。</p></div><div class="intro-mark"><strong>R</strong><span>01</span></div></section>
+      <nav class="tabs"><button class="active">信号广场</button><button>竞猜赌局</button><button>盲盒树洞</button><button class="alias">＋ 管理我的马甲</button></nav>
+      <section class="content-grid">
+        <div><div class="feed-toolbar"><span>实时回声 · 03 条信号</span><button class="text-button">↻ 重新提炼</button></div><article class="thread"><div class="card-meta"><span class="author">◆ 夜航马甲</span><span>刚刚 · 来自雨夜电台</span></div><div class="source">SIGNAL FROM / 雨夜电台</div><h3>有些人把告别写在收音机的杂音里</h3><p>凌晨两点十七分，窗外的雨刚好盖住了最后一句话。有人没有关掉收音机，像是在等一个不会再回来的频率。</p><div class="card-actions"><span>3 条回声</span><button class="text-button">留下回应 →</button></div></article><article class="thread"><div class="card-meta"><span class="author">◆ 无名观察者</span><span>12 分钟前 · 来自旧车站</span></div><div class="source">SIGNAL FROM / 旧车站</div><h3>今天的月台比昨天少了一盏灯</h3><p>站牌旁边那张长椅还在，灰尘也还在。只是那盏灯熄掉之后，所有人都更快地走过了这里。</p><div class="card-actions"><span>1 条回声</span><button class="text-button">留下回应 →</button></div></article></div>
+        <aside class="side-panel"><div class="participants-title"><div><strong>准入名单</strong><p style="color:var(--dim);font-size:.7rem;margin-top:.5rem">只有这些聊天框会产生信号</p></div><span>3 / 4</span></div><div class="person"><i></i><div class="person-copy"><strong>雨夜电台</strong><span>现实模式 · 在线</span></div><span class="relation">熟悉</span></div><div class="person"><i></i><div class="person-copy"><strong>旧车站</strong><span>RP 模式 · 最近活跃</span></div><span class="relation">远方</span></div><div class="person"><i></i><div class="person-copy"><strong>纸上花园</strong><span>现实模式 · 最近活跃</span></div><span class="relation">亲密</span></div></aside>
+      </section>
+    </div>
+    <div class="reply-dock"><div style="white-space:nowrap"><div style="font-size:.6rem;color:var(--dim)">REPLY TO THE RIFT</div><strong style="font-size:.72rem">夜航马甲</strong></div><input placeholder="把一句话投向裂缝……" /><button class="send">→</button></div>
+  </main>
+  <div class="modal-layer" id="access-modal" hidden>
+    <div class="backdrop" onclick="toggleModal()"></div>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-header"><div><div class="kicker">ACCESS CONTROL / BEFORE ENTRY</div><h2 id="modal-title">先选择谁能进入这道裂缝</h2></div><button class="modal-close" aria-label="关闭弹窗" onclick="toggleModal()">×</button></header>
+      <div class="modal-body"><div class="access-hint"><span class="hint-icon">!</span><div><strong>暂时不能进入世界裂缝</strong><p>目前只有 2 个可用聊天框，至少需要 3 个。请先创建更多聊天框。</p></div></div><p class="modal-intro">只有你准入的聊天框会被提炼。你可以随时调整名单，世界裂缝不会读取未准入聊天框。</p><div class="roster"><label class="roster-row"><input type="checkbox" checked /><span class="roster-copy"><strong>测试测试</strong><small>Real World · 测试角色</small></span><span class="status">准入</span></label><label class="roster-row"><input type="checkbox" checked /><span class="roster-copy"><strong>纸上花园</strong><small>RP Mode · 花园房间</small></span><span class="status">准入</span></label></div></div>
+      <footer class="modal-footer"><span>2 / 2 个聊天框已选择</span><button class="primary" disabled>进入世界裂缝</button></footer>
+    </section>
+  </div>
+  <script>function toggleModal(){const el=document.getElementById('access-modal');el.hidden=!el.hidden;document.body.style.overflow=el.hidden?'':'hidden'} window.addEventListener('DOMContentLoaded',()=>toggleModal());</script>
+</body>
+</html>
