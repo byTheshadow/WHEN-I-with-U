@@ -38,6 +38,18 @@ export const ACTION_TYPES = {
 
 const str = (value) => String(value ?? '').trim();
 
+const actionTextKey = (value) => {
+  const source = str(value).toLowerCase();
+  let hash = 2166136261;
+
+  for (let index = 0; index < source.length; index += 1) {
+    hash ^= source.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return (hash >>> 0).toString(36);
+};
+
 // 节点正文是唯一允许回传给模型的剧情文本。思维链单独存放在
 // node.thinkingText；这里再做一次兜底清洗，防止旧数据或手动编辑把
 // <think> / [THINK] 块混进正文后被带入下一轮上下文。
@@ -65,7 +77,7 @@ export const buildActionKey = (action) => {
     case ACTION_TYPES.FREE:
       return `free:${str(action.text).toLowerCase().slice(0, 80)}`;
     case ACTION_TYPES.GUIDE:
-      return `guide:${str(action.text).toLowerCase().slice(0, 80)}`;
+      return `guide:${actionTextKey(action.text)}`;
     case ACTION_TYPES.NEXT_CHAPTER:
       return 'next';
     case ACTION_TYPES.CONTINUE:
@@ -379,9 +391,10 @@ const planHistoryWindow = (pathNodes, compactions = []) => {
 
 // ---------------- 前情 ----------------
 
-const buildHistoryBlock = (pathNodes, compactions = []) => {
+const buildHistoryBlock = (pathNodes, compactions = [], mode = 'choice') => {
   const nodes = Array.isArray(pathNodes) ? pathNodes : [];
   const total = nodes.length;
+  const unit = mode === 'novel' ? '节' : '段';
 
   if (total === 0) return '';
 
@@ -392,8 +405,8 @@ const buildHistoryBlock = (pathNodes, compactions = []) => {
     const summaryBlock = blocks
       .map((block) => {
         const label = block.kind === 'compaction'
-          ? `【阶段总览 ${block.from}-${block.to} 段】`
-          : `【第 ${block.from}-${block.to} 段总结】`;
+          ? `【阶段总览 ${block.from}-${block.to} ${unit}】`
+          : `【第 ${block.from}-${block.to} ${unit}总结】`;
 
         return `${label}\n${block.text}`;
       })
@@ -406,17 +419,17 @@ const buildHistoryBlock = (pathNodes, compactions = []) => {
 
   if (slice.length > 0) {
     const segments = slice.map((node, index) => {
-      const heading = `【第 ${rawStart + index} 段】`;
+      const heading = `【第 ${rawStart + index} ${unit}】`;
       const actionLine = describeActionForHistory(node.userAction);
 
       return [heading, actionLine ? `（${actionLine}）` : '', getContextStoryText(node)].filter(Boolean).join('\n');
     });
 
     const omitted = omittedCount > 0
-      ? `（第 ${coveredTo + 1}-${rawStart - 1} 段剧情已省略且还没有总结，请以下面的内容为准。）\n\n`
+      ? `（第 ${coveredTo + 1}-${rawStart - 1} ${unit}剧情已省略且还没有总结，请以下面的内容为准。）\n\n`
       : '';
 
-    parts.push(`## 此前的剧情（按时间顺序，最后一段是刚刚发生的）\n${omitted}${segments.join('\n\n')}`);
+    parts.push(`## 此前的剧情（按时间顺序，最后一${unit}是刚刚发生的）\n${omitted}${segments.join('\n\n')}`);
   }
 
   return parts.join('\n\n');
@@ -468,8 +481,9 @@ export const estimateMaxTokens = (wordMin) => {
   return Math.min(8192, Math.max(2048, Math.ceil(words * 2) + 1200));
 };
 
-const buildUserMessage = ({ action, formatReminder }) => {
+const buildUserMessage = ({ action, formatReminder, mode = 'choice' }) => {
   let head;
+  const unit = mode === 'novel' ? '节' : '段';
 
   switch (action?.type) {
     case ACTION_TYPES.OPTION:
@@ -485,10 +499,10 @@ const buildUserMessage = ({ action, formatReminder }) => {
       head = '玩家要求进入下一章。请收束上一章，开启新的一章。';
       break;
     case ACTION_TYPES.CONTINUE:
-      head = '请紧接上一段继续往下写。';
+      head = `请紧接上一${unit}继续往下写。`;
       break;
     default:
-      head = '请开始这个故事，写出开场的第一段。';
+      head = `请开始这个故事，写出开场的第一${unit}。`;
   }
 
   return `${head}\n\n${formatReminder}`;
@@ -518,7 +532,7 @@ export const buildFictionRequest = ({
   summaryCompactions = [],
   stateMemorySelection = null,
 }) => {
-  const stats = save.stats || [];
+  const stats = save.mode === 'novel' ? [] : (save.stats || []);
   const snapshot = statsSnapshot || buildInitialSnapshot(stats);
   const isFreeAction = action?.type === ACTION_TYPES.FREE;
   const mode = save.mode === 'novel' ? 'novel' : 'choice';
@@ -538,14 +552,14 @@ export const buildFictionRequest = ({
     ...buildPerspectiveLines(save),
     mode === 'choice'
       ? '每一段都要把剧情推进到一个需要玩家做决定的时刻再停下，不要替玩家做决定，也不要替玩家说话或行动。'
-      : '每一节都要把剧情自然往前推进，可以停在一个有余味的地方，不要替玩家做决定。',
-    '不要重复上一段已经写过的内容，不要提前收束整个故事，保持悬念和节奏。',
+      : '每一节都要完成一个自然的叙事推进。允许跨越时间、切换场景、略写过渡和处理局部事件，不必停在需要玩家做决定的时刻。不要替玩家做决定、说话或行动；玩家的剧情指导只是软性方向，请结合人物性格、已发生事实、未解决问题和故事节奏自然吸收。',
+    `不要重复上一${mode === 'novel' ? '节' : '段'}已经写过的内容，不要提前收束整个故事，保持悬念和节奏。`,
   ].join('\n');
 
   const styleBlock = [
     '## 文风与字数',
     str(stylePrompt) || '没有指定文风，请用自然流畅的小说笔法。',
-    `每一段正文不少于 ${wordMin} 字。`,
+    `${mode === 'novel' ? '每一节' : '每一段'}正文不少于 ${wordMin} 字。`,
   ].join('\n');
 
   const outlineBlock = str(save.outline)
@@ -578,12 +592,13 @@ export const buildFictionRequest = ({
     str(worldBookText),
     buildStatsBlock(stats, snapshot),
     stateMemoryBlock,
-    buildHistoryBlock(pathNodes, summaryCompactions),
+    buildHistoryBlock(pathNodes, summaryCompactions, mode),
   ].filter((block) => str(block));
 
   const systemPrompt = blocks.join('\n\n');
   const userMessage = buildUserMessage({
     action,
+    mode,
     formatReminder: `（记得按格式输出：${useThinking ? '先在 [THINK]…[/THINK] 里按思考预设逐条想完，再写 ' : '先 '}[STORY]…[/STORY]${mode === 'choice' ? '，再 [OPTIONS]…[/OPTIONS]' : ''}${isFreeAction && normalizeStatDefs(stats).length > 0 ? '，最后 [DELTA]…[/DELTA]' : ''}，正文不少于 ${wordMin} 字。）`,
   });
 
