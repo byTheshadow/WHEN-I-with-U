@@ -16,6 +16,8 @@ import ChatHeaderWeatherAmbience from './ChatHeaderWeatherAmbience';
 import MoodBubble from '../mood/MoodBubble';
 import HeartlinePanel from '../heartline/HeartlinePanel';
 
+const WINTER_HAT_ASSET = `${import.meta.env.BASE_URL}winter-assets/winter-hat.svg`;
+
 export const ChatHeaderBar = ({
   character,
   chat,
@@ -299,6 +301,13 @@ export const ChatHeaderBar = ({
                   {character.name?.[0] || 'C'}
                 </div>
               )}
+
+              <img
+                className="winter-hat-overlay"
+                src={WINTER_HAT_ASSET}
+                alt=""
+                aria-hidden="true"
+              />
 
                                                   <span
                 className="chat-header-online-dot absolute bottom-[0.36rem] right-[0.36rem] h-2.5 w-2.5 rounded-full border-2"

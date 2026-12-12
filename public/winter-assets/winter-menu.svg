@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="雪花球">
+  <path d="M13 20h22v15a11 11 0 0 1-22 0V20Z" fill="#f7fcff" stroke="#6dabc8" stroke-width="2"/>
+  <path d="M10 20h28" stroke="#6dabc8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 14c2-6 10-6 12 0" fill="none" stroke="#9baddd" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24 25v9M20 27l8 5M28 27l-8 5M19 24h.1M31 23h.1" stroke="#7daed0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M18 39h12" stroke="#6dabc8" stroke-width="3" stroke-linecap="round"/>
+</svg>

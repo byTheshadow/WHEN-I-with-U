@@ -131,6 +131,10 @@ import OfflineInviteArchive from '../offline/OfflineInviteArchive';
 
 import './check-in/check-in.css';
 import './interactions/chat-interactions.css';
+import './winterChatTheme.css';
+
+const WINTER_ASSET_BASE = `${import.meta.env.BASE_URL}winter-assets/`;
+const CHRISTMAS_ASSET_BASE = `${import.meta.env.BASE_URL}christmas-assets/`;
 
 import {
   registerMcpToolApprovalHandler,
@@ -2123,6 +2127,34 @@ const handleCancelAiResponse = () => {
     });
   };
 
+  const handleToggleWinterTheme = async (value) => {
+    const nextValue = Boolean(value);
+    const previousValue = chat?.winterThemeEnabled === true;
+
+    setChat((previous) => ({
+      ...previous,
+      winterThemeEnabled: nextValue,
+    }));
+
+    try {
+      await db.chats.update(chatId, {
+        winterThemeEnabled: nextValue,
+      });
+    } catch (error) {
+      setChat((previous) => ({
+        ...previous,
+        winterThemeEnabled: previousValue,
+      }));
+      console.error('Failed to persist winter theme preference.', error);
+      triggerGlobalToast({
+        title: '冬季样式未保存',
+        content: '本次设置没有成功写入，请稍后再试。',
+        iconType: 'chat',
+        duration: 3000,
+      });
+    }
+  };
+
   const handleToggleHeartbeatEffect = async (value) => {
     setChat((previous) => ({
       ...previous,
@@ -2377,10 +2409,17 @@ const handleCancelAiResponse = () => {
 
   return (
     <div
-      className="chat-room-container fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden text-left text-xs animate-fade-in-up"
+      className={`chat-room-container fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden text-left text-xs animate-fade-in-up ${
+        chat?.winterThemeEnabled ? 'winter-chat-theme' : ''
+      }`}
       style={{
         background: 'var(--bg-main)',
         color: 'var(--text-main)',
+        '--winter-night-bg': `url("${WINTER_ASSET_BASE}winter-night-snow-bg.png")`,
+        '--winter-menu-icon': `url("${WINTER_ASSET_BASE}winter-menu.svg")`,
+        '--winter-more-icon': `url("${WINTER_ASSET_BASE}winter-more.svg")`,
+        '--winter-send-icon': `url("${WINTER_ASSET_BASE}winter-send.svg")`,
+        '--winter-respond-icon': `url("${WINTER_ASSET_BASE}winter-respond.svg")`,
       }}
     >
       {memoizedStyle}
@@ -2500,7 +2539,7 @@ const handleCancelAiResponse = () => {
             <button
               type="button"
               onClick={onBack}
-              className="flex items-center justify-center rounded-full p-2 opacity-85 transition-opacity hover:opacity-100"
+              className="chat-top-toolbar-button flex items-center justify-center rounded-full p-2 opacity-85 transition-opacity hover:opacity-100"
               style={{
                 background: 'var(--control-soft-bg)',
                 color: 'var(--text-main)',
@@ -2516,7 +2555,7 @@ const handleCancelAiResponse = () => {
                 <button
                   type="button"
                   onClick={() => setShowParallelOrbit(true)}
-                  className="flex items-center justify-center rounded-full p-2 opacity-80 transition-all hover:bg-neutral-100 hover:opacity-100 dark:hover:bg-neutral-800"
+                  className="chat-top-toolbar-button flex items-center justify-center rounded-full p-2 opacity-80 transition-all hover:bg-neutral-100 hover:opacity-100 dark:hover:bg-neutral-800"
                   style={{
                     color: 'var(--text-main)',
                     border: '1px solid var(--card-border)',
@@ -2531,7 +2570,7 @@ const handleCancelAiResponse = () => {
                 <button
                   type="button"
                   onClick={() => setShowTopMenu((previous) => !previous)}
-                  className="flex items-center justify-center rounded-full p-2 opacity-85 transition-all hover:bg-neutral-100 hover:opacity-100 dark:hover:bg-neutral-800"
+                  className="chat-top-toolbar-button flex items-center justify-center rounded-full p-2 opacity-85 transition-all hover:bg-neutral-100 hover:opacity-100 dark:hover:bg-neutral-800"
                   style={{
                     background: 'var(--control-soft-bg)',
                     color: 'var(--text-main)',
@@ -2886,6 +2925,19 @@ const handleCancelAiResponse = () => {
         </>
         )}
       </section>
+
+      <div className="winter-bottom-scene" aria-hidden="true">
+        <img
+          className="winter-house"
+          src={`${CHRISTMAS_ASSET_BASE}01-house/gingerbread-house-finished.png`}
+          alt=""
+        />
+        <img
+          className="winter-fence"
+          src={`${CHRISTMAS_ASSET_BASE}04-decorations/fence.png`}
+          alt=""
+        />
+      </div>
 
       
 
@@ -3263,7 +3315,7 @@ if (type === 'interaction_coupon') {
            <button
   type="button"
   onClick={() => setShowInputMenu((previous) => !previous)}
-  className={`rounded-full p-2 transition-all active:scale-90 ${
+  className={`winter-input-more-btn rounded-full p-2 transition-all active:scale-90 ${
     showInputMenu ||
     selectedType === 'image' ||
     selectedType === 'voice' ||
@@ -3493,6 +3545,7 @@ if (type === 'interaction_coupon') {
           onToggleKeepAlive={handleToggleKeepAlive}
           onTogglePinTopToolbar={handleTogglePinTopToolbar}
           onToggleHeartbeatEffect={handleToggleHeartbeatEffect}
+          onToggleWinterTheme={handleToggleWinterTheme}
           onOpenBubbleCustomizer={() => setShowBubbleCustomizer(true)}
           onClearHistory={handleClearHistory}
           onDeletedChat={onBack}
