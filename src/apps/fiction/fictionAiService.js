@@ -78,6 +78,10 @@ const fail = (code, message) => {
   return error;
 };
 
+const throwIfAborted = (signal) => {
+  if (signal?.aborted) throw fail(FICTION_ERROR.ABORTED, '已取消本次生成');
+};
+
 // ---------------- 调用接口 ----------------
 
 const attemptOnce = async ({ apiConfig, systemPrompt, userMessage, maxTokens, signal, tokenParam }) => {
@@ -283,7 +287,7 @@ const logRequest = (label, request, result) => {
  * parentNode 为 null 表示写开场。
  */
 const runGeneration = async ({ save, parentNode, action, signal, label }) => {
-  const stats = save.stats || [];
+  const stats = save.mode === 'novel' ? [] : (save.stats || []);
   const parentSnapshot = parentNode?.statsSnapshot && Object.keys(parentNode.statsSnapshot).length > 0
     ? parentNode.statsSnapshot
     : buildInitialSnapshot(stats);
@@ -441,6 +445,7 @@ const generateOpeningBase = async (saveId, { signal } = {}) => {
     label: '开场',
   });
 
+  throwIfAborted(signal);
   const nodeId = await appendNode(saveId, {
     parentId: ROOT_PARENT_ID,
     userAction: null,
@@ -478,8 +483,10 @@ const generateNextBase = async (saveId, parentNodeId, action, { signal } = {}) =
   // 这个行动之前走过（回退之后又选了同一个选项、或写了同一句话）：
   // 直接回到已有的那一段，不重新生成，也不花一次请求。
   const existing = await findExistingChild(saveId, parentNode.id, buildActionKey(fullAction));
+  throwIfAborted(signal);
 
   if (existing) {
+    throwIfAborted(signal);
     await setCurrentNode(saveId, existing.id);
 
     return { node: existing, warnings: existing.parseWarnings || [], reused: true };
@@ -490,9 +497,10 @@ const generateNextBase = async (saveId, parentNodeId, action, { signal } = {}) =
     parentNode,
     action: fullAction,
     signal,
-    label: `第 ${(save.segmentCount || 0) + 1} 段`,
+    label: `第 ${(save.segmentCount || 0) + 1} ${save.mode === 'novel' ? '节' : '段'}`,
   });
 
+  throwIfAborted(signal);
   // 节点上只存「玩家做了什么」，不存选项的增减量（那在父节点的 options 里）。
   const userAction = fullAction.type === ACTION_TYPES.OPTION
     ? { type: ACTION_TYPES.OPTION, optionKey: fullAction.optionKey, text: fullAction.text }
@@ -543,6 +551,7 @@ const rerollNodeBase = async (saveId, nodeId, { signal } = {}) => {
     label: '重 roll',
   });
 
+  throwIfAborted(signal);
   const newId = await appendNode(saveId, {
     parentId: node.parentId,
     userAction: node.userAction,
@@ -564,10 +573,11 @@ const SUMMARY_MAX_TOKENS = 1200;
 
 const str = (value) => String(value ?? '').trim();
 
-const buildSummaryRequest = ({ nodes, from, to }) => {
+const buildSummaryRequest = ({ nodes, from, to, mode = 'choice' }) => {
+  const unit = mode === 'novel' ? '节' : '段';
   const segments = nodes.map((node, index) => {
     const position = from + index;
-    const heading = `【第 ${position} 段】`;
+    const heading = `【第 ${position} ${unit}】`;
     const actionLine = describeActionForHistory(node.userAction);
 
     return [heading, actionLine ? `（${actionLine}）` : '', getContextStoryText(node)].filter(Boolean).join('\n');
@@ -576,7 +586,7 @@ const buildSummaryRequest = ({ nodes, from, to }) => {
   const systemPrompt = [
     '你是一名故事总结助手，要把下面这段互动小说的剧情浓缩成一份前情提要，供之后继续写故事时参考（不会给玩家看）。',
     '写清楚：按时间顺序发生了哪些关键事件、人物之间的关系和情绪怎么变化、留下了什么悬念或承诺。用流畅的叙述段落，不要分点列举，不要逐段复述，用自己的话概括；大致 400-600 字。',
-    `## 需要总结的剧情（第 ${from}-${to} 段）`,
+    `## 需要总结的剧情（第 ${from}-${to} ${unit}）`,
     segments,
   ].join('\n\n');
 
@@ -592,13 +602,14 @@ export const generateSummaryDraft = async (saveId, { from, to, signal } = {}) =>
   const slice = pathNodes.slice(from - 1, to);
 
   if (slice.length === 0) {
-    throw fail(FICTION_ERROR.BAD_STATE, `找不到第 ${from}-${to} 段，当前路径只有 ${pathNodes.length} 段。`);
+    const unit = save.mode === 'novel' ? '节' : '段';
+    throw fail(FICTION_ERROR.BAD_STATE, `找不到第 ${from}-${to} ${unit}，当前路径只有 ${pathNodes.length} ${unit}。`);
   }
 
-  const { systemPrompt, userMessage } = buildSummaryRequest({ nodes: slice, from, to });
+  const { systemPrompt, userMessage } = buildSummaryRequest({ nodes: slice, from, to, mode: save.mode });
   const result = await callFictionApi({ systemPrompt, userMessage, maxTokens: SUMMARY_MAX_TOKENS, signal });
 
-  console.info('[Fiction]', `总结草稿 第${from}-${to}段`, {
+  console.info('[Fiction]', `总结草稿 第${from}-${to}${save.mode === 'novel' ? '节' : '段'}`, {
     systemChars: systemPrompt.length,
     finishReason: result.finishReason,
     usage: result.usage,

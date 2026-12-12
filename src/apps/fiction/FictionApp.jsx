@@ -19,6 +19,7 @@ import { DUPLICATE_MODES, duplicateSave } from './fictionSaveOps';
 import { WIZARD_STEP_COUNT } from './fictionWizardService';
 import FictionWizard from './FictionWizard';
 import FictionPlayRoom from './FictionPlayRoom';
+import NovelPlayRoom from './NovelPlayRoom';
 import useFictionViewportHeight from './useFictionViewportHeight';
 import './fiction.css';
 import './fictionSheetScroll.css';
@@ -163,11 +164,6 @@ const FictionApp = ({ onBackHub }) => {
       return;
     }
 
-    if (save?.mode === FICTION_MODES.NOVEL) {
-      showToast('纯小说式的游玩页下一阶段开放');
-      return;
-    }
-
     setPlay({ saveId: save.id, sessionStartNodeId: save.currentNodeId ?? null });
   };
 
@@ -271,12 +267,21 @@ const FictionApp = ({ onBackHub }) => {
   if (play) {
     return (
       <div className="fic-root">
-        <FictionPlayRoom
-          saveId={play.saveId}
-          sessionStartNodeId={play.sessionStartNodeId}
-          onExit={handlePlayExit}
-          onEditSettings={handleEditSettingsFromPlay}
-        />
+        {saves.find((save) => save.id === play.saveId)?.mode === FICTION_MODES.NOVEL ? (
+          <NovelPlayRoom
+            saveId={play.saveId}
+            sessionStartNodeId={play.sessionStartNodeId}
+            onExit={handlePlayExit}
+            onEditSettings={handleEditSettingsFromPlay}
+          />
+        ) : (
+          <FictionPlayRoom
+            saveId={play.saveId}
+            sessionStartNodeId={play.sessionStartNodeId}
+            onExit={handlePlayExit}
+            onEditSettings={handleEditSettingsFromPlay}
+          />
+        )}
         {toast && <div className="fic-toast" role="status">{toast}</div>}
       </div>
     );
