@@ -944,7 +944,6 @@ const [isInsideChatRoom, setIsInsideChatRoom] = useState(false);
   }, []);
 
   const openApp = useCallback((appId) => {
-    if (appId === 'rift' && !isRiftDevPreviewLocation()) return;
     if (appId === 'hub') clearRiftDevPreviewLocation();
     setCurrentApp(appId);
 

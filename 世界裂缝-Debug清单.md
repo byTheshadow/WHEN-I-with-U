@@ -178,11 +178,11 @@
   - 重复信号存在时，四个生成链路使用同一聊天框最新的一条信号。
   - 已通过世界裂缝相关 JavaScript 语法检查和完整 Vite 构建；真实模型输出仍需按 RIFT-REG-005 做回归。
 
-### [x] RIFT-015 隐藏 Hub 入口，保留开发专用检查路由
+### [x] RIFT-015 恢复 Hub 入口并保留开发专用检查路由
 
 - 位置：`src/App.jsx`、`src/apps/rift/riftDevRoute.js`、Hub 应用卡片与注册表。
-- 修复内容：移除 Hub 中的世界裂缝卡片；开发环境使用 `#/world-rift-preview` 打开；生产环境和普通路由切换都会拒绝进入。
-- 验收方式：开发服务器地址后追加 `#/world-rift-preview`，例如 `http://localhost:5173/#/world-rift-preview`。
+- 修复内容：恢复 Hub 中的世界裂缝卡片；开发环境仍可使用 `#/world-rift-preview` 直接打开，作为备用检查入口；普通 Hub 路由和生产环境均可通过正常入口进入。
+- 验收方式：从 Hub 点击“世界裂缝”，或在开发服务器地址后追加 `#/world-rift-preview`，例如 `http://localhost:5173/#/world-rift-preview`。
 
 ## 最终回归清单
 
