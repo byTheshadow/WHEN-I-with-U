@@ -30,6 +30,7 @@ const AppUpdatePrompt = ({
   const [isApplying, setIsApplying] = useState(false);
   const [applyTimedOut, setApplyTimedOut] = useState(false);
   const applyTimerRef = useRef(null);
+  const isApplyingRef = useRef(false);
 
   const markUpdateAvailable = useCallback((nextRegistration) => {
     if (!nextRegistration) return;
@@ -48,6 +49,15 @@ const AppUpdatePrompt = ({
     let currentRegistration = null;
     let isUnmounted = false;
 
+    const reloadAfterUpdate = () => {
+      if (applyTimerRef.current) {
+        window.clearTimeout(applyTimerRef.current);
+        applyTimerRef.current = null;
+      }
+
+      window.location.reload();
+    };
+
     const handleControllerChange = () => {
       if (isUnmounted) return;
 
@@ -55,16 +65,19 @@ const AppUpdatePrompt = ({
        * 新 Service Worker 已经接管页面。
        * 只在用户主动点击更新后刷新，避免后台自动刷新。
        */
-      if (isApplying) {
-        if (applyTimerRef.current) {
-          window.clearTimeout(applyTimerRef.current);
-        }
-
-        window.location.reload();
+      if (isApplyingRef.current) {
+        reloadAfterUpdate();
       }
     };
 
     const handleWorkerStateChange = (worker) => {
+      if (worker.state === 'activated' && isApplyingRef.current) {
+        // iOS Safari/PWA 有时不会可靠地派发 controllerchange，但 waiting
+        // worker 自己仍会进入 activated。两条路径都成功时只刷新一次即可。
+        reloadAfterUpdate();
+        return;
+      }
+
       if (worker.state !== 'installed') {
         return;
       }
@@ -166,7 +179,7 @@ const AppUpdatePrompt = ({
         );
       }
     };
-  }, [isApplying, markUpdateAvailable]);
+  }, [markUpdateAvailable]);
 
   /*
    * 2026-11：打开应用时，除了 Service Worker 自己的更新检查，还看一眼线上
@@ -202,6 +215,9 @@ const AppUpdatePrompt = ({
   const handleApplyUpdate = () => {
     if (isApplying) return;
 
+    // 先写 ref，再发送 SKIP_WAITING，避免移动端在 React 重新渲染前
+    // 就触发 controllerchange/statechange 而被旧闭包漏掉。
+    isApplyingRef.current = true;
     setIsApplying(true);
     setApplyTimedOut(false);
 
@@ -225,6 +241,26 @@ const AppUpdatePrompt = ({
       return;
     }
 
+    const handleWaitingWorkerStateChange = () => {
+      if (waitingWorker.state === 'activated' && isApplyingRef.current) {
+        waitingWorker.removeEventListener(
+          'statechange',
+          handleWaitingWorkerStateChange,
+        );
+
+        if (applyTimerRef.current) {
+          window.clearTimeout(applyTimerRef.current);
+          applyTimerRef.current = null;
+        }
+
+        window.location.reload();
+      }
+    };
+
+    waitingWorker.addEventListener(
+      'statechange',
+      handleWaitingWorkerStateChange,
+    );
     waitingWorker.postMessage(UPDATE_MESSAGE);
 
     /*
@@ -247,6 +283,7 @@ const AppUpdatePrompt = ({
   };
 
   const handleRetryApply = () => {
+    isApplyingRef.current = true;
     setIsApplying(false);
     setApplyTimedOut(false);
 
