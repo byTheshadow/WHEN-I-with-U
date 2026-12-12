@@ -68,9 +68,38 @@
   left: -8%;
   height: 6.5rem;
   border-radius: 50% 50% 0 0;
-  background: linear-gradient(180deg, color-mix(in srgb, white 28%, transparent), color-mix(in srgb, white 9%, transparent) 45%, transparent 100%);
-  filter: blur(8px);
+  background:
+    radial-gradient(ellipse 12rem 2.8rem at 12% 82%, color-mix(in srgb, white 32%, transparent), transparent 72%),
+    radial-gradient(ellipse 15rem 3.4rem at 39% 72%, color-mix(in srgb, white 38%, transparent), transparent 72%),
+    radial-gradient(ellipse 13rem 3rem at 70% 86%, color-mix(in srgb, white 29%, transparent), transparent 72%),
+    radial-gradient(ellipse 10rem 2.6rem at 94% 72%, color-mix(in srgb, white 34%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, white 28%, transparent), color-mix(in srgb, white 9%, transparent) 45%, transparent 100%);
+  filter: blur(4px);
   opacity: 0.44;
+}
+
+.global-snow__ground::before {
+  position: absolute;
+  right: 5%;
+  bottom: 2.1rem;
+  left: 5%;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, #9dbbd5 24%, transparent), transparent 70%);
+  content: '';
+  filter: blur(5px);
+  opacity: 0.65;
+}
+
+.global-snow__ground::after {
+  position: absolute;
+  right: 0;
+  bottom: 0.9rem;
+  left: 0;
+  height: 1.8rem;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, #91afc9 15%, transparent));
+  content: '';
+  filter: blur(9px);
 }
 
 .global-snow__ground--far {
@@ -83,6 +112,8 @@
 .global-snow__ground--near {
   height: 5rem;
   transform: translateX(5%) rotate(1.2deg);
+  filter: blur(2.5px);
+  opacity: 0.52;
 }
 
 @keyframes global-snow-fall {
