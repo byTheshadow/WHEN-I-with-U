@@ -134,7 +134,6 @@ import './interactions/chat-interactions.css';
 import './winterChatTheme.css';
 
 const WINTER_ASSET_BASE = `${import.meta.env.BASE_URL}winter-assets/`;
-const CHRISTMAS_ASSET_BASE = `${import.meta.env.BASE_URL}christmas-assets/`;
 
 import {
   registerMcpToolApprovalHandler,
@@ -2928,13 +2927,8 @@ const handleCancelAiResponse = () => {
 
       <div className="winter-bottom-scene" aria-hidden="true">
         <img
-          className="winter-house"
-          src={`${CHRISTMAS_ASSET_BASE}01-house/gingerbread-house-finished.png`}
-          alt=""
-        />
-        <img
-          className="winter-fence"
-          src={`${CHRISTMAS_ASSET_BASE}04-decorations/fence.png`}
+          className="winter-house-fence"
+          src={`${WINTER_ASSET_BASE}winter-house-fence.png`}
           alt=""
         />
       </div>
