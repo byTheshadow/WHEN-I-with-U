@@ -6,7 +6,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Images, ListTree,
+  ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ChevronUp, Images, ListTree,
   NotebookText, RotateCcw, Settings2, Share2,
 } from 'lucide-react';
 
@@ -37,6 +37,7 @@ import useFictionLazyImages from './useFictionLazyImages';
 import { deleteImage, retryImage } from './fictionImageService';
 import { findPendingSummaryBatch } from './fictionPromptAssembler';
 import './novelPlay.css';
+import './fictionReading.css';
 
 const GUIDE_MAX = 300;
 
@@ -58,6 +59,7 @@ const NovelPlayRoom = ({ saveId, sessionStartNodeId = null, onExit, onEditSettin
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [viewerId, setViewerId] = useState(null);
   const [shareOpen, setShareOpen] = useState(null);
+  const [sheetCollapsed, setSheetCollapsed] = useState(false);
   const [reveal, setReveal] = useState(null);
   const [editing, setEditing] = useState(null);
   const [deleteVersionOpen, setDeleteVersionOpen] = useState(false);
@@ -76,6 +78,10 @@ const NovelPlayRoom = ({ saveId, sessionStartNodeId = null, onExit, onEditSettin
   const scrolledOnceRef = useRef(false);
   const onExitRef = useRef(onExit);
   onExitRef.current = onExit;
+
+  useEffect(() => {
+    setSheetCollapsed(false);
+  }, [path.length]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -285,7 +291,7 @@ const NovelPlayRoom = ({ saveId, sessionStartNodeId = null, onExit, onEditSettin
   ));
 
   return (
-    <div className="fic-col fic-n-col">
+    <div className={`fic-col fic-p-col fic-n-col ${sheetCollapsed && current ? 'is-dock-collapsed' : ''}`}>
       <FictionReadingBg background={fictionBg.background} />
       <FictionReadingFx themeId={readingPrefs.themeId} motion={readingPrefs.motion} />
       <button type="button" className="fic-btn-reset fic-round-btn fic-back" aria-label="返回书架" onClick={handleBack}>
@@ -314,16 +320,27 @@ const NovelPlayRoom = ({ saveId, sessionStartNodeId = null, onExit, onEditSettin
         {generating && <section className="fic-n-seg is-pending"><div className="fic-n-seg-head"><span className="fic-n-seg-no">第 {path.length + 1} 节</span><span className="fic-n-seg-line" /></div><p className="fic-p-pending-text">正在续写这一节<GeneratingDots /></p></section>}
         {error && <div className="fic-p-error" role="alert"><p>{error.message}</p>{error.retry && <button type="button" className="fic-btn-reset fic-sheet-btn" onClick={error.retry}>重试</button>}</div>}
       </div>
-      <div className="fic-n-dock">
-        {!current ? (
-          <div className="fic-n-start"><button type="button" className="fic-btn-reset fic-p-start" disabled={Boolean(busy)} onClick={startOpening}>{busy === 'opening' ? <>正在生成第 1 节<GeneratingDots /></> : '开始故事'}</button>{busy === 'opening' && <button type="button" className="fic-btn-reset fic-p-link" onClick={() => abortRef.current?.abort()}>取消</button>}</div>
-        ) : (
+      <div className={`fic-p-dock fic-n-dock ${sheetCollapsed && current ? 'is-collapsed' : ''}`}>
+        <div className="fic-p-dock-inner">
+          {!current ? (
+            <div className="fic-n-start"><button type="button" className="fic-btn-reset fic-p-start" disabled={Boolean(busy)} onClick={startOpening}>{busy === 'opening' ? <>正在生成第 1 节<GeneratingDots /></> : '开始故事'}</button>{busy === 'opening' && <button type="button" className="fic-btn-reset fic-p-link" onClick={() => abortRef.current?.abort()}>取消</button>}</div>
+          ) : (
           <div className="fic-n-actions">
+            <button type="button" className="fic-btn-reset fic-p-grab-btn" aria-label="收起操作栏" onClick={() => setSheetCollapsed(true)}><span className="fic-p-sheet-grab" /></button>
             <div className="fic-n-version-row">{showPager && <><button type="button" className="fic-btn-reset fic-pager-btn" disabled={Boolean(busy) || versionIndex <= 0} onClick={() => switchVersion(-1)}><ChevronLeft size={16} /></button><span>{versionIndex + 1} / {versions.length}</span><button type="button" className="fic-btn-reset fic-pager-btn" disabled={Boolean(busy) || versionIndex >= versions.length - 1} onClick={() => switchVersion(1)}><ChevronRight size={16} /></button><button type="button" className="fic-btn-reset fic-pager-btn" aria-label="删除当前版本" disabled={Boolean(busy) || versionBusy} onClick={() => setDeleteVersionOpen(true)}>删</button></>}<button type="button" className="fic-btn-reset fic-pager-btn" aria-label="重新生成这一节" disabled={Boolean(busy) || !isLeaf} onClick={reroll}><RotateCcw size={17} /></button></div>
             <button type="button" className="fic-btn-reset fic-n-continue" disabled={Boolean(busy) || !isLeaf} onClick={continueStory}>{busy === 'next' ? <>正在续写<GeneratingDots /></> : '继续'}</button>
             <div className="fic-n-guide"><input value={guide} maxLength={GUIDE_MAX} disabled={Boolean(busy) || !isLeaf} placeholder="告诉故事接下来可以往哪个方向走……" aria-label="剧情指导" enterKeyHint="send" onChange={(event) => setGuide(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') sendGuide(); }} /><button type="button" className="fic-btn-reset fic-p-send" aria-label="发送剧情指导" disabled={Boolean(busy) || !isLeaf || !guide.trim()} onClick={sendGuide}><ArrowRight size={20} /></button></div>
             {generating && <button type="button" className="fic-btn-reset fic-p-link" onClick={() => abortRef.current?.abort()}>取消生成</button>}
           </div>
+          )}
+        </div>
+        {current && (
+          <button type="button" className="fic-btn-reset fic-p-capsule" aria-label="展开操作栏" tabIndex={sheetCollapsed ? 0 : -1} onClick={() => setSheetCollapsed(false)}>
+            <span className="fic-p-capsule-name">继续</span>
+            <span className="fic-p-capsule-dot" aria-hidden="true" />
+            <span>{isLeaf ? '展开操作' : '查看分支'}</span>
+            <ChevronUp size={14} strokeWidth={1.8} aria-hidden="true" />
+          </button>
         )}
       </div>
 
