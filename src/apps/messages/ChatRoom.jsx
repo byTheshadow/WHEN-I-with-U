@@ -135,6 +135,11 @@ import './winterChatTheme.css';
 
 const WINTER_ASSET_BASE = `${import.meta.env.BASE_URL}winter-assets/`;
 
+const isWinterNightNow = () => {
+  const hour = new Date().getHours();
+  return hour >= 18 || hour < 6;
+};
+
 import {
   registerMcpToolApprovalHandler,
 } from '../../services/mcp/mcpApprovalCoordinator';
@@ -277,6 +282,7 @@ export const ChatRoom = ({
   onRoomStateChange,
 }) => {
   const [chat, setChat] = useState(null);
+  const [winterIsNight, setWinterIsNight] = useState(isWinterNightNow);
   const [character, setCharacter] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
@@ -290,6 +296,14 @@ export const ChatRoom = ({
   const [showWorkAssistantSettings, setShowWorkAssistantSettings] = useState(false);
   const [showCallModeMenu, setShowCallModeMenu] = useState(false);
   const [videoCallAvailable, setVideoCallAvailable] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setWinterIsNight(isWinterNightNow());
+    }, 60 * 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
  
   // 每次打开通话菜单时重新检查一次视频通话能不能用（用户可能刚去设置里
   // 配好了视频 API），不在聊天室加载时白白查一遍。
@@ -2408,12 +2422,13 @@ const handleCancelAiResponse = () => {
 
   return (
     <div
-      className={`chat-room-container fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden text-left text-xs animate-fade-in-up ${
-        chat?.winterThemeEnabled ? 'winter-chat-theme' : ''
+        className={`chat-room-container fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden text-left text-xs animate-fade-in-up ${
+        chat?.winterThemeEnabled ? `winter-chat-theme${winterIsNight ? ' winter-chat-night' : ''}` : ''
       }`}
       style={{
         background: 'var(--bg-main)',
         color: 'var(--text-main)',
+        '--winter-day-bg': `url("${WINTER_ASSET_BASE}winter-day-snow-bg.png")`,
         '--winter-night-bg': `url("${WINTER_ASSET_BASE}winter-night-snow-bg.png")`,
         '--winter-menu-icon': `url("${WINTER_ASSET_BASE}winter-menu.svg")`,
         '--winter-more-icon': `url("${WINTER_ASSET_BASE}winter-more.svg")`,
@@ -3210,7 +3225,7 @@ const handleCancelAiResponse = () => {
 
           {!isRecordingRealVoice && (
           <>
-          <div className="relative flex items-center gap-1 opacity-80">
+          <div className="winter-input-leading relative flex items-center gap-1 opacity-80">
             <InteractiveMenuPopover
               onSelectAction={(type) => {
                 if (type === 'sticker') {
@@ -3432,7 +3447,7 @@ if (type === 'interaction_coupon') {
             }}
           />
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="winter-input-actions flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={handleSendButtonClick}
