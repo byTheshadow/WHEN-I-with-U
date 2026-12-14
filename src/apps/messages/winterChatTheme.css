@@ -189,48 +189,15 @@
 .winter-chat-theme .chat-input-sparkle-btn::after,
 .winter-chat-theme .winter-input-more-btn::after,
 .winter-chat-theme .chat-send-btn::after {
-  position: absolute;
-  z-index: 1;
-  inset: .12rem;
-  border-radius: inherit;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  content: '';
-  pointer-events: none;
+  display: none;
 }
 
-.winter-chat-theme .chat-input-sparkle-btn::after {
-  background-image: var(--winter-menu-icon);
+.winter-chat-theme .chat-respond-btn::after {
+  display: none;
 }
 
 .winter-chat-theme .chat-respond-btn {
   background-image: none !important;
-}
-
-.winter-chat-theme .winter-input-more-btn::after {
-  background-image: var(--winter-more-icon);
-}
-
-.winter-chat-theme .chat-send-btn::after {
-  background-image: var(--winter-send-icon);
-}
-
-.winter-chat-theme .chat-respond-btn::after {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: .72rem;
-  width: 1.15rem;
-  height: 1.15rem;
-  background: var(--winter-respond-icon) center / contain no-repeat;
-  content: '';
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.winter-chat-theme .chat-respond-btn {
-  padding-left: 2.15rem !important;
 }
 
 .winter-chat-theme .chat-input-sparkle-btn svg,
