@@ -191,11 +191,11 @@
 .winter-chat-theme .chat-send-btn::after {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  inset: .12rem;
   border-radius: inherit;
   background-position: center;
   background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background-size: contain;
   content: '';
   pointer-events: none;
 }
@@ -220,13 +220,17 @@
   position: absolute;
   z-index: 1;
   top: 50%;
-  left: .875rem;
-  width: 1rem;
-  height: 1rem;
-  background: var(--winter-respond-icon) center / 100% 100% no-repeat;
+  left: .72rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  background: var(--winter-respond-icon) center / contain no-repeat;
   content: '';
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+.winter-chat-theme .chat-respond-btn {
+  padding-left: 2.15rem !important;
 }
 
 .winter-chat-theme .chat-input-sparkle-btn svg,
@@ -242,13 +246,13 @@
   display: block;
   position: absolute;
   z-index: 4;
-  top: -.08rem;
-  right: .32rem;
-  width: 2.45rem;
-  height: 2.2rem;
+  top: -.62rem;
+  right: -.32rem;
+  width: 3.25rem;
+  height: 2.95rem;
   object-fit: contain;
-  transform: rotate(-16deg);
-  transform-origin: 75% 85%;
+  transform: rotate(-12deg);
+  transform-origin: 72% 88%;
   filter: drop-shadow(0 3px 3px rgba(77, 105, 145, .2));
 }
 
