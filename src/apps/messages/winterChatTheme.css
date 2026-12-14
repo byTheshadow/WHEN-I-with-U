@@ -162,62 +162,87 @@
   box-shadow: 0 6px 18px rgba(110,140,200,.35) !important;
 }
 
+.winter-theme-icon {
+  display: none;
+}
+
 .winter-chat-theme .chat-input-sparkle-btn,
 .winter-chat-theme .winter-input-more-btn,
 .winter-chat-theme .chat-send-btn,
 .winter-chat-theme .chat-respond-btn {
   position: relative;
+  background-image: none !important;
 }
 
 .winter-chat-theme .chat-input-sparkle-btn,
 .winter-chat-theme .winter-input-more-btn,
 .winter-chat-theme .chat-send-btn {
-  display: grid !important;
+  display: inline-flex !important;
   width: 2rem !important;
   height: 2rem !important;
   flex: none !important;
-  place-items: center;
-  padding: .5rem !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
   line-height: 0 !important;
-  background-image: none !important;
-}
-
-.winter-chat-theme .chat-input-sparkle-btn {
-  overflow: hidden;
 }
 
 .winter-chat-theme .chat-input-sparkle-btn::after,
 .winter-chat-theme .winter-input-more-btn::after,
-.winter-chat-theme .chat-send-btn::after {
-  display: none;
-}
-
+.winter-chat-theme .chat-send-btn::after,
 .winter-chat-theme .chat-respond-btn::after {
-  display: none;
+  display: none !important;
+  content: none;
 }
 
 .winter-chat-theme .chat-respond-btn {
-  background-image: none !important;
-}
-
-.winter-chat-theme .chat-input-sparkle-btn svg,
-.winter-chat-theme .winter-input-more-btn svg,
-.winter-chat-theme .chat-send-btn svg,
-.winter-chat-theme .chat-respond-btn svg { visibility: hidden; }
-
-.winter-chat-theme .winter-snowflake-icon {
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  visibility: visible !important;
-  color: #7eafd0;
-  filter: drop-shadow(0 1px 2px rgba(126, 175, 208, .28));
-  animation: winter-snowflake-breathe 3.6s ease-in-out infinite;
+  gap: .28rem !important;
+  min-height: 2rem;
+  padding: 0 .7rem 0 .55rem !important;
 }
 
-.winter-chat-theme .winter-snowflake-icon svg { visibility: visible !important; }
+.winter-chat-theme .chat-input-sparkle-btn > :not(.winter-theme-icon),
+.winter-chat-theme .winter-input-more-btn > :not(.winter-theme-icon),
+.winter-chat-theme .chat-send-btn > :not(.winter-theme-icon),
+.winter-chat-theme .chat-respond-btn > :not(.winter-theme-icon):not(span):not(.chat-stop-hand-icon) {
+  display: none !important;
+}
 
-.winter-chat-theme .chat-respond-btn .winter-snowflake-icon { color: #6dabc8; }
+.winter-chat-theme .winter-theme-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #7eafd0;
+  filter: drop-shadow(0 1px 2px rgba(126, 175, 208, .28));
+  animation: winter-theme-icon-breathe 3.6s ease-in-out infinite;
+}
+
+.winter-chat-theme .winter-theme-icon svg {
+  display: block;
+  visibility: visible !important;
+}
+
+.winter-chat-theme .chat-respond-btn .winter-theme-icon { color: #6dabc8; }
+
+.winter-chat-theme .winter-night-icon {
+  display: none !important;
+}
+
+.winter-chat-theme.winter-chat-night .winter-night-icon {
+  display: inline-flex !important;
+}
+
+.winter-chat-theme.winter-chat-night .winter-day-icon {
+  display: none !important;
+}
+
+.winter-chat-theme.winter-chat-night .winter-night-icon {
+  animation: winter-moon-breathe 4.8s ease-in-out infinite;
+}
 
 .winter-hat-overlay {
   display: none;
@@ -228,12 +253,12 @@
   position: absolute;
   z-index: 4;
   top: -.62rem;
-  right: -.32rem;
+  right: .22rem;
   width: 3.25rem;
   height: 2.95rem;
   object-fit: contain;
-  transform: rotate(-12deg);
-  transform-origin: 72% 88%;
+  transform: rotate(-16deg);
+  transform-origin: 78% 90%;
   filter: drop-shadow(0 3px 3px rgba(77, 105, 145, .2));
 }
 
@@ -277,7 +302,8 @@
 @keyframes winter-soft-light { to { transform: translate(8%, 12%); } }
 @keyframes winter-bubble-appear { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
 @keyframes winter-bubble-glint { 0%, 60% { transform: translateX(-115%); opacity: 0; } 72% { opacity: .6; } 90%, 100% { transform: translateX(115%); opacity: 0; } }
-@keyframes winter-snowflake-breathe { 0%, 100% { transform: rotate(0deg) scale(.94); opacity: .78; } 50% { transform: rotate(12deg) scale(1.06); opacity: 1; } }
+@keyframes winter-theme-icon-breathe { 0%, 100% { transform: rotate(0deg) scale(.94); opacity: .78; } 50% { transform: rotate(12deg) scale(1.06); opacity: 1; } }
+@keyframes winter-moon-breathe { 0%, 100% { transform: scale(.94); opacity: .82; } 50% { transform: scale(1.08); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .winter-chat-theme::before,
@@ -286,5 +312,5 @@
   .winter-chat-theme .ai-bubble.bubble-fresh,
   .winter-chat-theme .user-bubble::before,
   .winter-chat-theme .ai-bubble::before { animation: none !important; }
-  .winter-chat-theme .winter-snowflake-icon { animation: none !important; }
+  .winter-chat-theme .winter-theme-icon { animation: none !important; }
 }

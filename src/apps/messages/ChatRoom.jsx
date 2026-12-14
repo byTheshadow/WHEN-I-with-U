@@ -40,9 +40,12 @@ Phone,
 } from 'lucide-react';
 
 import {
+  MoonIcon,
   SendIcon,
-  SparklesIcon,
   SnowflakeIcon,
+  SparklesIcon,
+  WindArrowDownIcon,
+  WindIcon,
 } from 'lucide-animated';
 
 
@@ -3341,7 +3344,7 @@ if (type === 'interaction_coupon') {
       showInputMenu ? 'rotate-45' : ''
     }`}
   />
-  <SnowflakeIcon className="winter-snowflake-icon h-[17px] w-[17px]" aria-hidden="true" />
+  <WindArrowDownIcon className="winter-theme-icon h-[17px] w-[17px]" aria-hidden="true" />
 </button>
 
             {showInputMenu && (
@@ -3467,7 +3470,7 @@ if (type === 'interaction_coupon') {
   animateOnHover={false}
   className="text-current"
 />
-              <SnowflakeIcon className="winter-snowflake-icon h-4 w-4" aria-hidden="true" />
+              <WindIcon className="winter-theme-icon h-4 w-4" aria-hidden="true" />
 
             </button>
 
@@ -3492,7 +3495,8 @@ if (type === 'interaction_coupon') {
                     animateOnHover={false}
                     className="text-current"
                   />
-                  <SnowflakeIcon className="winter-snowflake-icon h-3.5 w-3.5" aria-hidden="true" />
+                  <SnowflakeIcon className="winter-theme-icon winter-day-icon h-3.5 w-3.5" aria-hidden="true" />
+                  <MoonIcon className="winter-theme-icon winter-night-icon h-3.5 w-3.5" aria-hidden="true" />
                 </>
               )}
 
