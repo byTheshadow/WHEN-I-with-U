@@ -484,6 +484,7 @@ const [showBatchDeleteConfirm, setShowBatchDeleteConfirm] = useState(false);
     dismissEntryCard,
     triggerGreetingFromMessage,
     triggerThanksFromMessage,
+    triggerSeasonalGiftFromMessage,
   } = useChatEntryCard(chat);
 
   // 本聊天窗自定义字号（px）。未设置时不输出任何规则，保持原有样式不变。
@@ -1650,6 +1651,7 @@ useLayoutEffect(() => {
       if (selectedType === 'text') {
       triggerGreetingFromMessage(newMsg.content);
       triggerThanksFromMessage(newMsg.content);
+      triggerSeasonalGiftFromMessage(newMsg.content);
     }
 
     void recordAlmanacEvent({

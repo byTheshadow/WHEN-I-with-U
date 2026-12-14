@@ -10,6 +10,22 @@ import {
   matchThanksKeyword,
   getThanksCardContent,
 } from '../../../services/festivalService';
+import { containsChristmasKeyword, isChristmasSeasonActive } from '../interactions/christmas/christmasSeason';
+
+const NEW_YEAR_KEYWORDS = [
+  '新年快乐',
+  '新年快樂',
+  '元旦快乐',
+  '元旦快樂',
+  'happy new year',
+  'new year',
+  '2027',
+];
+
+const containsNewYearKeyword = (text = '') => {
+  const normalized = String(text).toLowerCase();
+  return NEW_YEAR_KEYWORDS.some((keyword) => normalized.includes(keyword.toLowerCase()));
+};
 
 // 判断"这个聊天窗要不要弹一张节日/问候卡"，并负责去重——同一个聊天窗、
 // 同一天、同一种卡片只弹一次。记录存在 chat.lastEntryCardShown 里
@@ -144,6 +160,45 @@ export default function useChatEntryCard(chat) {
     });
   }, [chat]);
 
+  const triggerSeasonalGiftFromMessage = useCallback((text) => {
+    if (!chat?.id || !isChristmasSeasonActive()) return;
+
+    const isChristmas = containsChristmasKeyword(text);
+    const isNewYear = containsNewYearKeyword(text);
+
+    if (!isChristmas && !isNewYear) return;
+
+    const nextCard = isChristmas
+      ? {
+        kind: 'festival:christmas-gift',
+        title: 'Merry Christmas',
+        subtitle: '圣诞快乐，愿今天有一份温柔的礼物落在你手里。',
+        accent: '#e5484d',
+      }
+      : {
+        kind: 'festival:new-year-2027',
+        title: 'Happy New Year',
+        subtitle: '2027，愿新的每一天都亮着温柔的灯。',
+        accent: '#9a93ff',
+      };
+
+    const todayKey = getLocalDateKey();
+    const lastShown = chat.lastEntryCardShown;
+    const alreadyShownToday = (
+      lastShown
+      && lastShown.date === todayKey
+      && lastShown.kind === nextCard.kind
+    );
+
+    if (alreadyShownToday) return;
+
+    setEntryCard(nextCard);
+
+    void db.chats.update(chat.id, {
+      lastEntryCardShown: { date: todayKey, kind: nextCard.kind },
+    });
+  }, [chat]);
+
   const dismissEntryCard = useCallback(() => {
     setEntryCard(null);
   }, []);
@@ -153,5 +208,6 @@ export default function useChatEntryCard(chat) {
     dismissEntryCard,
     triggerGreetingFromMessage,
     triggerThanksFromMessage,
+    triggerSeasonalGiftFromMessage,
   };
 }

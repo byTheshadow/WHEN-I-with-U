@@ -5,6 +5,7 @@ import GreetingScene, {
   GREETING_SCENE_DURATION_MS,
   GREETING_SCENE_EXIT_MS,
 } from './GreetingScene';
+import HolidayGiftScene from './HolidayGiftScene';
 
 // chatroom 里"今天有点不一样"的瞬时提示卡：早安/晚安问候、节日彩蛋。
 // 播完自动消失，不写进聊天记录、不挡住聊天操作（pointer-events-none）。
@@ -22,9 +23,17 @@ const GREETING_VARIANTS = {
   'greeting:night': 'night',
 };
 
+const HOLIDAY_GIFT_VARIANTS = {
+  'festival:christmas-gift': 'christmas',
+  'festival:new-year-2027': 'new-year',
+};
+
 function resolveTiming(kind) {
   if (kind && GREETING_VARIANTS[kind]) {
     return { displayMs: GREETING_SCENE_DURATION_MS, exitMs: GREETING_SCENE_EXIT_MS };
+  }
+  if (kind && HOLIDAY_GIFT_VARIANTS[kind]) {
+    return { displayMs: 6800, exitMs: 520 };
   }
   return { displayMs: DEFAULT_DISPLAY_MS, exitMs: DEFAULT_EXIT_MS };
 }
@@ -63,6 +72,7 @@ const ChatEntryCardOverlay = ({ card, onDone }) => {
   }, [card?.kind]);
 
   const greetingVariant = card?.kind ? GREETING_VARIANTS[card.kind] : null;
+  const holidayGiftVariant = card?.kind ? HOLIDAY_GIFT_VARIANTS[card.kind] : null;
 
   if (!card) return null;
 
@@ -80,6 +90,20 @@ const ChatEntryCardOverlay = ({ card, onDone }) => {
           style={{ width: 'min(88vw, 21rem)' }}
         >
           <GreetingScene variant={greetingVariant} title={card.title} desc={card.subtitle} />
+        </div>
+      ) : holidayGiftVariant ? (
+        <div
+          key={card.kind}
+          className={`holiday-gift-card-wrap overflow-hidden rounded-[1.75rem] shadow-2xl ${
+            isExiting ? 'holiday-gift-card-exit' : 'holiday-gift-card-enter'
+          }`}
+          style={{ width: 'min(90vw, 25rem)' }}
+        >
+          <HolidayGiftScene
+            variant={holidayGiftVariant}
+            title={card.title}
+            desc={card.subtitle}
+          />
         </div>
       ) : (
         <div
