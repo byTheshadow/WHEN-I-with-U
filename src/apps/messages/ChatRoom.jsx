@@ -124,6 +124,8 @@ import { containsHalloweenKeyword } from './interactions/halloween/halloweenKeyw
 import KeywordWalkerLane from './interactions/halloween/KeywordWalkerLane';
 import { checkAndMarkMidnightEgg } from './interactions/halloween/midnightEgg';
 import MidnightEggOverlay from './interactions/halloween/MidnightEggOverlay';
+import ChristmasInputEggOverlay from './interactions/christmas/ChristmasInputEggOverlay';
+import { isChristmasSeasonActive } from './interactions/christmas/christmasSeason';
 
 import CheckInNotice from './check-in/CheckInNotice';
 import { checkForCrossChatCheckIn } from './check-in/checkInService';
@@ -3420,37 +3422,43 @@ if (type === 'interaction_coupon') {
             )}
           </div>
 
-          <textarea
-            ref={inputRef}
-            rows={1}
-            value={inputText}
-            onChange={(event) => {
-              setInputText(event.target.value);
-              event.target.style.height = 'auto';
-              event.target.style.height = `${
-                Math.min(event.target.scrollHeight, 160)
-              }px`;
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
-                void handleSendMessage();
+          <div className="christmas-input-field relative min-w-0 flex-1">
+            {isChristmasSeasonActive() && (
+              <ChristmasInputEggOverlay text={inputText} />
+            )}
+
+            <textarea
+              ref={inputRef}
+              rows={1}
+              value={inputText}
+              onChange={(event) => {
+                setInputText(event.target.value);
+                event.target.style.height = 'auto';
+                event.target.style.height = `${
+                  Math.min(event.target.scrollHeight, 160)
+                }px`;
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault();
+                  void handleSendMessage();
+                }
+              }}
+              placeholder={
+                selectedType === 'text'
+                  ? (
+                    chat?.inputPlaceholder
+                    || `与 ${character?.name || '伴侣'} 倾诉...`
+                  )
+                  : `已选 ${selectedType} 模式`
               }
-            }}
-            placeholder={
-              selectedType === 'text'
-                ? (
-                  chat?.inputPlaceholder
-                  || `与 ${character?.name || '伴侣'} 倾诉...`
-                )
-                : `已选 ${selectedType} 模式`
-            }
-            className="max-h-40 w-full resize-y overflow-y-auto bg-transparent text-xs leading-relaxed outline-none chat-input-font"
-            style={{
-              color: 'var(--text-main)',
-              minHeight: '24px',
-            }}
-          />
+              className="max-h-40 w-full resize-y overflow-y-auto bg-transparent text-xs leading-relaxed outline-none chat-input-font"
+              style={{
+                color: 'var(--text-main)',
+                minHeight: '24px',
+              }}
+            />
+          </div>
 
           <div className="winter-input-actions flex shrink-0 items-center gap-1.5">
             <button

@@ -1,0 +1,104 @@
+.christmas-input-egg {
+  position: absolute;
+  inset: -0.35rem -0.4rem;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 20px;
+}
+
+.christmas-input-egg::before,
+.christmas-input-egg::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+
+.christmas-input-egg::before {
+  border: 2px solid #e5484d;
+}
+
+.christmas-input-egg::after {
+  inset: -5px;
+  z-index: -1;
+  border: 2px solid rgba(229, 72, 77, .45);
+  filter: blur(8px);
+}
+
+.christmas-input-egg--active::before {
+  opacity: 1;
+  animation: christmas-border-cycle 5s linear infinite;
+}
+
+.christmas-input-egg--active::after {
+  opacity: 0.45;
+  animation: christmas-border-cycle 5s linear infinite;
+}
+
+.christmas-input-egg__snow {
+  position: absolute;
+  left: 1.3rem;
+  right: 1.3rem;
+  top: -0.35rem;
+  height: 0.7rem;
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: opacity 450ms ease, transform 500ms cubic-bezier(.3, 1.4, .5, 1) 100ms;
+  background: radial-gradient(circle at 50% 0, #fff 0 6px, transparent 6.5px) 0 0 / 18px 12px repeat-x, linear-gradient(#fff, #fff) 0 0 / 100% 5px no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(130, 70, 70, .28));
+}
+
+.christmas-input-egg--active .christmas-input-egg__snow {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.christmas-input-egg__bow {
+  position: absolute;
+  left: 50%;
+  top: -0.1rem;
+  width: 4.7rem;
+  height: 3.2rem;
+  opacity: 0;
+  transform: translate(-50%, -75%) scale(0) rotate(-24deg);
+  transform-origin: 50% 100%;
+  transition: opacity 200ms ease, transform 650ms cubic-bezier(.3, 1.7, .5, 1) 80ms;
+  filter: drop-shadow(0 3px 4px rgba(120, 30, 40, .2));
+}
+
+.christmas-input-egg--active .christmas-input-egg__bow {
+  opacity: 1;
+  transform: translate(-50%, -75%) scale(1) rotate(0);
+}
+
+.christmas-input-egg__sparkles i {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  opacity: 0;
+  background: #f6c667;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.christmas-input-egg--active .christmas-input-egg__sparkles i {
+  animation: christmas-twinkle 1.9s ease-in-out infinite;
+}
+
+@keyframes christmas-border-cycle {
+  0%, 100% { border-color: #e5484d; }
+  25% { border-color: #f6c667; }
+  50% { border-color: #3fa27a; }
+  75% { border-color: #f58aa0; }
+}
+@keyframes christmas-twinkle {
+  0%, 100% { opacity: 0; transform: scale(.2) rotate(0); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-input-egg::before,
+  .christmas-input-egg::after,
+  .christmas-input-egg--active .christmas-input-egg__sparkles i { animation: none; }
+}
