@@ -122,6 +122,9 @@ const HeartlinePanel = ({ chatId, character, active = true }) => {
     <section className="heartline-panel" aria-label="Heartline 角色心绪状态">
       <style>{`
         .heartline-panel {
+          --heartline-pink: #e887a8;
+          --heartline-pink-hot: #f36f9d;
+          --heartline-pink-soft: #f7c6d8;
           position: relative;
           min-height: 16rem;
           overflow: hidden;
@@ -148,20 +151,22 @@ const HeartlinePanel = ({ chatId, character, active = true }) => {
         .heartline-mood-label { font-size: 1.55rem; font-weight: 400; letter-spacing: .22em; }
         .heartline-mood-tag { padding-top: .75rem; font-size: .58rem; letter-spacing: .28em; opacity: .62; }
         .heartline-wave-button { position: absolute; left: 1rem; right: 1rem; top: 6.4rem; height: 4.4rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
+        .heartline-wave-button::before { content: ''; position: absolute; inset: .65rem 4% .55rem; border-radius: 999px; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--heartline-pink-soft) 28%, transparent), transparent 68%); filter: blur(10px); opacity: .85; pointer-events: none; }
         .heartline-wave-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-        .heartline-wave-base { fill: none; stroke: var(--divider); stroke-width: .7; stroke-dasharray: 1 4; opacity: .75; }
-        .heartline-wave-path { fill: none; stroke: var(--accent-color); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 42 58; animation: heartline-flow 3.8s linear infinite; animation-play-state: ${active ? 'running' : 'paused'}; }
-        .heartline-wave-dot { fill: var(--accent-color); animation: heartline-dot 1.1s ease-in-out infinite; animation-play-state: ${active ? 'running' : 'paused'}; }
+        .heartline-wave-base { fill: none; stroke: color-mix(in srgb, var(--heartline-pink-soft) 38%, var(--divider)); stroke-width: .65; stroke-dasharray: 1 4; opacity: .72; }
+        .heartline-wave-glow { fill: none; stroke: var(--heartline-pink); stroke-width: 5.8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .16; filter: blur(4px); stroke-dasharray: 42 58; animation: heartline-flow 4.8s ease-in-out infinite; animation-play-state: ${active ? 'running' : 'paused'}; }
+        .heartline-wave-path { fill: none; stroke: url(#heartline-wave-gradient-${mood}); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 42 58; animation: heartline-flow 4.8s ease-in-out infinite; animation-play-state: ${active ? 'running' : 'paused'}; filter: drop-shadow(0 0 2px color-mix(in srgb, var(--heartline-pink-hot) 45%, transparent)); }
+        .heartline-wave-dot { fill: var(--heartline-pink-hot); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--heartline-pink-hot) 75%, transparent)); animation: heartline-dot 1.9s cubic-bezier(.4,0,.2,1) infinite; animation-play-state: ${active ? 'running' : 'paused'}; }
         .heartline-whisper { position: absolute; left: 1rem; right: 1rem; top: 11.1rem; margin: 0; min-height: 2rem; font-size: .82rem; line-height: 1.55; text-align: center; opacity: .9; }
         .heartline-whisper::before { content: '“'; margin-right: .12rem; color: var(--accent-color); font-size: 1.35em; }
         .heartline-controls { position: absolute; left: 1rem; right: 1rem; bottom: .7rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--divider); padding-top: .55rem; }
         .heartline-controls-meta { font: 600 .52rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
         .heartline-sound-button { display: inline-flex; align-items: center; gap: .3rem; border: 0; background: transparent; color: var(--text-sub); font-size: .62rem; cursor: pointer; }
         .heartline-alert { position: absolute; z-index: 2; left: 50%; top: .55rem; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2rem); border: 1px solid var(--card-border); border-radius: 999px; background: var(--card-bg-gradient); box-shadow: var(--card-shadow); padding: .35rem .7rem; color: var(--text-sub); font-size: .62rem; animation: heartline-alert-in .22s ease-out both; }
-        @keyframes heartline-flow { to { stroke-dashoffset: -100; } }
-        @keyframes heartline-dot { 0%, 100% { opacity: .45; transform: scale(.82); transform-origin: center; } 50% { opacity: 1; transform: scale(1.28); transform-origin: center; } }
+        @keyframes heartline-flow { 0% { stroke-dashoffset: 100; opacity: .4; } 18% { opacity: .82; } 52% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: .42; } }
+        @keyframes heartline-dot { 0%, 100% { opacity: .28; transform: scale(.72); transform-origin: center; } 17% { opacity: .52; transform: scale(.86); } 31% { opacity: 1; transform: scale(1.22); } 42% { opacity: .42; transform: scale(.9); } 58% { opacity: .9; transform: scale(1.08); } 72% { opacity: .34; transform: scale(.78); } }
         @keyframes heartline-alert-in { from { opacity: 0; transform: translate(-50%, -.35rem); } to { opacity: 1; transform: translate(-50%, 0); } }
-        @media (prefers-reduced-motion: reduce) { .heartline-wave-path, .heartline-wave-dot, .heartline-alert { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .heartline-wave-glow, .heartline-wave-path, .heartline-wave-dot, .heartline-alert { animation: none; } }
       `}</style>
 
       {isAlertVisible && (
