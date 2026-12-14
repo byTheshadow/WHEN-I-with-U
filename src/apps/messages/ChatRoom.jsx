@@ -3485,13 +3485,15 @@ if (type === 'interaction_coupon') {
               {isAiTyping ? (
                 <Hand size={12} className="text-current chat-stop-hand-icon" />
               ) : (
-                <SparklesIcon
-  ref={sparklesIconRef}
-  size={12}
-  animateOnHover={false}
-  className="text-current"
-/>
-                <SnowflakeIcon className="winter-snowflake-icon h-3.5 w-3.5" aria-hidden="true" />
+                <>
+                  <SparklesIcon
+                    ref={sparklesIconRef}
+                    size={12}
+                    animateOnHover={false}
+                    className="text-current"
+                  />
+                  <SnowflakeIcon className="winter-snowflake-icon h-3.5 w-3.5" aria-hidden="true" />
+                </>
               )}
 
               <span>{isAiTyping ? '打住' : '回应'}</span>
