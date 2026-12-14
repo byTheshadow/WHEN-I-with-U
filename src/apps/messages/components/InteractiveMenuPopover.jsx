@@ -19,8 +19,8 @@ import {
   Ghost,
   Pencil,
   Gamepad2,
-  Snowflake,
 } from 'lucide-react';
+import { SnowflakeIcon } from 'lucide-animated';
 import { isHalloweenSeasonActive } from '../interactions/halloween/halloweenSeason';
 import {
   ORDER_ENTRY_STATES,
@@ -190,7 +190,7 @@ export const InteractiveMenuPopover = ({ onSelectAction }) => {
         title="心意互动菜单"
       >
         <Sparkles className="h-4 w-4" />
-        <Snowflake className="winter-snowflake-icon h-4 w-4" aria-hidden="true" />
+        <SnowflakeIcon className="winter-snowflake-icon h-4 w-4" aria-hidden="true" />
       </button>
 
       {/* 向上平滑展开的子菜单：标签页 + 可左右滑动的分类内容 */}
