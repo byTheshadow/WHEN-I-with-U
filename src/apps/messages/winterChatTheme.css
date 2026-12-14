@@ -65,12 +65,14 @@
 .winter-chat-theme .ai-bubble {
   position: relative;
   isolation: isolate;
-  overflow: visible;
-  border-color: rgba(151,190,207,.42) !important;
-  border-radius: 17px 17px 17px 4px !important;
-  box-shadow: 0 3px 12px rgba(87,139,163,.08), inset 0 1px 0 rgba(255,255,255,.9) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(120%);
-  backdrop-filter: blur(12px) saturate(120%);
+  overflow: visible !important;
+  border: 1px solid rgba(255,255,255,.95) !important;
+  border-radius: 22px 22px 22px 6px !important;
+  background: rgba(255,255,255,.62) !important;
+  box-shadow: 0 8px 24px rgba(90,125,170,.14), inset 0 0 16px rgba(255,255,255,.7) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--winter-ink) !important;
 }
 
 .winter-chat-theme .user-bubble.bubble-fresh,
@@ -79,44 +81,111 @@
 }
 
 .winter-chat-theme .user-bubble::before,
-.winter-chat-theme .ai-bubble::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(100deg, transparent 28%, rgba(255,255,255,.72), transparent 68%);
-  content: '';
-  opacity: 0;
-  pointer-events: none;
-  animation: winter-bubble-glint 7s ease-in-out infinite;
-}
-
+.winter-chat-theme .ai-bubble::before,
 .winter-chat-theme .user-bubble::after,
 .winter-chat-theme .ai-bubble::after {
-  position: absolute;
-  right: 7%;
-  bottom: -1px;
-  left: 7%;
-  height: 5px;
-  background: rgba(91,151,178,.12);
-  clip-path: polygon(0 24%, 9% 43%, 17% 11%, 28% 55%, 39% 20%, 50% 48%, 62% 8%, 75% 45%, 87% 15%, 100% 38%, 100% 100%, 0 100%);
-  content: '';
-  opacity: .34;
-  pointer-events: none;
-}
-
-.winter-chat-theme .ai-bubble {
-  background: linear-gradient(180deg, rgba(255,255,255,.76) 0%, rgba(247,252,255,.62) 54%, rgba(226,241,247,.5) 100%) !important;
-  color: var(--winter-ink) !important;
+  display: none;
+  content: none;
 }
 
 .winter-chat-theme .user-bubble {
-  background: linear-gradient(180deg, rgba(230,246,251,.72) 0%, rgba(213,237,244,.58) 54%, rgba(190,221,232,.46) 100%) !important;
-  border-radius: 17px 17px 4px 17px !important;
-  color: #244d64 !important;
+  border-radius: 22px 22px 6px 22px !important;
+  background: linear-gradient(135deg, rgba(196,224,250,.85), rgba(213,212,246,.85)) !important;
+  color: #2f4a73 !important;
 }
 
-.winter-chat-theme .user-bubble::after { background: rgba(49,119,151,.22); }
+.winter-ice-deco {
+  display: none;
+}
+
+.winter-chat-theme .winter-ice-deco {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.winter-ice-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.winter-chat-theme .ai-bubble > .winter-ice-deco .winter-ice-shine {
+  border-radius: 22px 22px 22px 6px;
+}
+
+.winter-chat-theme .user-bubble > .winter-ice-deco .winter-ice-shine {
+  border-radius: 22px 22px 6px 22px;
+}
+
+.winter-ice-shine::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent);
+  content: '';
+  animation: winter-bubble-glint 7s ease-in-out infinite;
+}
+
+.winter-ice-main,
+.winter-ice-mini,
+.winter-ice-tiny {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 3px 4px rgba(80,115,160,.25));
+}
+
+.winter-ice-main {
+  top: -1.75rem;
+  right: -0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform-origin: 50% 90%;
+  animation: winter-ice-sway 4s ease-in-out infinite;
+}
+
+.winter-ice-deco.is-user .winter-ice-main {
+  right: auto;
+  left: -1.1rem;
+}
+
+.winter-ice-mini,
+.winter-ice-tiny {
+  animation: winter-ice-turn 14s linear infinite;
+}
+
+.winter-ice-mini {
+  right: 0.9rem;
+  bottom: -0.62rem;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.winter-ice-tiny {
+  right: 2.35rem;
+  bottom: -1rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+
+.winter-ice-deco.is-user .winter-ice-mini {
+  right: auto;
+  left: 1rem;
+}
+
+.winter-ice-deco.is-user .winter-ice-tiny {
+  right: auto;
+  left: 2.5rem;
+}
 
 .winter-chat-theme .chat-header-heart-button,
 .winter-chat-theme .chat-top-toolbar-button,
@@ -301,7 +370,9 @@
 
 @keyframes winter-soft-light { to { transform: translate(8%, 12%); } }
 @keyframes winter-bubble-appear { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
-@keyframes winter-bubble-glint { 0%, 60% { transform: translateX(-115%); opacity: 0; } 72% { opacity: .6; } 90%, 100% { transform: translateX(115%); opacity: 0; } }
+@keyframes winter-bubble-glint { 0%, 60% { left: -40%; } 90%, 100% { left: 130%; } }
+@keyframes winter-ice-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes winter-ice-turn { to { transform: rotate(360deg); } }
 @keyframes winter-theme-icon-breathe { 0%, 100% { transform: rotate(0deg) scale(.94); opacity: .78; } 50% { transform: rotate(12deg) scale(1.06); opacity: 1; } }
 @keyframes winter-moon-breathe { 0%, 100% { transform: scale(.94); opacity: .82; } 50% { transform: scale(1.08); opacity: 1; } }
 
@@ -310,7 +381,9 @@
   .winter-chat-theme::after,
   .winter-chat-theme .user-bubble.bubble-fresh,
   .winter-chat-theme .ai-bubble.bubble-fresh,
-  .winter-chat-theme .user-bubble::before,
-  .winter-chat-theme .ai-bubble::before { animation: none !important; }
+  .winter-ice-shine::after,
+  .winter-ice-main,
+  .winter-ice-mini,
+  .winter-ice-tiny { animation: none !important; }
   .winter-chat-theme .winter-theme-icon { animation: none !important; }
 }

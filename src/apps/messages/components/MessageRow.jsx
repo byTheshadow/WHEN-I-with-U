@@ -46,6 +46,7 @@ import MessageReactions from './MessageReactions';
 import ReactionPickerPopover from './ReactionPickerPopover';
 import { matchSpecialMessageEffect, RECENT_MESSAGE_EFFECT_WINDOW_MS } from './specialMessageEffects';
 import { BubbleDecorationOverlay } from './bubbleDecorations';
+import WinterIceBubbleDeco from './WinterIceBubbleDeco';
 
 import TextCard from './cards/TextCard';
 import SecretCodeTextCard from '../secretCode/SecretCodeTextCard';
@@ -624,6 +625,7 @@ const MessageRow = ({
               onContextMenu={handleBubbleContextMenu}
             >
                           <BubbleDecorationOverlay decoration={bubbleDecoration} isUser={isUser} />
+              <WinterIceBubbleDeco isUser={isUser} seed={msg.id} />
               {showSpecialEffect && <specialEffectRule.Effect />}
               <SpiderEgg message={msg} />
 
