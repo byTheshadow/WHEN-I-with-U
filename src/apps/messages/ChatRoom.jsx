@@ -37,6 +37,7 @@ Phone,
   Music2,
   Lock,
   Scissors,
+  Snowflake,
 } from 'lucide-react';
 
 import {
@@ -3340,6 +3341,7 @@ if (type === 'interaction_coupon') {
       showInputMenu ? 'rotate-45' : ''
     }`}
   />
+  <Snowflake className="winter-snowflake-icon h-[17px] w-[17px]" aria-hidden="true" />
 </button>
 
             {showInputMenu && (
@@ -3465,6 +3467,7 @@ if (type === 'interaction_coupon') {
   animateOnHover={false}
   className="text-current"
 />
+              <Snowflake className="winter-snowflake-icon h-4 w-4" aria-hidden="true" />
 
             </button>
 
@@ -3488,6 +3491,7 @@ if (type === 'interaction_coupon') {
   animateOnHover={false}
   className="text-current"
 />
+                <Snowflake className="winter-snowflake-icon h-3.5 w-3.5" aria-hidden="true" />
               )}
 
               <span>{isAiTyping ? '打住' : '回应'}</span>

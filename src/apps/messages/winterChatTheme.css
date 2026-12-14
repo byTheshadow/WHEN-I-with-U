@@ -238,6 +238,15 @@
 .winter-chat-theme .chat-send-btn svg,
 .winter-chat-theme .chat-respond-btn svg { visibility: hidden; }
 
+.winter-chat-theme .winter-snowflake-icon {
+  visibility: visible !important;
+  color: #7eafd0;
+  filter: drop-shadow(0 1px 2px rgba(126, 175, 208, .28));
+  animation: winter-snowflake-breathe 3.6s ease-in-out infinite;
+}
+
+.winter-chat-theme .chat-respond-btn .winter-snowflake-icon { color: #6dabc8; }
+
 .winter-hat-overlay {
   display: none;
 }
@@ -296,6 +305,7 @@
 @keyframes winter-soft-light { to { transform: translate(8%, 12%); } }
 @keyframes winter-bubble-appear { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
 @keyframes winter-bubble-glint { 0%, 60% { transform: translateX(-115%); opacity: 0; } 72% { opacity: .6; } 90%, 100% { transform: translateX(115%); opacity: 0; } }
+@keyframes winter-snowflake-breathe { 0%, 100% { transform: rotate(0deg) scale(.94); opacity: .78; } 50% { transform: rotate(12deg) scale(1.06); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .winter-chat-theme::before,
@@ -304,4 +314,5 @@
   .winter-chat-theme .ai-bubble.bubble-fresh,
   .winter-chat-theme .user-bubble::before,
   .winter-chat-theme .ai-bubble::before { animation: none !important; }
+  .winter-chat-theme .winter-snowflake-icon { animation: none !important; }
 }
