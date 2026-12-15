@@ -50,15 +50,20 @@ const parseReply = (raw) => {
 export const generateHtmlCard = async ({ character, chatId, request = '' }) => {
   // 只有真正开始制作卡片时才加载通用 AI 服务，避免聊天室加载卡片组件时
   // 再建立一条静态反向依赖。
-  const { generateResponse } = await import('../../../services/aiService');
-  const messages = [
-    { role: 'system', content: buildPrompt({ character, request }) },
-    { role: 'user', content: '请开始制作这张网页卡片。' },
-  ];
+  const { fetchAiCompletionWithTools } = await import('../../../services/aiService');
+  const systemPrompt = buildPrompt({ character, request });
+  const messages = [{ role: 'user', content: '请开始制作这张网页卡片。' }];
 
   let lastProblem = '';
   for (let attempt = 1; attempt <= HTML_CARD_LIMITS.attempts; attempt += 1) {
-    const raw = await generateResponse(messages);
+    const result = await fetchAiCompletionWithTools({
+      systemPrompt,
+      messages,
+      chatId,
+      characterId: character?.id || null,
+    });
+    if (result?.error) throw new Error(result.message || '网页卡片 AI 请求失败');
+    const raw = result?.content || '';
     const parsed = parseReply(raw);
     let problem = parsed.problem;
 
