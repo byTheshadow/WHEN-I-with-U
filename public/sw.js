@@ -1,11 +1,43 @@
 // public/sw.js
 
 // 每次发布一个需要用户更新的版本时，递增此版本号以激活新 SW
-const CACHE_NAME = 'when-i-with-u-v18';
+const CACHE_NAME = 'when-i-with-u-v19';
 
 // 由 Service Worker 的注册 scope 自动确定实际部署路径
 const APP_SCOPE = self.registration.scope;
 const APP_INDEX_URL = new URL('index.html', APP_SCOPE).href;
+const CHRISTMAS_ADVENT_ENTRY_RE = /\/christmas-advent\/index\.html$/;
+
+const isChristmasAdventEntry = (request) => (
+  CHRISTMAS_ADVENT_ENTRY_RE.test(new URL(request.url).pathname)
+);
+
+const isValidChristmasAdventEntry = async (response) => {
+  if (!response || !response.ok) return false;
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType && !contentType.includes('text/html')) return false;
+
+  const html = await response.clone().text();
+  return /<title>\s*圣诞倒数日历\s*·\s*papercraft\s*<\/title>/i.test(html)
+    && /scene\.js/i.test(html)
+    && /papercraft/i.test(html);
+};
+
+const getChristmasAdventFallback = async (request, { entry = false } = {}) => {
+  const cached = await caches.match(request);
+  if (cached && (!entry || await isValidChristmasAdventEntry(cached))) {
+    return cached;
+  }
+
+  return new Response(
+    'Christmas advent scene is unavailable.',
+    {
+      status: 503,
+      statusText: 'Christmas scene unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    },
+  );
+};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -88,6 +120,34 @@ self.addEventListener('fetch', (event) => {
 
     return;
   }
+  // 圣诞纸艺场景曾经在 public 目录缺失时被历史 fallback 响应污染过缓存。
+  // 这组文件必须先拿网络上的真实静态文件，不能用旧缓存把主站 index.html
+  // 再次塞进 iframe；网络不可用时才退回已有缓存，保留离线兜底能力。
+  // 这个判断必须放在通用 navigate 分支之前，因为 iframe 的 index.html
+  // 同样属于 navigate 请求。
+  if (requestUrl.pathname.includes('/christmas-advent/')) {
+    const isEntry = isChristmasAdventEntry(event.request);
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' })
+        .then(async (networkResponse) => {
+          const validResponse = !isEntry || await isValidChristmasAdventEntry(networkResponse);
+          if (networkResponse && networkResponse.ok && validResponse) {
+            const responseCopy = networkResponse.clone();
+            event.waitUntil(
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, responseCopy))
+                .catch(() => {}),
+            );
+            return networkResponse;
+          }
+          return getChristmasAdventFallback(event.request, { entry: isEntry });
+        })
+        .catch(() => getChristmasAdventFallback(event.request, { entry: isEntry })),
+    );
+    return;
+  }
+
   // 页面导航请求：缓存优先 + 后台更新（2026-10）。
   // 原来是"网络优先、没有超时"：网络慢但没断时，fetch 会一直等，页面入口
   // 迟迟拿不到，表现为长时间纯白屏（index.html 里的启动占位也画不出来）。
@@ -142,6 +202,7 @@ self.addEventListener('fetch', (event) => {
 
     return;
   }
+
   // 静态资源：缓存优先；缓存未命中后请求网络并写入当前版本缓存
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
