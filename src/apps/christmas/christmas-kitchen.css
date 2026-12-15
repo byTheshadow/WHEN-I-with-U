@@ -371,16 +371,9 @@
   margin-top: 26px;
 }
 
-.christmas-advent-stage-slot {
+.christmas-advent-stage {
   width: min(92%, 280px);
   height: 88%;
-  border-radius: 14px;
-  background: #0d1512;
-}
-
-.christmas-advent-overlay {
-  position: fixed;
-  z-index: 80;
   overflow: hidden;
   border: 0;
   border-radius: 14px;
@@ -388,7 +381,7 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
 }
 
-.christmas-advent-overlay iframe {
+.christmas-advent-stage iframe {
   display: block;
   width: 100%;
   height: 100%;
@@ -396,25 +389,31 @@
   background: #0d1512;
 }
 
-.christmas-advent-overlay.is-expanded {
+.christmas-modal--stage-expanded {
+  overflow: hidden !important;
+}
+
+.christmas-modal--stage-expanded .christmas-win__frame,
+.christmas-modal--stage-expanded .christmas-win__pane {
+  overflow: visible;
+  border-radius: 0;
+}
+
+.christmas-advent-stage.is-expanded {
+  position: fixed;
   inset: 0;
-  top: 0;
-  left: 0;
+  z-index: 80;
   width: auto;
   height: auto;
   border-radius: 0;
-  box-shadow: none;
 }
 
-.christmas-advent-overlay.is-expanded .christmas-stage-expand {
-  position: absolute;
+.christmas-modal--stage-expanded .christmas-win__fsrow {
+  position: fixed;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
-  z-index: 2;
-}
-
-.christmas-modal--stage-expanded {
-  overflow: hidden !important;
+  z-index: 81;
+  margin: 0;
 }
 
 .christmas-stage-expand {

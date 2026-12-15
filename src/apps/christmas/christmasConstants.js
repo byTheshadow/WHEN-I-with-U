@@ -1,5 +1,6 @@
 export const CHRISTMAS_EVENT_YEAR = 2026;
 export const CHRISTMAS_ASSET_ROOT = `${import.meta.env.BASE_URL}christmas-assets`;
+export const CHRISTMAS_ADVENT_SRC = `${import.meta.env.BASE_URL}christmas-advent/index.html`;
 
 export const CHRISTMAS_GIFTS = [
   { day: 15, id: 'flour', name: '面粉', assetPath: '02-ingredients/flour.png', story: '今天先把面粉收好，小屋的第一点香气就从这里开始。' },

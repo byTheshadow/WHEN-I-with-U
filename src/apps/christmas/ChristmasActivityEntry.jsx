@@ -1,9 +1,9 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Gift, Maximize2, Minimize2, X } from 'lucide-react';
 import ChristmasWorkshop from './ChristmasWorkshop';
 import { KitchenGarland, KitchenHills, KitchenJar, KitchenLights } from './christmasKitchenDecor';
-import { CHRISTMAS_ASSET_ROOT, CHRISTMAS_GIFTS, getEventPhase, getGiftState } from './christmasConstants';
+import { CHRISTMAS_ADVENT_SRC, CHRISTMAS_ASSET_ROOT, CHRISTMAS_GIFTS, getEventPhase, getGiftState } from './christmasConstants';
 import { claimChristmasGift, ensureChristmasEvent, listChristmasChats } from './christmasService';
 import './christmas.css';
 import './christmas-overrides.css';
@@ -100,8 +100,6 @@ function ChristmasCalendar({ selected, event, busy, error, stageExpanded, onStag
   const [opening, setOpening] = useState(null);
   const [showWorkshop, setShowWorkshop] = useState(event.workshop?.step && event.workshop.step !== 'calendar');
   const adventFrame = useRef(null);
-  const slotRef = useRef(null);
-  const [slotBox, setSlotBox] = useState(null);
   const productionUnlocked = getEventPhase() === 'production' || getEventPhase() === 'after-event';
   const syncAdvent = () => {
     const target = adventFrame.current?.contentWindow;
@@ -145,20 +143,6 @@ function ChristmasCalendar({ selected, event, busy, error, stageExpanded, onStag
     return () => window.removeEventListener('keydown', onKey);
   }, [stageExpanded, onStageExpandedChange]);
 
-  useLayoutEffect(() => {
-    const syncSlot = () => {
-      if (!slotRef.current || stageExpanded) return;
-      const box = slotRef.current.getBoundingClientRect();
-      setSlotBox({ top: box.top, left: box.left, width: box.width, height: box.height });
-    };
-    syncSlot();
-    window.addEventListener('resize', syncSlot);
-    window.addEventListener('scroll', syncSlot, true);
-    return () => {
-      window.removeEventListener('resize', syncSlot);
-      window.removeEventListener('scroll', syncSlot, true);
-    };
-  }, [stageExpanded, event]);
 
   if (showWorkshop) return <ChristmasWorkshop chat={selected.chat} character={selected.character} event={event} onBack={() => setShowWorkshop(false)} onChange={onEventChange} />;
   const openable = CHRISTMAS_GIFTS.find((gift) => getGiftState(gift.day, event) === 'available');
@@ -208,53 +192,31 @@ function ChristmasCalendar({ selected, event, busy, error, stageExpanded, onStag
         <div className="christmas-win__cur christmas-win__cur--l" aria-hidden="true" />
         <div className="christmas-win__frame">
           <div className="christmas-win__pane">
-            <div ref={slotRef} className="christmas-advent-stage-slot" />
+            <div className={`christmas-advent-stage${stageExpanded ? ' is-expanded' : ''}`}>
+              <iframe
+                ref={adventFrame}
+                title="圣诞倒数日历纸艺场景"
+                src={CHRISTMAS_ADVENT_SRC}
+                onLoad={syncAdvent}
+                aria-busy={Boolean(opening || busy)}
+              />
+            </div>
           </div>
         </div>
         <div className="christmas-win__cur christmas-win__cur--r" aria-hidden="true" />
         <div className="christmas-win__sill" aria-hidden="true" />
-        {!stageExpanded && (
-          <div className="christmas-win__fsrow">
-            <button
-              type="button"
-              className="christmas-stage-expand"
-              onClick={() => onStageExpandedChange(true)}
-              aria-pressed={false}
-              aria-label="把日历铺满画面"
-            >
-              <Maximize2 size={16} />
-              铺满画面
-            </button>
-          </div>
-        )}
-        {createPortal(
-          <div
-            className={`christmas-advent-overlay${stageExpanded ? ' is-expanded' : ''}`}
-            style={stageExpanded || !slotBox ? undefined : { top: slotBox.top, left: slotBox.left, width: slotBox.width, height: slotBox.height }}
-            hidden={!stageExpanded && !slotBox}
+        <div className="christmas-win__fsrow">
+          <button
+            type="button"
+            className="christmas-stage-expand"
+            onClick={() => onStageExpandedChange(!stageExpanded)}
+            aria-pressed={stageExpanded}
+            aria-label={stageExpanded ? '收回日历' : '把日历铺满画面'}
           >
-            <iframe
-              ref={adventFrame}
-              title="圣诞倒数日历纸艺场景"
-              src={`${import.meta.env.BASE_URL}christmas-advent/index.html`}
-              onLoad={syncAdvent}
-              aria-busy={Boolean(opening || busy)}
-            />
-            {stageExpanded && (
-              <button
-                type="button"
-                className="christmas-stage-expand"
-                onClick={() => onStageExpandedChange(false)}
-                aria-pressed
-                aria-label="收回日历"
-              >
-                <Minimize2 size={16} />
-                收回
-              </button>
-            )}
-          </div>,
-          document.body,
-        )}
+            {stageExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            {stageExpanded ? '收回' : '铺满画面'}
+          </button>
+        </div>
       </section>
       <div className="christmas-advent-companion">
         <div className="christmas-calendar__companion-avatar">{selected.character.avatar ? <img src={selected.character.avatar} alt="" /> : <Gift size={22} />}</div>
