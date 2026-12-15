@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞倒数日历 · papercraft</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: radial-gradient(120% 90% at 50% 30%, #1b2a24 0%, #0d1512 70%); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+  #hint { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+          font: 500 12px/1.4 Georgia, "Songti SC", "Times New Roman", serif; letter-spacing: .08em;
+          color: #49352f; background: #f8eddb; border: 1px solid rgba(73, 53, 47, .58);
+          padding: 6px 12px; border-radius: 0; pointer-events: none; opacity: .92; transition: opacity 1s ease;
+          box-shadow: 2px 3px 0 rgba(73, 53, 47, .22); white-space: nowrap; }
+</style>
+<script>addEventListener('error', (e) => { window.__err = String(e.message || e.error || 'error'); });
+addEventListener('unhandledrejection', (e) => { window.__err = String(e.reason && (e.reason.stack || e.reason)); });</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<div id="hint">轻触一扇门，打开今天的礼物</div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

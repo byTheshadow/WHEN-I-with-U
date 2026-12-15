@@ -5271,4 +5271,9 @@ db.version(125).stores({
   chatHtmlCards: '++id, chatId, characterId, createdAt, [chatId+createdAt]',
 });
 
+// 圣诞活动：每个 chatId + characterId + eventYear 一份可恢复的倒数与制作进度。
+db.version(126).stores({
+  christmasEvents: '++id, &[chatId+characterId+eventYear], chatId, characterId, eventYear, updatedAt',
+});
+
 export default db;

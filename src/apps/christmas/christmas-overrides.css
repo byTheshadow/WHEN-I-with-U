@@ -1,0 +1,529 @@
+:root {
+  --christmas-night: #35465d;
+  --christmas-night-deep: #26374d;
+  --christmas-paper: #f2eadf;
+  --christmas-paper-light: #fbf4e9;
+  --christmas-ink: #3d3540;
+  --christmas-berry: #a75758;
+  --christmas-evergreen: #5e776f;
+  --christmas-lamp: #f1d39a;
+}
+
+.christmas-entry {
+  position: relative;
+  display: block;
+  width: calc(100% - 32px);
+  min-height: 176px;
+  margin: 0 16px 18px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 244, 224, .18);
+  border-radius: 24px;
+  background: radial-gradient(circle at 82% 20%, rgba(240, 212, 158, .24), transparent 18%), linear-gradient(112deg, #405168 0%, #536278 48%, #756d79 76%, #a08483 100%);
+  color: #f8f1e7;
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  box-shadow: 0 16px 34px -18px rgba(39, 47, 66, .68), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.christmas-entry:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -18px rgba(39, 47, 66, .78), inset 0 0 0 1px rgba(255, 244, 224, .22); }
+.christmas-entry:focus-visible { outline: 3px solid var(--christmas-lamp); outline-offset: 3px; }
+.christmas-entry__copy { position: relative; z-index: 3; display: flex; width: min(58%, 470px); min-height: 176px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 25px 0 22px 34px; box-sizing: border-box; }
+.christmas-entry__kicker { margin-bottom: 9px; color: #eadcc8; font-size: 10px; letter-spacing: .17em; line-height: 1; }
+.christmas-entry strong { color: #fff7e9; font: 700 clamp(24px, 3.3vw, 32px)/1.08 "Songti SC", "Noto Serif SC", STSong, serif; letter-spacing: .08em; text-shadow: 0 3px 14px rgba(35, 40, 60, .35); }
+.christmas-entry small { max-width: 320px; margin-top: 8px; color: #e3dbd3; font-size: 12px; letter-spacing: .04em; line-height: 1.65; }
+.christmas-entry__cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; padding: 7px 13px 7px 15px; border-radius: 999px; background: #f4e6cf; color: #4b4350; font-size: 12px; font-weight: 700; letter-spacing: .05em; transition: background .25s ease, gap .25s ease; }
+.christmas-entry:hover .christmas-entry__cta { gap: 8px; background: #fff4df; }
+.christmas-entry__scene { position: absolute; z-index: 1; inset: 0 0 0 auto; width: 53%; overflow: hidden; pointer-events: none; }
+.christmas-entry__scene::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, rgba(62, 77, 99, .96) 0%, rgba(62, 77, 99, .26) 32%, transparent 62%); }
+.christmas-entry__moon { position: absolute; top: 25px; right: 18%; width: 48px; height: 48px; border-radius: 50%; background: rgba(250, 231, 193, .84); box-shadow: 0 0 0 13px rgba(250, 231, 193, .09), 0 0 30px rgba(250, 231, 193, .2); }
+.christmas-entry__snowbank { position: absolute; right: -4%; bottom: -28px; width: 112%; height: 74px; border-radius: 50% 50% 0 0; background: rgba(239, 236, 230, .62); transform: rotate(-4deg); }
+.christmas-entry__house,.christmas-entry__tree,.christmas-entry__gift { position: absolute; z-index: 2; object-fit: contain; filter: drop-shadow(0 10px 9px rgba(42, 42, 56, .18)); }
+.christmas-entry__house { right: 5%; bottom: 7px; width: min(70%, 280px); height: 142px; }
+.christmas-entry__tree { bottom: 8px; width: 75px; height: 95px; }
+.christmas-entry__tree--back { right: 51%; opacity: .82; transform: scale(.74); }
+.christmas-entry__tree--front { right: 0; z-index: 4; width: 88px; height: 112px; transform: rotate(3deg); }
+.christmas-entry__gift { right: 27%; bottom: 14px; z-index: 5; width: 55px; height: 55px; transform: rotate(-7deg); }
+.christmas-entry__lights { position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; height: 31px; padding: 0 24px; pointer-events: none; }
+.christmas-entry__lights::before { position: absolute; top: 2px; left: -2%; right: -2%; height: 20px; content: ""; border-top: 1px solid rgba(243, 231, 207, .4); border-radius: 50%; }
+.christmas-entry__lights i { position: relative; width: 6px; height: 9px; margin-top: 9px; border-radius: 4px 4px 5px 5px; background: var(--christmas-lamp); box-shadow: 0 0 12px 3px rgba(241, 211, 154, .42); animation: christmas-bulb 3.4s ease-in-out infinite; }
+.christmas-entry__lights i:nth-child(2n) { background: #d9a7a0; box-shadow: 0 0 12px 3px rgba(217, 167, 160, .35); animation-delay: -1.7s; }
+.christmas-entry__lights i:nth-child(3n) { background: #c1d0c5; box-shadow: 0 0 12px 3px rgba(193, 208, 197, .34); animation-delay: -.8s; }
+@keyframes christmas-bulb { 50% { opacity: .45; transform: translateY(1px); } }
+
+.christmas-modal { background: rgba(25, 31, 47, .72); backdrop-filter: blur(10px); }
+.christmas-panel { width: min(1080px, 100%); max-height: min(880px, calc(100dvh - 36px)); border: 1px solid rgba(255, 255, 255, .22); border-radius: 28px; background: var(--christmas-paper); box-shadow: 0 28px 100px rgba(13, 20, 34, .42); }
+.christmas-panel__content { padding: 34px; }
+.christmas-panel__close { z-index: 8; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(77, 67, 68, .15); border-radius: 50%; background: rgba(255, 250, 242, .76); }
+.christmas-panel__title { color: #4b3840; font: 600 clamp(25px, 4vw, 42px)/1.1 "Songti SC", "Noto Serif SC", STSong, serif; letter-spacing: .04em; }
+.christmas-panel__description,.christmas-calendar p,.christmas-calendar__heading p { color: #7b6d6d; font-size: 13px; line-height: 1.65; }
+
+.christmas-picker { position: relative; min-height: 510px; overflow: hidden; background: radial-gradient(circle at 76% 14%, rgba(239, 208, 155, .18), transparent 19%), linear-gradient(135deg, #46556c, #2d3e55 80%); color: #fbf4e9; }
+.christmas-picker::before,.christmas-calendar::before { position: absolute; inset: 0; content: ""; pointer-events: none; opacity: .18; background-image: radial-gradient(rgba(255, 255, 255, .5) .6px, transparent .8px); background-size: 7px 7px; mix-blend-mode: soft-light; }
+.christmas-picker__intro,.christmas-picker__scene,.christmas-picker .christmas-chat-list,.christmas-picker .christmas-empty-state,.christmas-picker .christmas-error { position: relative; z-index: 1; }
+.christmas-picker__intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.christmas-picker .christmas-panel__eyebrow { color: #e5c38c; }
+.christmas-picker .christmas-panel__title { color: #fff6e6; }
+.christmas-picker .christmas-panel__description { max-width: 410px; color: #d8d5d1; }
+.christmas-picker__stamp { display: grid; place-items: center; gap: 4px; min-width: 78px; padding: 11px 9px; border: 1px solid rgba(245, 222, 178, .46); border-radius: 50%; color: #f4dbaf; font: 600 11px/1.25 "Songti SC", serif; text-align: center; transform: rotate(7deg); }
+.christmas-picker__scene { position: relative; height: 170px; margin: 20px 0 8px; overflow: hidden; border-top: 1px solid rgba(247, 229, 196, .16); border-bottom: 1px solid rgba(247, 229, 196, .16); }
+.christmas-picker__scene::before { position: absolute; right: 8%; bottom: -68px; width: 70%; height: 170px; border-radius: 50%; content: ""; background: rgba(237, 234, 225, .18); }
+.christmas-picker__scene img { position: absolute; right: 16%; bottom: -16px; z-index: 1; width: 260px; height: 190px; object-fit: contain; filter: drop-shadow(0 14px 10px rgba(24, 30, 46, .23)); }
+.christmas-picker__scene-copy { position: absolute; z-index: 2; left: 8%; bottom: 26px; color: #f4e8d9; font: 500 20px/1.4 "Songti SC", serif; letter-spacing: .05em; }
+.christmas-picker .christmas-chat-list button { border-color: rgba(249, 233, 208, .2); background: rgba(255, 250, 243, .1); color: #fff7e9; }
+.christmas-picker .christmas-chat-list button:hover { border-color: rgba(244, 218, 170, .66); box-shadow: 0 9px 22px rgba(16, 24, 38, .15); }
+.christmas-picker .christmas-chat-list__avatar { background: rgba(244, 224, 190, .2); color: #f4dcae; }
+.christmas-picker .christmas-chat-list small { color: #c7c6c5; }
+.christmas-picker .christmas-empty-state { border-color: rgba(245, 222, 178, .3); color: #e2ddd5; }
+
+.christmas-calendar { position: relative; min-height: 620px; overflow: hidden; background: linear-gradient(136deg, #526178 0%, #34465d 69%, #2d3f56 100%); color: #f7f1e7; }
+.christmas-calendar > * { position: relative; z-index: 1; }
+.christmas-calendar__topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.christmas-calendar__topline > span { color: #d4d7d6; font-size: 10px; letter-spacing: .12em; }
+.christmas-calendar .christmas-panel__back { color: #eee4d8; }
+.christmas-calendar .christmas-panel__eyebrow { color: #eccd9a; }
+.christmas-calendar .christmas-panel__title { color: #fff8eb; }
+.christmas-calendar .christmas-calendar__heading p { color: #d5d6d3; }
+.christmas-calendar__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; margin: 18px 0 23px; }
+.christmas-calendar__portrait { position: relative; display: grid; place-items: center; gap: 5px; min-width: 94px; padding: 3px 0 0; color: #f5dfb1; font-size: 10px; text-align: center; }
+.christmas-calendar__portrait img,.christmas-calendar__portrait > svg { position: relative; z-index: 1; width: 58px; height: 58px; border: 2px solid #ecd099; border-radius: 50%; background: #ebd8c5; object-fit: cover; color: #806354; }
+.christmas-calendar__portrait-ring { position: absolute; top: -4px; width: 69px; height: 69px; border: 1px dashed rgba(238, 209, 153, .76); border-radius: 50%; transform: rotate(-16deg); }
+.christmas-calendar__portrait small { max-width: 100px; line-height: 1.35; }
+.christmas-calendar__layout { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 18px; }
+.christmas-calendar__paper { position: relative; padding: 18px; border: 1px solid rgba(101, 76, 65, .2); background: #e9dfd2; color: #473d43; box-shadow: 0 18px 32px rgba(19, 27, 42, .19), 0 1px 0 rgba(255, 255, 255, .35) inset; transform: rotate(-.35deg); }
+.christmas-calendar__paper::before { position: absolute; inset: 0; content: ""; pointer-events: none; opacity: .16; background-image: radial-gradient(#7f6b63 .55px, transparent .7px); background-size: 5px 5px; }
+.christmas-calendar__paper-top { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 13px; padding-bottom: 9px; border-bottom: 1px solid rgba(91, 75, 69, .22); color: #6d5e5d; font: 600 13px "Songti SC", serif; letter-spacing: .05em; }
+.christmas-calendar__paper-top span:last-child { color: #95827a; font: 10px/1.2 inherit; letter-spacing: .1em; }
+.christmas-calendar__paper .christmas-gift-grid { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.christmas-calendar__paper .christmas-gift-card { position: relative; display: flex; min-height: 154px; flex-direction: column; align-items: center; justify-content: space-between; padding: 9px 7px 10px; overflow: hidden; border: 1px solid rgba(122, 97, 83, .17); border-radius: 6px 6px 3px 3px; background: #faf2e6; color: #4a3b40; text-align: center; box-shadow: 0 4px 0 rgba(119, 94, 81, .08), 0 8px 12px rgba(83, 70, 72, .06); transition: transform .22s ease, box-shadow .22s ease; }
+.christmas-calendar__paper .christmas-gift-card::before { position: absolute; top: 0; left: 10px; width: 16px; height: 3px; content: ""; border-radius: 0 0 3px 3px; background: #d5b087; opacity: .6; }
+.christmas-calendar__paper .christmas-gift-card:hover { transform: translateY(-3px); box-shadow: 0 7px 0 rgba(119, 94, 81, .08), 0 14px 18px rgba(83, 70, 72, .1); }
+.christmas-calendar__paper .christmas-gift-card--locked { background: #e5ded7; color: #746b6a; filter: saturate(.76); }
+.christmas-calendar__paper .christmas-gift-card--available { border-color: #d6a85c; background: #fff4da; box-shadow: 0 0 0 3px rgba(230, 193, 119, .25), 0 8px 15px rgba(83, 70, 72, .1); }
+.christmas-calendar__paper .christmas-gift-card--available::before { background: #b8735e; }
+.christmas-calendar__paper .christmas-gift-card--claimed { border-color: #cda88a; background: #fff6e8; }
+.christmas-gift-card__day { display: flex; align-items: baseline; gap: 4px; align-self: stretch; color: #7e6a67; text-align: left; }
+.christmas-gift-card__day b { color: #5a4a50; font: 700 19px/1 "Songti SC", serif; }
+.christmas-gift-card__day small { font-size: 8px; letter-spacing: .12em; }
+.christmas-gift-card__image { position: relative; display: grid; place-items: center; width: 74px; height: 74px; margin: 2px auto 0; }
+.christmas-gift-card__image img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.christmas-gift-card__door-shadow { position: absolute; bottom: 6px; width: 48px; height: 9px; border-radius: 50%; background: rgba(101, 80, 73, .12); filter: blur(3px); }
+.christmas-gift-card__lock { position: absolute; right: -1px; bottom: 3px; z-index: 2; color: #766b6a; }
+.christmas-calendar__paper .christmas-gift-card strong { min-height: 28px; font-size: 11px; font-weight: 700; line-height: 1.3; }
+.christmas-calendar__paper .christmas-gift-card small { min-height: 25px; color: #9a867d; font-size: 10px; line-height: 1.3; }
+.christmas-calendar__paper .christmas-gift-card button { min-height: 27px; border: 0; border-radius: 999px; padding: 6px 9px; background: #a75758; color: #fff7e8; font-size: 10px; cursor: pointer; }
+.christmas-calendar__paper .christmas-gift-card button:hover { background: #8f494f; }
+.christmas-calendar__side { display: grid; gap: 12px; }
+.christmas-calendar__companion,.christmas-calendar__materials { padding: 14px; border: 1px solid rgba(255, 244, 224, .24); background: rgba(255, 249, 240, .11); box-shadow: 0 9px 18px rgba(20, 28, 43, .08); }
+.christmas-calendar__companion { display: flex; align-items: flex-start; gap: 10px; border-radius: 16px 16px 4px 16px; }
+.christmas-calendar__companion-avatar { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; overflow: hidden; border: 1px solid #ecd099; border-radius: 50%; background: #ead7c3; color: #806354; }
+.christmas-calendar__companion-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.christmas-calendar__companion strong { color: #f8dfaf; font: 600 14px "Songti SC", serif; }
+.christmas-calendar__companion p { margin: 5px 0 0; color: #e0ded9; font-size: 11px; line-height: 1.55; }
+.christmas-calendar__materials { border-radius: 4px 16px 16px 16px; }
+.christmas-calendar__materials > div:first-child { display: flex; align-items: baseline; justify-content: space-between; color: #f4e8da; }
+.christmas-calendar__materials > div:first-child strong { font: 600 15px "Songti SC", serif; }
+.christmas-calendar__materials > div:first-child span { color: #e6c991; font-size: 11px; }
+.christmas-calendar__material-row { display: flex; min-height: 58px; align-items: center; gap: 4px; margin-top: 10px; overflow: auto; }
+.christmas-calendar__material-row img { width: 49px; height: 49px; flex: 0 0 49px; object-fit: contain; border-radius: 9px; background: rgba(255, 247, 232, .12); }
+.christmas-calendar__material-empty { color: #d6d4d0; font-size: 11px; line-height: 1.5; }
+
+.christmas-advent-book { position: relative; margin-top: 10px; padding: 15px; border: 1px solid rgba(255, 244, 224, .24); border-radius: 7px; background: #c4b9b2; box-shadow: 0 22px 32px rgba(18, 26, 42, .22), 0 1px 0 rgba(255, 255, 255, .34) inset; transform: rotate(-.25deg); }
+.christmas-advent-book::before { position: absolute; inset: 8px; content: ""; pointer-events: none; border: 1px solid rgba(86, 69, 68, .16); background-image: radial-gradient(rgba(86, 69, 68, .3) .45px, transparent .7px); background-size: 6px 6px; opacity: .18; }
+.christmas-advent-book__ribbon { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 6px 13px; padding: 5px 9px; color: #71615f; font: 10px/1.2 "Songti SC", serif; letter-spacing: .08em; }
+.christmas-advent-book__ribbon b { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid rgba(117, 83, 73, .38); border-radius: 50%; color: #a75758; font: 700 12px Georgia, serif; transform: rotate(7deg); }
+.christmas-advent-book__ribbon span:last-child { color: #87736c; font-size: 10px; }
+.christmas-advent-book__spread { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(205px, .78fr) minmax(0, 1.45fr); gap: 15px; }
+.christmas-advent-book__spread::before { position: absolute; top: 0; bottom: 0; left: calc(29% + 5px); width: 3px; content: ""; border-left: 1px dashed rgba(103, 82, 76, .28); opacity: .8; }
+.christmas-advent-book__left,.christmas-advent-book__right { position: relative; min-width: 0; padding: 16px; background: #f5ecdf; color: #4a3c40; box-shadow: 0 6px 10px rgba(71, 55, 58, .1); }
+.christmas-advent-book__left { min-height: 405px; transform: rotate(.5deg); }
+.christmas-advent-book__right { transform: rotate(-.45deg); }
+.christmas-advent-book__left::before,.christmas-advent-book__right::before { position: absolute; inset: 0; content: ""; pointer-events: none; background-image: radial-gradient(rgba(102, 77, 70, .28) .48px, transparent .7px); background-size: 7px 7px; opacity: .12; }
+.christmas-advent-book__page-label { position: relative; z-index: 1; color: #8a6d67; font: 600 12px "Songti SC", serif; letter-spacing: .08em; }
+.christmas-advent-book__hero { position: relative; height: 262px; margin-top: 10px; overflow: hidden; border: 1px solid rgba(93, 77, 75, .16); background: linear-gradient(160deg, #718095, #526379 58%, #c3a094); box-shadow: 0 8px 14px rgba(47, 45, 55, .13) inset; }
+.christmas-advent-book__hero::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: linear-gradient(180deg, transparent 48%, rgba(43, 52, 70, .22)); }
+.christmas-advent-book__hero-light { position: absolute; top: 32px; right: 16%; width: 45px; height: 45px; border-radius: 50%; background: #f0d7a5; box-shadow: 0 0 0 12px rgba(240, 215, 165, .1), 0 0 27px rgba(240, 215, 165, .3); }
+.christmas-advent-book__hero-snow { position: absolute; right: -8%; bottom: -28px; width: 120%; height: 96px; border-radius: 50% 50% 0 0; background: rgba(245, 239, 229, .68); transform: rotate(-4deg); }
+.christmas-advent-book__hero img { position: absolute; right: 5%; bottom: 3px; z-index: 2; width: 76%; height: 205px; object-fit: contain; filter: drop-shadow(0 11px 8px rgba(40, 43, 55, .24)); }
+.christmas-advent-book__hero-caption { position: absolute; z-index: 3; left: 13px; bottom: 12px; color: #f7eee0; font: 500 14px/1.5 "Songti SC", serif; text-shadow: 0 2px 7px rgba(38, 43, 56, .36); }
+.christmas-advent-book__note { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(95, 74, 71, .18); }
+.christmas-advent-book__note .christmas-calendar__companion-avatar { width: 35px; height: 35px; flex-basis: 35px; }
+.christmas-advent-book__note strong { color: #a75758; font: 600 14px "Songti SC", serif; }
+.christmas-advent-book__note p { margin: 4px 0 0; color: #76666a; font-size: 11px; line-height: 1.5; }
+.christmas-advent-book__right .christmas-calendar__paper-top { margin-top: 1px; }
+.christmas-advent-book__right .christmas-gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.christmas-advent-book__right .christmas-gift-card { min-height: 164px; background: #f9f0e0; }
+.christmas-advent-book__right .christmas-gift-card__door { position: relative; display: grid; place-items: center; width: 100%; height: 78px; margin-top: 3px; perspective: 500px; }
+.christmas-advent-book__right .christmas-gift-card__door::before { position: absolute; inset: 0 12px; content: ""; border: 1px solid rgba(117, 92, 81, .16); background: #e8ded2; box-shadow: inset 0 0 0 4px rgba(255, 249, 239, .27), 0 4px 0 rgba(111, 87, 77, .08); transform: skewY(-2deg); }
+.christmas-advent-book__right .christmas-gift-card--available .christmas-gift-card__door::before { border-color: #d5ad68; background: #f5dfb8; box-shadow: inset 0 0 0 4px rgba(255, 246, 216, .32), 0 4px 0 rgba(170, 118, 75, .12); }
+.christmas-advent-book__right .christmas-gift-card__image { z-index: 1; width: 65px; height: 65px; }
+.christmas-advent-book__right .christmas-gift-card--locked .christmas-gift-card__image img { opacity: .45; }
+.christmas-advent-book__right .christmas-calendar__paper-top span:first-child { color: #a75758; font-size: 16px; }
+.christmas-advent-book__right .christmas-calendar__paper-top span:last-child { letter-spacing: .04em; }
+.christmas-advent-book > .christmas-calendar__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; margin-top: 15px; }
+
+@media (max-width: 760px) {
+  .christmas-entry__copy { width: 64%; padding-left: 22px; }
+  .christmas-entry__scene { width: 55%; }
+  .christmas-entry__house { right: -7%; width: 245px; }
+  .christmas-entry__tree--back { right: 47%; }
+  .christmas-entry__gift { right: 25%; }
+  .christmas-calendar__layout { grid-template-columns: 1fr; }
+  .christmas-calendar__side { grid-template-columns: 1fr 1fr; }
+  .christmas-calendar__side .christmas-workshop__next { grid-column: 1 / -1; justify-self: start; }
+}
+
+@media (max-width: 620px) {
+  .christmas-panel__content { padding: 25px 16px; }
+  .christmas-modal { padding: 8px; }
+  .christmas-panel { max-height: calc(100dvh - 16px); border-radius: 22px; }
+  .christmas-entry { min-height: 166px; }
+  .christmas-entry__copy { min-height: 166px; padding-left: 18px; }
+  .christmas-entry__kicker { font-size: 8px; }
+  .christmas-entry strong { font-size: 23px; }
+  .christmas-entry small { max-width: 200px; font-size: 11px; }
+  .christmas-entry__scene { width: 52%; opacity: .82; }
+  .christmas-entry__house { right: -17%; width: 220px; }
+  .christmas-entry__tree--back { display: none; }
+  .christmas-entry__tree--front { right: -7%; width: 70px; height: 88px; }
+  .christmas-entry__gift { right: 24%; width: 44px; height: 44px; }
+  .christmas-picker__stamp { min-width: 62px; transform: scale(.86) rotate(7deg); }
+  .christmas-picker__scene-copy { left: 4%; font-size: 16px; }
+  .christmas-picker__scene img { right: -6%; width: 235px; }
+  .christmas-calendar__topline { align-items: flex-start; flex-direction: column; }
+  .christmas-calendar__topline > span { font-size: 9px; }
+  .christmas-calendar__heading { gap: 10px; }
+  .christmas-calendar__portrait { min-width: 74px; transform: scale(.9); transform-origin: top right; }
+  .christmas-calendar__paper { padding: 12px; }
+  .christmas-calendar__paper-top { font-size: 11px; }
+  .christmas-calendar__paper-top span:last-child { display: none; }
+  .christmas-calendar__paper .christmas-gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .christmas-calendar__paper .christmas-gift-card { min-height: 150px; }
+  .christmas-calendar__side { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+  .christmas-entry__scene { right: -14%; width: 57%; opacity: .68; }
+  .christmas-entry__copy { width: 75%; }
+  .christmas-entry small { display: none; }
+  .christmas-entry__cta { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-entry,.christmas-entry *,.christmas-calendar__paper .christmas-gift-card,.christmas-chat-list button { animation: none !important; transition: none !important; }
+}
+
+/* The advent reference is a single paper scene, not a dashboard of cards. */
+.christmas-calendar {
+  position: relative;
+  min-height: 760px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, .92), transparent 32%), linear-gradient(145deg, #e9e5e8 0%, #d7d9e1 52%, #c5c7d1 100%);
+  color: #3d3540;
+}
+
+.christmas-calendar::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 38%, rgba(69, 66, 82, .16) 100%);
+}
+
+.christmas-advent-toolbar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; }
+.christmas-advent-toolbar .christmas-panel__back { color: #596271; }
+.christmas-advent-toolbar > span { color: #69707b; font-size: 10px; letter-spacing: .08em; }
+.christmas-advent-scene { position: relative; z-index: 2; min-height: 620px; margin: 0 -34px; overflow: hidden; background: radial-gradient(ellipse at 50% 57%, rgba(255, 255, 255, .84), transparent 45%), linear-gradient(173deg, rgba(255, 250, 246, .65), rgba(219, 220, 229, .18)); }
+.christmas-advent-scene::before { position: absolute; inset: 0; content: ""; background-image: radial-gradient(rgba(90, 98, 119, .18) .8px, transparent 1px), radial-gradient(rgba(255, 255, 255, .9) 1.3px, transparent 1.7px); background-position: 0 0, 31px 48px; background-size: 76px 72px, 120px 110px; opacity: .43; }
+.christmas-advent-scene::after { position: absolute; right: -12%; bottom: -10%; left: -12%; height: 37%; content: ""; border-radius: 50% 50% 0 0; background: rgba(246, 244, 245, .48); filter: blur(1px); transform: rotate(-3deg); }
+.christmas-advent-scene__house,.christmas-advent-scene__tree { position: absolute; z-index: 1; object-fit: contain; filter: drop-shadow(0 11px 8px rgba(72, 70, 82, .22)); }
+.christmas-advent-scene__house { top: 30px; left: 3%; width: 190px; height: 148px; transform: rotate(-3deg); filter: blur(.2px) drop-shadow(0 11px 8px rgba(72, 70, 82, .22)); }
+.christmas-advent-scene__tree { width: 84px; height: 128px; }
+.christmas-advent-scene__tree--left { top: 78px; left: 17%; transform: rotate(-4deg); }
+.christmas-advent-scene__tree--right { top: 78px; right: 15%; transform: rotate(5deg) scale(1.15); }
+.christmas-advent-scene__star { position: absolute; z-index: 2; top: 56px; left: 50%; color: #d8a94e; font: 42px Georgia, serif; text-shadow: 0 0 18px rgba(233, 193, 105, .45); transform: translateX(-50%); }
+.christmas-advent-scene__snowman { position: absolute; z-index: 2; right: 8%; bottom: 72px; width: 30px; height: 55px; transform: rotate(4deg); }
+.christmas-advent-scene__snowman::before,.christmas-advent-scene__snowman::after,.christmas-advent-scene__snowman span { position: absolute; display: block; border-radius: 50%; background: #f8f5f1; box-shadow: 0 1px 0 rgba(110, 99, 109, .18) inset; content: ""; }
+.christmas-advent-scene__snowman::before { bottom: 0; left: 0; width: 30px; height: 30px; }
+.christmas-advent-scene__snowman::after { bottom: 22px; left: 5px; width: 21px; height: 21px; }
+.christmas-advent-scene__snowman span:first-child { top: 3px; left: 9px; width: 13px; height: 13px; }
+.christmas-advent-scene__snowman span:nth-child(2) { top: 8px; left: 7px; width: 18px; height: 3px; border-radius: 0; background: #9c5b51; }
+.christmas-advent-scene__snowman span:last-child { top: 10px; left: 14px; width: 3px; height: 3px; background: #684c4b; }
+
+.christmas-advent-board { position: relative; z-index: 4; width: min(418px, 70vw); min-height: 586px; margin: 20px auto 0; padding: 19px 17px 18px; border: 7px solid #543d35; border-radius: 7px; background: #0f3b2d; box-shadow: 0 22px 20px rgba(48, 46, 61, .22), 0 2px 0 #e5c98a inset, 0 0 0 6px #c69855 inset, 0 0 0 9px #2c5b48 inset; transform: perspective(1100px) rotateX(3deg) rotateZ(-.3deg); transform-style: preserve-3d; }
+.christmas-advent-board::before { position: absolute; inset: 11px; content: ""; pointer-events: none; border: 1px solid rgba(246, 213, 144, .38); background-image: radial-gradient(rgba(239, 214, 155, .3) .55px, transparent .75px); background-size: 11px 11px; opacity: .42; }
+.christmas-advent-board__heading { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 2px 5px; color: #f1e5c5; }
+.christmas-advent-board__heading h2 { margin: 0; font: 700 26px/1.2 "Songti SC", "Noto Serif SC", STSong, serif; letter-spacing: .12em; text-shadow: 0 2px 0 #694a35; }
+.christmas-advent-board__star { color: #d9ae58; font: 18px Georgia, serif; }
+.christmas-advent-board__subtitle { position: relative; z-index: 1; margin: 0 0 13px; color: #d9cda9; font: 10px/1.4 "Songti SC", serif; text-align: center; letter-spacing: .1em; }
+.christmas-advent-board__doors { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 14px; padding: 7px 3px 4px; }
+.christmas-advent-door { position: relative; min-height: 85px; perspective: 700px; }
+.christmas-advent-door__reveal,.christmas-advent-door__face { position: absolute; inset: 0; border-radius: 3px; }
+.christmas-advent-door__reveal { display: grid; place-items: center; overflow: hidden; border: 3px solid #c69a56; background: #071f1a; box-shadow: inset 0 0 0 1px #f0d08b, inset 0 0 0 6px rgba(197, 153, 81, .24); }
+.christmas-advent-door__reveal img { width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .35)); }
+.christmas-advent-door__face { z-index: 2; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid #c69a56; background: linear-gradient(145deg, #164d3b, #0d3528); box-shadow: inset 0 0 0 1px #f0d08b, inset 0 0 0 6px rgba(197, 153, 81, .24), 0 5px 0 rgba(27, 20, 19, .34); transform-origin: top center; transition: transform .56s cubic-bezier(.2, .75, .25, 1), box-shadow .3s ease; }
+.christmas-advent-door__face::before { position: absolute; inset: 7px; content: ""; pointer-events: none; border: 1px dashed rgba(228, 195, 115, .42); }
+.christmas-advent-door__day { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid #e2bc67; border-radius: 50%; background: #f5e2ad; box-shadow: 0 2px 0 rgba(74, 49, 29, .4), inset 0 0 0 2px rgba(255, 248, 207, .55); color: #7f582e; transform: translateZ(1px); }
+.christmas-advent-door__day b { font: 700 21px Georgia, serif; line-height: 1; }
+.christmas-advent-door__day small { margin-top: 1px; color: #9b7946; font-size: 7px; line-height: 1; }
+.christmas-advent-door__mark { position: absolute; top: 7px; right: 11px; color: #d4a54e; font: 13px Georgia, serif; }
+.christmas-advent-door__lock { position: absolute; right: 10px; bottom: 8px; color: #c9bb95; opacity: .76; }
+.christmas-advent-door--available .christmas-advent-door__face { box-shadow: inset 0 0 0 1px #f0d08b, inset 0 0 0 6px rgba(197, 153, 81, .24), 0 0 0 3px rgba(235, 199, 112, .26), 0 5px 0 rgba(27, 20, 19, .34); }
+.christmas-advent-door--available .christmas-advent-door__face::after { position: absolute; inset: 7px; content: ""; border: 1px solid rgba(244, 213, 145, .45); animation: christmas-door-glow 2.8s ease-in-out infinite; }
+@keyframes christmas-door-glow { 50% { opacity: .3; } }
+.christmas-advent-door--claimed .christmas-advent-door__face { transform: rotateX(71deg); box-shadow: 0 2px 0 rgba(27, 20, 19, .25); }
+.christmas-advent-door--claimed .christmas-advent-door__reveal { box-shadow: inset 0 0 0 1px #e4c37c, inset 0 0 0 6px rgba(197, 153, 81, .2); }
+.christmas-advent-door button { position: absolute; z-index: 3; right: 8px; bottom: 8px; border: 1px solid rgba(241, 211, 142, .75); border-radius: 999px; padding: 4px 8px; background: #e7bd6d; color: #3c3328; font-size: 9px; font-weight: 700; cursor: pointer; }
+.christmas-advent-door button:hover { background: #f5d78e; }
+.christmas-advent-door button:disabled { opacity: .65; cursor: wait; }
+.christmas-advent-footer { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.3fr) auto; align-items: center; gap: 12px; margin: 15px auto 0; width: min(850px, 100%); padding: 10px 12px; border: 1px solid rgba(104, 91, 101, .2); border-radius: 4px; background: rgba(249, 244, 242, .74); box-shadow: 0 6px 12px rgba(83, 79, 92, .12); }
+.christmas-advent-companion { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.christmas-advent-companion .christmas-calendar__companion-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+.christmas-advent-companion strong { display: block; color: #6c4d4e; font: 600 12px "Songti SC", serif; }
+.christmas-advent-companion p { margin: 3px 0 0; overflow: hidden; color: #817777; font-size: 10px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.christmas-advent-materials { min-width: 0; }
+.christmas-advent-materials > strong { color: #746267; font-size: 10px; letter-spacing: .05em; }
+.christmas-advent-materials .christmas-calendar__material-row { min-height: 34px; margin-top: 3px; }
+.christmas-advent-materials .christmas-calendar__material-row img { width: 34px; height: 34px; flex-basis: 34px; background: rgba(255, 255, 255, .46); }
+.christmas-advent-materials .christmas-calendar__material-empty { color: #8c8183; font-size: 10px; }
+.christmas-advent-footer .christmas-workshop__next { margin-top: 0; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .christmas-calendar { min-height: 700px; }
+  .christmas-advent-scene { min-height: 610px; margin: 0 -25px; }
+  .christmas-advent-board { width: min(390px, 88vw); margin-top: 27px; }
+  .christmas-advent-scene__house { top: 33px; left: -7%; width: 145px; }
+  .christmas-advent-scene__tree--left { left: 7%; width: 58px; height: 95px; }
+  .christmas-advent-scene__tree--right { right: 5%; width: 62px; height: 100px; }
+  .christmas-advent-footer { grid-template-columns: 1fr; width: auto; margin-right: 0; margin-left: 0; }
+  .christmas-advent-footer .christmas-workshop__next { justify-self: start; }
+}
+
+@media (max-width: 480px) {
+  .christmas-advent-toolbar { align-items: flex-start; flex-direction: column; }
+  .christmas-advent-toolbar > span { font-size: 9px; }
+  .christmas-advent-scene { min-height: 580px; margin: 0 -16px; }
+  .christmas-advent-board { width: min(360px, 93vw); min-height: 548px; margin-top: 35px; padding: 15px 12px 13px; border-width: 6px; }
+  .christmas-advent-board__heading h2 { font-size: 22px; }
+  .christmas-advent-board__doors { gap: 10px 9px; padding-top: 3px; }
+  .christmas-advent-door { min-height: 75px; }
+  .christmas-advent-door__day { width: 33px; height: 33px; }
+  .christmas-advent-door__day b { font-size: 17px; }
+  .christmas-advent-door__day small { font-size: 6px; }
+  .christmas-advent-door__reveal img { width: 58px; height: 58px; }
+  .christmas-advent-door button { right: 5px; bottom: 5px; padding: 3px 6px; font-size: 8px; }
+  .christmas-advent-scene__house { top: 45px; left: -18%; width: 125px; opacity: .78; }
+  .christmas-advent-scene__tree--left { top: 100px; left: 1%; }
+  .christmas-advent-scene__tree--right { top: 98px; right: -1%; }
+  .christmas-advent-scene__star { top: 22px; font-size: 30px; }
+}
+
+/* Kitchen paper chrome around the original papercraft stage. */
+.christmas-panel:has(.christmas-calendar--kitchen) {
+  width: min(1220px, 100%);
+  height: min(940px, calc(100dvh - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #b6a89a;
+  box-shadow:
+    inset 0 0 0 2px rgba(248, 237, 219, .45),
+    0 0 0 1px #201713,
+    14px 18px 0 rgba(17, 11, 9, .38),
+    0 28px 40px rgba(18, 10, 8, .35);
+}
+.christmas-panel:has(.christmas-calendar--kitchen) .christmas-panel__content {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+.christmas-panel:has(.christmas-calendar--kitchen) .christmas-panel__close {
+  top: 10px;
+  right: 10px;
+  border: 1px solid rgba(73, 53, 47, .65);
+  border-radius: 2px;
+  background: #f8eddb;
+  color: #49352f;
+}
+.christmas-calendar--kitchen {
+  display: flex;
+  min-height: 0;
+  height: 100%;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  overflow: hidden;
+  background:
+    linear-gradient(#d8cabb, #d8cabb) 0 0 / 100% 92px no-repeat,
+    #b6a89a;
+  color: #49352f;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.christmas-calendar--kitchen::before,
+.christmas-calendar--kitchen::after { display: none; }
+.christmas-calendar--kitchen .christmas-advent-toolbar {
+  z-index: 4;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 0 28px 8px 0;
+}
+.christmas-calendar--kitchen .christmas-panel__back {
+  border: 1px solid rgba(73, 53, 47, .58);
+  border-radius: 0;
+  padding: 6px 10px;
+  background: #f8eddb;
+  color: #49352f;
+  box-shadow: 2px 3px 0 rgba(73, 53, 47, .18);
+}
+.christmas-advent-kicker {
+  margin: 0;
+  color: #ad5547;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.christmas-calendar--kitchen .christmas-advent-toolbar > span {
+  color: #826b60;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+.christmas-advent-stage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  place-items: stretch;
+  margin: 0 -6px;
+  overflow: hidden;
+  border: 1px solid rgba(73, 53, 47, .58);
+  background: #c7b7a5;
+  box-shadow:
+    inset 0 0 0 2px rgba(248, 237, 219, .3),
+    0 7px 0 rgba(73, 53, 47, .22);
+}
+.christmas-advent-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: #0d1512;
+}
+.christmas-advent-kitchen {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(180px, .9fr) minmax(220px, 1.2fr) auto;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 10px;
+}
+.christmas-advent-companion {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  color: #49352f;
+}
+.christmas-advent-companion .christmas-calendar__companion-avatar {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  border: 2px solid #f8eddb;
+  background: #5f7766;
+  box-shadow: 0 3px 0 rgba(73, 53, 47, .22);
+}
+.christmas-advent-companion strong {
+  display: block;
+  color: #3e5b4c;
+  font: 600 15px/1.2 Georgia, "Songti SC", serif;
+}
+.christmas-advent-companion p {
+  margin: 4px 0 0;
+  color: #826b60;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.christmas-advent-tray {
+  position: relative;
+  min-width: 0;
+  padding: 10px 12px 8px;
+  border: 1px solid rgba(73, 53, 47, .58);
+  background: #f8eddb;
+  box-shadow: 3px 4px 0 rgba(73, 53, 47, .2);
+  transform: rotate(-.4deg);
+}
+.christmas-advent-tray::before {
+  position: absolute;
+  inset: 6px;
+  content: "";
+  pointer-events: none;
+  border: 1px dashed rgba(73, 53, 47, .32);
+}
+.christmas-advent-tray h2 {
+  position: relative;
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.christmas-advent-tray p {
+  position: relative;
+  margin: 0;
+  color: #826b60;
+  font-size: 11px;
+}
+.christmas-advent-tray .christmas-calendar__material-row {
+  position: relative;
+  min-height: 36px;
+  margin-top: 4px;
+}
+.christmas-advent-tray .christmas-calendar__material-row img {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  background: rgba(73, 53, 47, .06);
+}
+.christmas-advent-bake {
+  display: inline-flex;
+  align-items: center;
+  align-self: end;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #754432;
+  background: #ad5547;
+  color: #f8eddb;
+  font: 600 13px Georgia, "Songti SC", serif;
+  box-shadow: 3px 4px 0 #754432;
+  cursor: pointer;
+}
+.christmas-advent-bake:active {
+  transform: translate(3px, 4px);
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .christmas-panel:has(.christmas-calendar--kitchen) { height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); }
+  .christmas-calendar--kitchen { padding: 12px 10px 10px; }
+  .christmas-calendar--kitchen .christmas-advent-toolbar {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    padding-right: 32px;
+  }
+  .christmas-advent-kicker { grid-column: 1 / -1; font-size: 11px; }
+  .christmas-advent-kitchen { grid-template-columns: 1fr; }
+  .christmas-advent-bake { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .christmas-calendar--kitchen .christmas-advent-toolbar { grid-template-columns: 1fr; }
+  .christmas-advent-companion p { font-size: 11px; }
+}

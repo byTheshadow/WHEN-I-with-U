@@ -1,0 +1,576 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap");
+
+.christmas-modal--page {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f7ebd6;
+  backdrop-filter: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.christmas-modal--calendar,
+.christmas-modal:has(.christmas-calendar--kitchen) {
+  display: block;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f7ebd6;
+  backdrop-filter: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.christmas-modal--page .christmas-picker {
+  min-height: 100dvh;
+}
+
+.christmas-modal--page .christmas-panel,
+.christmas-panel:has(.christmas-calendar--kitchen) {
+  width: 100%;
+  min-height: 100dvh;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: #f7ebd6;
+  box-shadow: none;
+}
+
+.christmas-panel:has(.christmas-calendar--kitchen) .christmas-panel__content {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+
+.christmas-panel:has(.christmas-calendar--kitchen) .christmas-panel__close {
+  top: 18px;
+  right: max(18px, calc(50% - 356px));
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(251, 241, 223, .32);
+  border-radius: 999px;
+  background: rgba(251, 241, 223, .12);
+  color: #fbf1df;
+  box-shadow: none;
+}
+
+.christmas-calendar--kitchen {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  padding: 0;
+  color: #4a3426;
+  background: #f7ebd6;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(122, 84, 50, .07) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, rgba(122, 84, 50, .05) 0 1px, transparent 1px 80px);
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.christmas-calendar--kitchen::before,
+.christmas-calendar--kitchen::after { display: none; }
+
+.christmas-wk-serif,
+.christmas-calendar--kitchen h1,
+.christmas-calendar--kitchen h2,
+.christmas-wk-tagk b,
+.christmas-advent-companion strong {
+  font-family: "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif;
+}
+
+.christmas-wk-hero {
+  position: relative;
+  overflow: hidden;
+  color: #fbf1df;
+  background: linear-gradient(180deg, #14183a 0, #2b2562 36%, #7a3f6e 66%, #e08a62 100%);
+}
+
+.christmas-wk-stars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  box-shadow:
+    23px 88px 0 1px rgba(255, 244, 214, .9),
+    188px 43px 0 0 rgba(255, 244, 214, .6),
+    351px 126px 0 1px rgba(255, 244, 214, .9),
+    469px 67px 0 1px rgba(255, 244, 214, .9),
+    598px 20px 0 0 rgba(255, 244, 214, .9),
+    787px 112px 0 1px rgba(255, 244, 214, .9),
+    83px 32px 0 1px rgba(255, 244, 214, .9);
+}
+
+.christmas-wk-moon {
+  position: absolute;
+  right: max(28px, calc(50% - 330px));
+  top: 92px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  box-shadow: 13px -3px 0 0 #fbe9b7;
+  filter: drop-shadow(0 0 14px rgba(251, 233, 183, .7));
+}
+
+.christmas-wk-lights {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.christmas-wk-bulb { animation: christmas-wk-tw 3.2s ease-in-out infinite; }
+.christmas-wk-bulb--1 { animation-delay: -1s; }
+.christmas-wk-bulb--2 { animation-delay: -2.1s; }
+@keyframes christmas-wk-tw { 50% { opacity: .5; } }
+
+.christmas-wk-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.christmas-wk-bar { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
+
+.christmas-calendar--kitchen .christmas-panel__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(251, 241, 223, .32);
+  border-radius: 999px;
+  background: rgba(251, 241, 223, .12);
+  color: #fbf1df;
+  font: 500 15px "Noto Sans SC", "PingFang SC", sans-serif;
+  box-shadow: none;
+}
+
+.christmas-wk-copy { position: relative; margin-top: 28px; }
+
+.christmas-wk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid rgba(242, 196, 109, .5);
+  border-radius: 999px;
+  background: rgba(242, 196, 109, .14);
+  color: #f2c46d;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+.christmas-wk-title {
+  max-width: 12em;
+  margin: 20px 0 0;
+  color: #fbf1df;
+  font-size: clamp(38px, 9vw, 64px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: .03em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .3), 0 0 40px rgba(242, 196, 109, .35);
+}
+
+.christmas-wk-lead {
+  max-width: 33em;
+  margin: 20px 0 0;
+  color: #e9ddf0;
+  font-size: 17px;
+  line-height: 2;
+}
+
+.christmas-wk-hills {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin: 16px 0 -1px;
+}
+
+.christmas-wk-garland {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin: -34px auto 0;
+  filter: drop-shadow(0 8px 6px rgba(80, 50, 20, .25));
+}
+
+.christmas-wk-shelf {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-top: 8px;
+  padding-bottom: 22px;
+}
+
+.christmas-wk-jar { width: 70px; flex: none; }
+.christmas-wk-jar--big { width: 96px; filter: drop-shadow(0 8px 6px rgba(80, 50, 20, .3)); }
+
+.christmas-wk-plank {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 20px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #b88350, #8a5a33);
+  box-shadow: 0 16px 18px rgba(80, 50, 20, .28), inset 0 2px 0 rgba(255, 255, 255, .3);
+}
+
+.christmas-wk-tagk {
+  position: relative;
+  margin: 0 0 30px 6px;
+  padding: 18px 24px 16px 40px;
+  background: #ebd2a1;
+  color: #4a3426;
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%);
+  transform: rotate(-3deg);
+  transform-origin: left center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .2);
+}
+
+.christmas-wk-tagk::before {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #f7ebd6;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4);
+  content: "";
+}
+
+.christmas-wk-tagk small { display: block; color: #7a5e48; font-size: 14px; letter-spacing: .14em; }
+.christmas-wk-tagk b { display: block; margin-top: 2px; font-size: 26px; font-weight: 700; white-space: nowrap; }
+
+.christmas-win {
+  position: relative;
+  display: grid;
+  grid-template-columns: 70px 1fr 70px;
+  width: min(720px, 100%);
+  margin: 72px auto 0;
+  padding: 0 10px;
+}
+
+.christmas-win__rod {
+  position: absolute;
+  z-index: 3;
+  top: -18px;
+  right: 0;
+  left: 0;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #c99b5e, #7a4e2a);
+  box-shadow: 0 4px 6px rgba(80, 50, 20, .3);
+}
+
+.christmas-win__rod::before,
+.christmas-win__rod::after {
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f2c46d, #a8732f);
+  content: "";
+}
+.christmas-win__rod::before { left: -6px; }
+.christmas-win__rod::after { right: -6px; }
+
+.christmas-win__cur {
+  position: relative;
+  z-index: 2;
+  height: 520px;
+  margin-top: -14px;
+  background: repeating-linear-gradient(90deg, #b83a3a 0 11px, #9a2d2d 11px 22px), #b83a3a;
+  box-shadow: 0 18px 26px rgba(80, 30, 20, .3);
+}
+.christmas-win__cur::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .1) 0 7px, transparent 7px 14px);
+  content: "";
+}
+.christmas-win__cur::after {
+  position: absolute;
+  top: 58%;
+  right: 0;
+  left: 0;
+  height: 12px;
+  background: linear-gradient(180deg, #f2c46d, #b98a3a);
+  content: "";
+}
+.christmas-win__cur--l { border-radius: 0 0 40px 10px; }
+.christmas-win__cur--r { border-radius: 0 0 10px 40px; }
+
+.christmas-win__frame {
+  padding: 16px;
+  border-radius: 300px 300px 14px 14px;
+  background:
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 9px),
+    linear-gradient(145deg, #f4e7cf, #cfb587);
+  box-shadow: 0 22px 40px rgba(80, 50, 20, .4), inset 0 2px 0 #fff;
+}
+
+.christmas-win__pane {
+  display: grid;
+  height: 480px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 284px 284px 6px 6px;
+  background: radial-gradient(ellipse at 50% 12%, #2f5e49 0, #16301f 60%, #0b1812 100%);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, .7);
+}
+
+.christmas-win__sill {
+  position: relative;
+  grid-column: 2;
+  height: 22px;
+  margin: 0 -14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #e8d3ae, #b8956a);
+  box-shadow: 0 12px 16px rgba(80, 50, 20, .35);
+}
+.christmas-win__sill::before {
+  position: absolute;
+  top: -12px;
+  right: 8%;
+  left: 8%;
+  height: 16px;
+  border-radius: 12px 12px 4px 4px;
+  background: linear-gradient(180deg, #fff, #dce6f1);
+  content: "";
+}
+
+.christmas-win__fsrow {
+  grid-column: 2;
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.christmas-advent-stage-slot {
+  width: min(92%, 280px);
+  height: 88%;
+  border-radius: 14px;
+  background: #0d1512;
+}
+
+.christmas-advent-overlay {
+  position: fixed;
+  z-index: 80;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #0d1512;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
+
+.christmas-advent-overlay iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0d1512;
+}
+
+.christmas-advent-overlay.is-expanded {
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.christmas-advent-overlay.is-expanded .christmas-stage-expand {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 2;
+}
+
+.christmas-modal--stage-expanded {
+  overflow: hidden !important;
+}
+
+.christmas-stage-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #4a3426;
+  border-radius: 999px;
+  background: #4a3426;
+  color: #fbf1df;
+  font: 500 15px "Noto Sans SC", "PingFang SC", sans-serif;
+  cursor: pointer;
+}
+.christmas-stage-expand:hover { background: #6a4a38; }
+
+.christmas-advent-companion {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 56px auto 0;
+  max-width: 760px;
+  padding: 0 24px;
+}
+
+.christmas-advent-companion .christmas-calendar__companion-avatar {
+  width: 68px;
+  height: 68px;
+  flex: none;
+  overflow: hidden;
+  border: 3px solid #fff9ee;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6e9079, #3f6150);
+  box-shadow: 0 0 0 2px #f2c46d, 0 8px 16px rgba(80, 50, 20, .35);
+}
+.christmas-advent-companion .christmas-calendar__companion-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.christmas-advent-companion strong {
+  display: block;
+  color: #b83a3a;
+  font-size: 21px;
+  font-weight: 700;
+}
+.christmas-advent-companion p {
+  max-width: 30em;
+  margin: 6px 0 0;
+  color: #5a4636;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.christmas-wk-counter {
+  margin-top: 64px;
+  padding: 70px 24px 84px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .07) 0 2px, transparent 2px 130px),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .04) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #b88350, #8a5a33 60%, #6e4524);
+  box-shadow: inset 0 14px 18px -8px rgba(60, 35, 15, .55), inset 0 3px 0 #d6a56c;
+}
+
+.christmas-advent-tray {
+  position: relative;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 0;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #f4f6f8, #aeb7c0);
+  box-shadow: 0 26px 36px rgba(30, 15, 5, .5), inset 0 2px 0 #fff;
+  transform: none;
+}
+.christmas-advent-tray::before { display: none; }
+
+.christmas-wk-pan-in {
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #cbd2d9, #dde2e7);
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, .28);
+}
+
+.christmas-advent-tray h2 {
+  margin: 0 0 18px;
+  color: #4d5964;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.christmas-wk-spots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.christmas-wk-spot {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #e9edf1, #bcc5cd);
+  box-shadow: inset 0 4px 8px rgba(0, 0, 0, .28), 0 1px 0 #fff;
+}
+
+.christmas-wk-spot.is-on {
+  background: radial-gradient(circle at 50% 40%, #fff8e6, #ebd6a8);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, .3), 0 0 0 3px #f2c46d, 0 0 18px rgba(242, 196, 109, .8);
+}
+
+.christmas-wk-spot img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+}
+
+.christmas-advent-bake {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 22px auto 0;
+  padding: 0 18px;
+  border: 1px solid #4a3426;
+  border-radius: 999px;
+  background: #4a3426;
+  color: #fbf1df;
+  font: 500 15px "Noto Sans SC", sans-serif;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.christmas-wk-hint {
+  margin: 18px 24px 0;
+  color: #7a5e48;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .christmas-wk-wrap,
+  .christmas-advent-companion { padding: 0 16px; }
+  .christmas-win { grid-template-columns: 34px 1fr 34px; padding: 0; }
+  .christmas-win__cur { height: 430px; }
+  .christmas-win__pane { height: 400px; }
+  .christmas-wk-hills { height: 180px; }
+  .christmas-wk-tagk b { font-size: 22px; }
+  .christmas-wk-spots { gap: 8px; }
+  .christmas-wk-jar:nth-child(3) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-wk-bulb { animation: none; }
+}

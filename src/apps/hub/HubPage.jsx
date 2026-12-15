@@ -9,6 +9,7 @@
 
 import React from 'react';
 import useHubPageLayout from './useHubPageLayout';
+import ChristmasActivityEntry from '../christmas/ChristmasActivityEntry';
 import {
   HUB_PAGE_LAYOUT_CLASSIC,
   HUB_PAGE_LAYOUT_COMPONENTS,
@@ -23,6 +24,7 @@ export const HubPage = ({ onOpenApp, onOpenArchive }) => {
 
   return (
     <React.Suspense fallback={null}>
+      <ChristmasActivityEntry />
       <LayoutComponent
         onOpenApp={onOpenApp}
         onOpenArchive={onOpenArchive}
