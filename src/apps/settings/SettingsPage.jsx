@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Save,
   Bell,
+  Sparkles,
   Snowflake,
   Sliders,
   Trash2,
@@ -53,6 +54,10 @@ import { Send, Cloud, Radio } from 'lucide-react'; // 补上图标
 import { registerCloudPush } from '../../services/cloudPushService';
 import { syncApiConfigToCloud } from '../../services/cloudApiConfigSync';
 import soundService from '../../services/soundService';
+import {
+  setNewYearAtmosphereEnabled,
+  NEW_YEAR_ATMOSPHERE_SETTING_KEY,
+} from '../../services/newYearAtmosphereService';
 import {
   setWinterAtmosphereEnabled,
   WINTER_ATMOSPHERE_SETTING_KEY,
@@ -133,6 +138,8 @@ const [draftHubBackground, setDraftHubBackground] = useState(
 const [draftPwaIcon, setDraftPwaIcon] = useState('');
   const [winterAtmosphereEnabled, setWinterAtmosphereEnabledState] = useState(true);
   const winterAtmosphereInteractionRef = useRef(0);
+  const [newYearAtmosphereEnabled, setNewYearAtmosphereEnabledState] = useState(true);
+  const newYearAtmosphereInteractionRef = useRef(0);
 
 // 应用名称显示模式（英文 / 英文+中文），不经过 App.jsx 转发，
 // 直接读写 db.settings，首页滑块通过 useAppNameDisplayMode 订阅。
@@ -276,6 +283,22 @@ const [isCompanionLoading, setIsCompanionLoading] = useState(true);
         setWinterAtmosphereEnabledState(!enabled);
       }
       showSaveResult('error', '冬季氛围设置保存失败，请稍后重试。');
+    }
+  };
+
+  const handleToggleNewYearAtmosphere = async (enabled) => {
+    const interactionId = newYearAtmosphereInteractionRef.current + 1;
+    newYearAtmosphereInteractionRef.current = interactionId;
+    setNewYearAtmosphereEnabledState(enabled);
+
+    try {
+      await setNewYearAtmosphereEnabled(enabled);
+    } catch (error) {
+      console.error('Unable to save New Year atmosphere setting:', error);
+      if (newYearAtmosphereInteractionRef.current === interactionId) {
+        setNewYearAtmosphereEnabledState(!enabled);
+      }
+      showSaveResult('error', '新年氛围设置保存失败，请稍后重试。');
     }
   };
 
@@ -425,6 +448,14 @@ const [isCompanionLoading, setIsCompanionLoading] = useState(true);
           && typeof settingMap[WINTER_ATMOSPHERE_SETTING_KEY] === 'boolean'
         ) {
           setWinterAtmosphereEnabledState(settingMap[WINTER_ATMOSPHERE_SETTING_KEY]);
+        }
+
+        const newYearAtmosphereLoadId = newYearAtmosphereInteractionRef.current;
+        if (
+          newYearAtmosphereInteractionRef.current === newYearAtmosphereLoadId
+          && typeof settingMap[NEW_YEAR_ATMOSPHERE_SETTING_KEY] === 'boolean'
+        ) {
+          setNewYearAtmosphereEnabledState(settingMap[NEW_YEAR_ATMOSPHERE_SETTING_KEY]);
         }
 
         if (typeof settingMap.appNameDisplayMode === 'string') {
@@ -1942,6 +1973,36 @@ setPreloaderQuoteConfig(cleanPreloaderQuoteConfig);
 
         <p className="text-[11px] leading-relaxed opacity-60">
           开启后会在页面上叠加缓慢飘落的雪花与底部积雪。每年 12 月 1 日至次年 2 月末自动生效，其他月份不会显示。
+        </p>
+      </GlassCard>
+
+      {/* 新年氛围设置 */}
+      <GlassCard className="space-y-4 text-left">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Sparkles className="h-4 w-4" />
+            <span>新年雾境氛围</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={newYearAtmosphereEnabled}
+            aria-label="切换新年雾境氛围"
+            onClick={() => handleToggleNewYearAtmosphere(!newYearAtmosphereEnabled)}
+            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out ${
+              newYearAtmosphereEnabled ? 'bg-black dark:bg-white' : 'bg-black/20 dark:bg-white/20'
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition duration-200 ease-in-out dark:bg-black ${
+                newYearAtmosphereEnabled ? 'translate-x-4 mt-[3px] ml-[2px]' : 'translate-x-0.5 mt-[3px]'
+              }`}
+            />
+          </button>
+        </div>
+
+        <p className="text-[11px] leading-relaxed opacity-60">
+          开启后，第一次进入 Hub 会完整展示一次 Happy New Year 2027 氛围，随后淡入到 Hub 背景层；之后只保留轻柔的雾气、纸带与微光颗粒。
         </p>
       </GlassCard>
 
