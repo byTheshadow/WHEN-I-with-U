@@ -1,0 +1,33 @@
+.html-card-message {
+  width: min(300px, 100%);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 13px 14px;
+  text-align: left;
+  color: var(--text-main);
+  background: var(--card-bg-gradient, var(--card-bg));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+.html-card-message--ready { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.html-card-message--ready:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgb(0 0 0 / 12%); }
+.html-card-message--muted { color: var(--text-sub); opacity: .7; }
+.html-card-message__eyebrow { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; font-size: 10px; letter-spacing: .08em; color: var(--text-sub); text-transform: uppercase; }
+.html-card-message strong { display: block; font-size: 13px; }
+.html-card-message p { margin: 6px 0 0; font-size: 11px; line-height: 1.55; color: var(--text-sub); }
+.html-card-message__author { display: block; margin-top: 10px; font-size: 10px; color: var(--text-sub); }
+.html-card-message__button { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; border: 0; border-radius: 999px; padding: 6px 10px; color: var(--accent-foreground); background: var(--accent-color); font-size: 11px; cursor: pointer; }
+.html-card-message__progress { height: 3px; margin-top: 12px; overflow: hidden; border-radius: 99px; background: var(--control-soft-bg); }
+.html-card-message__progress::after { content: ''; display: block; width: 42%; height: 100%; border-radius: inherit; background: var(--accent-color); animation: htmlCardProgress 1.4s ease-in-out infinite; }
+@keyframes htmlCardProgress { from { transform: translateX(-120%); } to { transform: translateX(280%); } }
+.html-card-player__backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgb(12 10 18 / 48%); backdrop-filter: blur(5px); }
+.html-card-player { width: min(560px, 100%); max-height: min(720px, calc(100vh - 36px)); overflow: hidden; border: 1px solid var(--card-border); border-radius: 22px; background: var(--card-bg, #fff); box-shadow: 0 24px 80px rgb(0 0 0 / 24%); }
+.html-card-player__header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; border-bottom: 1px solid var(--divider); }
+.html-card-player__header div { min-width: 0; }
+.html-card-player__header strong, .html-card-player__header span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.html-card-player__header strong { font-size: 13px; color: var(--text-main); }
+.html-card-player__header span { margin-top: 3px; font-size: 10px; color: var(--text-sub); }
+.html-card-player__header button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; color: var(--text-sub); background: var(--control-soft-bg); cursor: pointer; }
+.html-card-player__stage { height: min(560px, calc(100vh - 150px)); min-height: 280px; background: #f6f3ec; }
+.html-card-player__stage iframe { display: block; width: 100%; height: 100%; border: 0; background: #f6f3ec; }
+.html-card-player__stage p { display: grid; place-items: center; height: 100%; margin: 0; color: #6b625b; font-size: 12px; }
+.html-card-player__backdrop footer { display: flex; align-items: center; gap: 5px; padding: 9px 15px; color: var(--text-sub); font-size: 10px; }

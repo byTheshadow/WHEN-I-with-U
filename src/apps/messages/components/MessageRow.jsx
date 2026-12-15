@@ -27,6 +27,7 @@ import FocusNoteNotice from '../../focus/FocusNoteNotice';
 import PixelDollGiftNotice from '../../pixelDoll/PixelDollGiftNotice';
 import GreetingGiftNotice from '../../greeting/GreetingGiftNotice';
 import ChatToyMessage from '../toys/ChatToyMessage';
+import HtmlCardMessage from '../htmlCard/HtmlCardMessage';
 import TextGameResultNotice from '../../textgames/TextGameResultNotice';
 import FictionPlaySummaryCard from './cards/FictionPlaySummaryCard';
 import ReadingSummaryCard from './cards/Readingsummarycard';
@@ -573,6 +574,8 @@ const MessageRow = ({
             />
           ) : msg.type === 'chat_toy' ? (
             <ChatToyMessage message={msg} character={character} />
+          ) : msg.type === 'html_card' ? (
+            <HtmlCardMessage message={msg} character={character} />
           ) : msg.type === 'offline_invite' ? (
             <OfflineInviteCard
               message={msg}
@@ -847,7 +850,7 @@ const MessageRow = ({
           {/* image_generated 类型不用这个"重新让AI写一遍回复"的通用重roll——
               它自己的"换一张"按钮在 GeneratedImageCard.jsx 卡片内部，
               重roll出的是同一个场景的新图，不是重新问一次AI。 */}
-          {!isUser && msg.type !== 'image_generated' && (
+          {!isUser && msg.type !== 'image_generated' && msg.type !== 'html_card' && (
             <button
               type="button"
               onClick={() => onReroll(msg.id)}

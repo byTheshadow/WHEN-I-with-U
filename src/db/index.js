@@ -5265,4 +5265,10 @@ db.version(123).stores({
   heartlineHistory: '++id, chatId, characterId, reason, createdAt, [chatId+characterId], [chatId+characterId+createdAt]',
 });
 
+// 独立网页卡片：消息只保存标题、说明和状态，实际 HTML 放在独立表中，
+// 点击卡片后才加载进隔离 iframe。
+db.version(125).stores({
+  chatHtmlCards: '++id, chatId, characterId, createdAt, [chatId+createdAt]',
+});
+
 export default db;

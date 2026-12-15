@@ -752,8 +752,11 @@ const handleToggleLocation = async () => {
       .filter((message) => message.type === 'photo')
       .primaryKeys();
 
-    await db.chats.delete(chat.id);
-    await db.messages.where('chatId').equals(chat.id).delete();
+    await db.transaction('rw', db.chats, db.messages, db.chatHtmlCards, async () => {
+      await db.chats.delete(chat.id);
+      await db.messages.where('chatId').equals(chat.id).delete();
+      await db.chatHtmlCards.where('chatId').equals(chat.id).delete();
+    });
     releasePhotoObjectUrls(photoMessageIds);
         await db.chatToys.where('chatId').equals(chat.id).delete();
     await clearRiftChatData(chat.id);

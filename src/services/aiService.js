@@ -68,6 +68,7 @@ import { buildFriendIntroPromptNote, applyFriendIntroDirective } from '../apps/m
 import { buildFriendRumorPromptNote } from '../apps/messages/friends/friendRumorNote';
 import { buildBookPromptNote, applyBookDirective } from '../apps/greeting/popupBookDirective';
 import { buildToyPromptNote, applyToyDirective } from '../apps/messages/toys/toyDirective';
+import { buildHtmlCardPromptNote, applyHtmlCardDirective } from '../apps/messages/htmlCard/htmlCardDirective';
 import { buildBackgroundSwitchPromptNote, applyBackgroundSwitchDirective } from '../apps/messages/backgroundSwitchDirective';
 import { CONFIRM_CARD_PROMPT_NOTE, applyConfirmCardDirective } from '../apps/messages/confirmCardDirective';
 import { getAvatarHistorySwitchNote, applyAvatarHistorySwitchDirective } from '../apps/messages/avatarHistoryDirective';
@@ -2859,6 +2860,10 @@ const toyOffer = options.ignoreAway
   ? { note: '', offered: false, explicit: false }
   : buildToyPromptNote({ chat, userTexts: collectPendingUserTexts(recentMsgs) });
 
+const htmlCardOffer = options.ignoreAway
+  ? { note: '', offered: false, explicit: false }
+  : buildHtmlCardPromptNote({ chat, userTexts: collectPendingUserTexts(recentMsgs) });
+
 // 分享地方：跟气泡风格同一套"不设限制"的约定，角色任何一次回复都能
 // 自主决定分享一个地方，只在 ignoreAway 时跟其它"可选行为"一样收起。
 const characterPlaceNote = options.ignoreAway ? '' : buildCharacterPlacePromptNote();
@@ -2938,6 +2943,8 @@ const userReturnContext = `${buildUserReturnContext(recentMsgs)}${
   bookNote ? `\n\n${bookNote}` : ''
 }${
   toyOffer.note ? `\n\n${toyOffer.note}` : ''
+}${
+  htmlCardOffer.note ? `\n\n${htmlCardOffer.note}` : ''
 }${
   characterPlaceNote ? `\n\n${characterPlaceNote}` : ''
 }${
@@ -3151,8 +3158,12 @@ const { content: contentAfterToy, wantsToy, idea: toyIdea } = applyToyDirective(
   content: contentAfterBook,
 });
 
-const { content: contentAfterCharacterPlace, wantsShare: wantsCharacterPlace } = applyCharacterPlaceDirective({
+const { content: contentAfterHtmlCard, wantsHtmlCard, idea: htmlCardIdea } = applyHtmlCardDirective({
   content: contentAfterToy,
+});
+
+const { content: contentAfterCharacterPlace, wantsShare: wantsCharacterPlace } = applyCharacterPlaceDirective({
+  content: contentAfterHtmlCard,
 });
 
 // 取出角色的 [SWITCH_BACKGROUND: ...] 标签（一律从正文去掉）；标签里写的
@@ -3593,6 +3604,16 @@ for (const [messageIndex, msgData] of safeParsedMessages.entries()) {
             chatId, character, idea: toyIdea, explicit: toyOffer.explicit,
           }))
           .catch((error) => console.warn('[ToySession] 加载失败：', error));
+      }
+      if (wantsHtmlCard && htmlCardOffer.offered && messageIds.length > 0) {
+        void import('../apps/messages/htmlCard/htmlCardService')
+          .then(({ startHtmlCardMaking }) => startHtmlCardMaking({
+            chatId,
+            character,
+            request: htmlCardIdea,
+            source: htmlCardOffer.explicit ? 'user' : 'character',
+          }))
+          .catch((error) => console.warn('[HtmlCard] 加载失败：', error));
       }
       // 跟气泡风格同一套做法，不等待结果，失败也不影响已经保存的回复。
       if (wantsCharacterPlace && messageIds.length > 0) {

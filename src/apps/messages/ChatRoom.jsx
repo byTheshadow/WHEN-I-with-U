@@ -109,6 +109,7 @@ import DrawGuessCanvasModal from './interactions/drawGuess/DrawGuessCanvasModal'
 import { createDrawGuessMessage } from './interactions/drawGuess/drawGuessService';
 import ToyAskDialog from './toys/ToyAskDialog';
 import { isToyMakingInChat, startToyMaking } from './toys/toyService';
+import { deleteHtmlCard } from './htmlCard/htmlCardService';
 import {
   createPokeMessage,
   ensurePokeReplies,
@@ -1843,10 +1844,16 @@ const handleCancelAiResponse = () => {
 
   const handleDeleteMessage = useCallback(async (messageId) => {
     const message = await db.messages.get(messageId);
-    await db.messages.delete(messageId);
 
     if (message?.type === 'photo') {
+      await db.messages.delete(messageId);
       releasePhotoObjectUrl(messageId);
+    } else if (message?.type === 'html_card') {
+      await deleteHtmlCard(message).catch((error) => {
+        console.warn('[HtmlCard] 删除卡片内容失败：', error);
+      });
+    } else {
+      await db.messages.delete(messageId);
     }
 
     setMessages((previous) => (
@@ -2031,7 +2038,10 @@ const handleCancelAiResponse = () => {
       .filter((message) => message.type === 'photo')
       .primaryKeys();
 
-    await db.messages.where('chatId').equals(chatId).delete();
+    await db.transaction('rw', db.messages, db.chatHtmlCards, async () => {
+      await db.messages.where('chatId').equals(chatId).delete();
+      await db.chatHtmlCards.where('chatId').equals(chatId).delete();
+    });
     releasePhotoObjectUrls(photoMessageIds);
     setMessages([]);
     setMcpTrace(null);

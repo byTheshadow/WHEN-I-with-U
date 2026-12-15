@@ -97,6 +97,38 @@ export const prepareToyHtml = (raw) => {
   return { html, problem: '' };
 };
 
+// 通用网页卡片允许纯 HTML/CSS；和小游戏共用同一套清洗、限制与禁用 API 规则，
+// 但不强制要求内联 script。
+export const prepareInlineHtml = (raw) => {
+  let html = stripEmoji(raw).trim();
+  if (!html) return { html: '', problem: '代码是空的。' };
+
+  html = html.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  html = html
+    .replace(/<!doctype[^>]*>/gi, '')
+    .replace(/<\/?(?:html|head|body)\b[^>]*>/gi, '')
+    .replace(/<(iframe|object|embed|form|frameset)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(?:iframe|object|embed|form|frameset)\b[^>]*\/?>/gi, '')
+    .replace(/<(?:meta|link|base|frame)\b[^>]*>/gi, '')
+    .replace(/<script\b[^>]*\bsrc\s*=[^>]*>\s*<\/script\s*>/gi, '')
+    .trim();
+
+  if (!html) return { html: '', problem: '代码清洗后是空的。' };
+  if (html.length > TOY_LIMITS.htmlChars) {
+    return { html: '', problem: `代码太长了（超过 ${TOY_LIMITS.htmlChars} 个字符）。` };
+  }
+
+  for (const [pattern, label] of FORBIDDEN) {
+    if (pattern.test(html)) return { html: '', problem: `代码里出现了不允许的写法：${label}。` };
+  }
+
+  if (/https?:\/\//i.test(html.replace(/https?:\/\/www\.w3\.org\/[^\s"'<>]*/gi, ''))) {
+    return { html: '', problem: '代码里引用了外部地址。' };
+  }
+
+  return { html, problem: '' };
+};
+
 const BASE_CSS = [
   'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}',
   '*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}',
