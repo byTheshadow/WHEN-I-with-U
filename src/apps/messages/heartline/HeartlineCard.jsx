@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react';
 
 import { normalizeHeartlineCardPayload } from './heartlineCardConstants';
+import { getHeartlineMood } from './heartlineEngine';
 import './heartlineCard.css';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -263,7 +264,7 @@ const HeartlineCard = ({ card: rawCard, character }) => {
       context.lineJoin = 'round';
       context.shadowColor = `rgba(${accent},0.8)`;
       context.shadowBlur = 8;
-      const amp = Math.min(28, height * 0.06);
+      const amp = Math.min(14, well.offsetWidth * 0.22);
       for (let dir = -1; dir <= 1; dir += 2) {
         context.beginPath();
         let first = true;
@@ -325,9 +326,11 @@ const HeartlineCard = ({ card: rawCard, character }) => {
   const hasStarted = elapsedMs > 0 || isPlaying;
   const progress = clamp(elapsedMs / card.durationMs, 0, 1);
   const remainingSeconds = Math.max(0, Math.ceil((card.durationMs - elapsedMs) / 1000));
+  const moodConfig = getHeartlineMood(card.mood);
   const title = card.kind === 'share'
     ? `${character?.name || 'TA'}分享了一段心跳`
-    : character?.name ? `${character.name}的心动状态` : '心动状态';
+    : character?.name ? `${character.name}的心跳` : '心跳';
+  const currentLine = card.lines[currentLineIndex];
 
   const handlePointerDown = (event) => {
     if (event.button != null && event.button !== 0) return;
@@ -374,18 +377,17 @@ const HeartlineCard = ({ card: rawCard, character }) => {
         onPointerLeave={handlePointerUp}
         onLostPointerCapture={handlePointerUp}
         role="group"
-        aria-label="按住播放心动状态卡"
+        aria-label="按住播放心跳卡片"
       >
         <div className="heartline-card-blob heartline-card-blob-a" aria-hidden="true" />
         <div className="heartline-card-blob heartline-card-blob-b" aria-hidden="true" />
-        <div className="heartline-card-blob heartline-card-blob-c" aria-hidden="true" />
         <canvas ref={canvasRef} className="heartline-card-canvas" aria-hidden="true" />
 
         <div className="heartline-card-in">
           <div className="heartline-card-header">
             <div>
-              <div className="heartline-card-kicker">HEARTLINE</div>
               <div className="heartline-card-title">{title}</div>
+              <div className="heartline-card-kicker">{moodConfig?.label || '心跳'}</div>
             </div>
             <button
               type="button"
@@ -400,7 +402,6 @@ const HeartlineCard = ({ card: rawCard, character }) => {
 
           <div className="heartline-card-mid">
             <div ref={wellRef} className="heartline-card-well" aria-hidden="true">
-              <div className="heartline-card-mist" />
               <div className="heartline-card-ripl is-outer" />
               <div className="heartline-card-ripl is-inner" />
               <div className="heartline-card-ping"><i /><i /></div>
@@ -410,25 +411,22 @@ const HeartlineCard = ({ card: rawCard, character }) => {
             </div>
             <div className="heartline-card-read">
               {!hasStarted || !isPlaying ? (
-                <div className="heartline-card-hint">轻轻按住，听我的心跳</div>
+                <div className="heartline-card-hint">按住听心跳</div>
               ) : (
                 <div className="heartline-card-bpm">
                   {card.rate}
-                  <small>每分钟</small>
+                  <small>BPM</small>
                 </div>
               )}
             </div>
           </div>
 
           <div className="heartline-card-lyrics" aria-live="polite">
-            {hasStarted ? card.lines.slice(0, currentLineIndex + 1).map((line, index) => (
-              <p
-                key={`${line.text}-${index}`}
-                className={index === currentLineIndex ? 'is-current' : 'is-past'}
-              >
-                {line.text}
-              </p>
-            )) : null}
+            {hasStarted && currentLine ? (
+              <p className="is-current">{currentLine.text}</p>
+            ) : (
+              <p className="is-idle">轻轻按住，听完这一段</p>
+            )}
           </div>
 
           <div className="heartline-card-footer">

@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import db from '../../../db';
-import { HEARTLINE_HISTORY_LIMIT } from './heartlineConstants';
-import { normalizeHeartlineState } from './heartlineEngine';
+import { EMPTY_HEARTLINE_STATE, HEARTLINE_HISTORY_LIMIT } from './heartlineConstants';
+import { isHeartlineUnset, normalizeHeartlineState } from './heartlineEngine';
 
 const dispatchHeartlineUpdate = (chatId, state) => {
   if (typeof window === 'undefined') return;
@@ -47,26 +47,31 @@ export const syncHeartlineFromRecentMessages = async ({ chatId, characterId, cha
 };
 
 export const getHeartlineState = async (chatId, characterId, character) => {
-  if (chatId == null || characterId == null) return normalizeHeartlineState({}, character);
+  if (chatId == null || characterId == null) {
+    return { ...EMPTY_HEARTLINE_STATE };
+  }
 
   const synced = await syncHeartlineFromRecentMessages({ chatId, characterId, character });
-  if (synced) return synced;
+  if (synced && !isHeartlineUnset(synced)) return synced;
 
   const stored = await db.heartlineStates
     .where('[chatId+characterId]')
     .equals([chatId, characterId])
     .first();
   if (!stored) {
-    return normalizeHeartlineState({}, character);
+    return { ...EMPTY_HEARTLINE_STATE };
   }
 
-  return normalizeHeartlineState(stored, character);
+  const nextState = normalizeHeartlineState(stored, character);
+  return isHeartlineUnset(nextState) ? { ...EMPTY_HEARTLINE_STATE } : nextState;
 };
 
 export const saveHeartlineState = async ({ chatId, characterId, state, character }) => {
   if (chatId == null || characterId == null) return null;
 
   const nextState = normalizeHeartlineState(state, character);
+  if (isHeartlineUnset(nextState)) return null;
+
   const existing = await db.heartlineStates
     .where('[chatId+characterId]')
     .equals([chatId, characterId])

@@ -37,7 +37,7 @@ const HeartlineWaveform = ({
     if (!context) return undefined;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const moodAmp = 0.55 + getHeartlineMood(mood).variation * 0.35;
+    const moodAmp = 0.55 + (getHeartlineMood(mood)?.variation || 0.1) * 0.35;
     let frameId = 0;
     let disposed = false;
 

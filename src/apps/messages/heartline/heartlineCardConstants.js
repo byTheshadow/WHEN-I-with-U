@@ -1,4 +1,4 @@
-import { HEARTLINE_MOODS } from './heartlineConstants';
+import { resolveHeartlineMoodKey } from './heartlineEngine';
 
 export const HEARTLINE_CARD_TYPE = 'heartline_card';
 export const HEARTLINE_CARD_MIN_DURATION = 6000;
@@ -39,7 +39,7 @@ const normalizeDurations = (lines, durationMs) => {
 
 export const normalizeHeartlineCardPayload = (source = {}) => {
   const kind = source.kind === 'share' ? 'share' : 'status';
-  const mood = HEARTLINE_MOODS[source.mood] ? source.mood : 'love';
+  const mood = resolveHeartlineMoodKey(source.mood);
   const durationMs = clamp(
     Math.round(numberOr(source.durationMs, kind === 'share' ? 5000 : 10000)),
     kind === 'share' ? HEARTLINE_SHARE_MIN_DURATION : HEARTLINE_CARD_MIN_DURATION,

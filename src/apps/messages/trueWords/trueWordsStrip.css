@@ -1,0 +1,116 @@
+.true-words-strip {
+  margin: 0 0 0.45rem;
+  animation: true-words-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.true-words-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.48rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 22%, var(--card-border));
+  border-radius: 1.1rem;
+  color: var(--text-main);
+  background: color-mix(in srgb, var(--card-bg) 82%, var(--accent-color));
+  box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--accent-color) 55%, transparent);
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.true-words-toggle:active {
+  transform: scale(0.98);
+}
+
+.true-words-toggle-icon {
+  display: grid;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--accent-color);
+  background: var(--control-soft-bg);
+  animation: true-words-breathe 3.6s ease-in-out infinite;
+}
+
+.true-words-toggle-copy {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.true-words-kicker {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+}
+
+.true-words-title {
+  display: block;
+  overflow: hidden;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.true-words-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  transition: grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, margin-top 320ms ease;
+}
+
+.true-words-panel.is-open {
+  margin-top: 0.35rem;
+  opacity: 1;
+  grid-template-rows: 1fr;
+}
+
+.true-words-panel > .true-words-body {
+  overflow: hidden;
+}
+
+.true-words-body {
+  margin: 0;
+  padding: 0.75rem 0.85rem 0.7rem;
+  border: 1px solid var(--card-border);
+  border-radius: 1.05rem;
+  color: var(--text-main);
+  background: var(--card-bg-gradient);
+  box-shadow: var(--card-shadow);
+  font-family: var(--font-serif, serif);
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.65;
+  letter-spacing: 0.04em;
+}
+
+@keyframes true-words-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.55rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes true-words-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .true-words-strip,
+  .true-words-toggle,
+  .true-words-toggle-icon,
+  .true-words-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+}

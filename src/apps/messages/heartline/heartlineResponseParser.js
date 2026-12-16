@@ -1,5 +1,5 @@
-import { HEARTLINE_MOODS } from './heartlineConstants';
-import { normalizeHeartlineState } from './heartlineEngine';
+import { HEARTLINE_MOOD_PROMPT_HINT } from './heartlineConstants';
+import { normalizeHeartlineState, resolveHeartlineMoodKey } from './heartlineEngine';
 import {
   HEARTLINE_CARD_BOUNDARY,
   normalizeHeartlineCardPayload,
@@ -48,10 +48,12 @@ export const parseHeartlineResponse = (text = '', character) => {
   const cleanText = cardBlock.text.trim();
   const statePayload = stateBlock.payload;
   const card = normalizeHeartlineCardPayload(cardBlock.payload || {});
+  const mood = resolveHeartlineMoodKey(statePayload?.mood);
 
-  const statePatch = statePayload && HEARTLINE_MOODS[statePayload.mood]
+  const statePatch = statePayload && mood
     ? normalizeHeartlineState({
       ...statePayload,
+      mood,
       moodTag: removeEmoji(statePayload.moodTag),
       moodLine: removeEmoji(statePayload.moodLine),
       source: 'chat',
@@ -68,13 +70,17 @@ export const parseHeartlineResponse = (text = '', character) => {
 
 export const buildHeartlineModificationInstruction = () => `
 只有当你主动想调整自己的心绪时，才使用下面的格式。平时不要提起这个格式，也不要提醒用户你可以修改心绪。
+mood 必须从可用列表里选，优先用英文 key。也可以写中文名：平静、紧张、心动。不要因为没有合适的词就一律写成心动。
 
 [HEARTLINE_START]
-{"mood":"love","moodIntensity":0.8,"moodTag":"为你加速","moodLine":"一句简短的角色心绪"}
+{"mood":"calm","moodIntensity":0.3,"moodTag":"很安静","moodLine":"现在很稳，没有特别想说的事。"}
 [HEARTLINE_END]
 
-可用 mood：${Object.keys(HEARTLINE_MOODS).join('、')}。moodIntensity 必须是 0 到 1 之间的数字，moodTag 最多 32 字，moodLine 最多 120 字。严禁使用任何 emoji 或颜文字。
+另外两种示例：
+{"mood":"nervous","moodIntensity":0.8,"moodTag":"有点乱","moodLine":"手心有点潮。"}
+{"mood":"love","moodIntensity":0.8,"moodTag":"为你加速","moodLine":"靠近你的时候它会响一些。"}
+
+可用 mood：${HEARTLINE_MOOD_PROMPT_HINT}。moodIntensity 必须是 0 到 1 之间的数字，moodTag 最多 32 字，moodLine 最多 120 字。严禁使用任何 emoji 或颜文字。
 `.trim();
 
 export const HEARTLINE_RESPONSE_BOUNDARY = { START_TAG, END_TAG };
-

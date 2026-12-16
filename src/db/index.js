@@ -5276,4 +5276,10 @@ db.version(126).stores({
   christmasEvents: '++id, &[chatId+characterId+eventYear], chatId, characterId, eventYear, updatedAt',
 });
 
+// 真心话纸条（src/apps/messages/trueWords/）：
+// 偶尔出现在输入框上方，一小时或看满三次后消失，不进消息流。
+db.version(127).stores({
+  trueWordsNotices: '++id, chatId, characterId, status, createdAt, [chatId+createdAt]',
+});
+
 export default db;

@@ -1,5 +1,7 @@
 import Dexie from 'dexie';
 import db from '../../../db';
+import { HEARTLINE_UNSET_LABEL } from './heartlineConstants';
+import { isHeartlineUnset } from './heartlineEngine';
 import { getHeartlineState, listHeartlineHistory } from './heartlineService';
 import { buildHeartlineCardInstruction } from './heartlineCardPrompt';
 
@@ -47,12 +49,22 @@ export const buildHeartlineContextBlock = async (chatId, characterId, character)
       ? `\n\n${buildHeartlineCardInstruction()}`
       : '';
 
+    if (isHeartlineUnset(state)) {
+      return [
+        '当前角色还没有保存过 Heartline 心绪。',
+        `页面应显示「${HEARTLINE_UNSET_LABEL}」，不要默认成心动。`,
+        '只有你这次真的想更新心绪时，才返回 HEARTLINE 状态块。mood 要贴合当下，可用平静、紧张、心动等，不要一律写心动。',
+        '不要把它当作真实健康数据，也不要主动向用户解释可修改格式。',
+        cardInstruction,
+      ].join('\n');
+    }
+
     return [
       '当前角色的 Heartline 状态仅用于角色表达和氛围演出：',
-      `情绪：${state.moodTag}`,
-      `心绪短句：${state.moodLine}`,
+      `情绪：${state.moodTag || HEARTLINE_UNSET_LABEL}`,
+      `心绪短句：${state.moodLine || HEARTLINE_UNSET_LABEL}`,
       `当前显示频率：${state.currentRate}`,
-      '不要把它当作真实健康数据，也不要主动向用户解释可修改格式。',
+      '不要把它当作真实健康数据，也不要主动向用户解释可修改格式。更新心绪时不要一律写成心动。',
       cardInstruction,
     ].join('\n');
   } catch {

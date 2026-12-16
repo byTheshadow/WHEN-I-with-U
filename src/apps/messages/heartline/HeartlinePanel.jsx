@@ -1,17 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import HeartlineWaveform from './HeartlineWaveform';
-import {
-  DEFAULT_HEARTLINE_STATE,
-  HEARTLINE_MOODS,
-} from './heartlineConstants';
-import { normalizeHeartlineState } from './heartlineEngine';
+import { EMPTY_HEARTLINE_STATE, HEARTLINE_UNSET_LABEL } from './heartlineConstants';
+import { getHeartlineMoodLabel, isHeartlineUnset } from './heartlineEngine';
 import { getHeartlineState } from './heartlineService';
 
 const HEARTBEAT_ALERT_MS = 4200;
 
 const HeartlinePanel = ({ chatId, character, active = true }) => {
-  const [state, setState] = useState(DEFAULT_HEARTLINE_STATE);
+  const [state, setState] = useState(EMPTY_HEARTLINE_STATE);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
@@ -27,7 +24,7 @@ const HeartlinePanel = ({ chatId, character, active = true }) => {
         if (active) setState(nextState);
       })
       .catch(() => {
-        if (active) setState(normalizeHeartlineState({}, character));
+        if (active) setState({ ...EMPTY_HEARTLINE_STATE });
       });
 
     return () => {
@@ -71,7 +68,11 @@ const HeartlinePanel = ({ chatId, character, active = true }) => {
     }
   }, []);
 
-  const mood = HEARTLINE_MOODS[state.mood] || HEARTLINE_MOODS.love;
+  const unset = isHeartlineUnset(state);
+  const moodLabel = getHeartlineMoodLabel(state);
+  const moodTag = unset ? HEARTLINE_UNSET_LABEL : (state.moodTag || HEARTLINE_UNSET_LABEL);
+  const moodLine = unset ? HEARTLINE_UNSET_LABEL : (state.moodLine || HEARTLINE_UNSET_LABEL);
+  const displayRate = unset ? null : Math.round(Number(state.currentRate) || 0);
 
   const playHeartbeat = async () => {
     if (!soundEnabled || typeof window === 'undefined') return;
@@ -196,25 +197,25 @@ const HeartlinePanel = ({ chatId, character, active = true }) => {
       <div className="heartline-aura" aria-hidden="true" />
 
       <div className="heartline-panel-inner">
-        <div className="heartline-rate" aria-label={`当前显示频率 ${Math.round(state.currentRate)} BPM`}>
-          <span className="heartline-rate-number">{Math.round(state.currentRate)}</span>
+        <div className="heartline-rate" aria-label={displayRate == null ? HEARTLINE_UNSET_LABEL : `当前显示频率 ${displayRate} BPM`}>
+          <span className="heartline-rate-number">{displayRate == null ? '--' : displayRate}</span>
           <span className="heartline-rate-unit">BPM</span>
         </div>
 
         <div className="heartline-mood">
-          <span className="heartline-mood-label">{mood.label}</span>
-          <span className="heartline-mood-tag">{state.moodTag}</span>
+          <span className="heartline-mood-label">{moodLabel}</span>
+          <span className="heartline-mood-tag">{moodTag}</span>
         </div>
 
         <HeartlineWaveform
-          mood={state.mood}
-          rate={state.currentRate}
+          mood={unset ? 'calm' : state.mood}
+          rate={displayRate || 64}
           pulseKey={pulseKey}
           active={active}
           onPulse={handlePulse}
         />
 
-        <p className="heartline-whisper">{state.moodLine}</p>
+        <p className="heartline-whisper">{moodLine}</p>
 
         <div className="heartline-controls">
           <span className="heartline-controls-meta">Private Frequency</span>

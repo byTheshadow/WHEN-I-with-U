@@ -49,6 +49,7 @@ import { getCompanionOfferNote, applyCompanionOfferDirective } from '../apps/com
 import { buildCompanionStatusPromptBlock } from '../apps/companion/companionStatusPrompt';
 import { buildBubbleStylePromptNote, applyBubbleStyleDirective } from '../apps/messages/bubbleStyleDirective';
 import { heartlineIntegration } from '../apps/messages/heartline/heartlineIntegration';
+import { trueWordsIntegration } from '../apps/messages/trueWords/trueWordsIntegration';
 import { buildPrivateAreaPromptNote, applyPrivateAreaDirective } from '../apps/characterArea/privateAreaDirective';
 import { buildPrivateAreaInjectionBlock } from '../apps/characterArea/characterAreaInjection';
 import { buildAbebePromptContext } from '../apps/messages/abebe/abebeContextService';
@@ -347,6 +348,8 @@ const getFormattedRealTime = () => {
 
 export const parseAiResponseToMessages = async (text = '') => {
   const result = [];
+  const trueWords = trueWordsIntegration.parseResponse(text);
+  text = trueWords.cleanText;
   const heartline = heartlineIntegration.parseResponse(text);
   text = heartline.cleanText;
 
@@ -632,9 +635,19 @@ export const parseAiResponseToMessages = async (text = '') => {
   if (heartline.card) {
     result.push({
       type: 'heartline_card',
-      content: heartline.card.kind === 'share' ? '分享了一段心跳' : '心动状态卡',
+      content: heartline.card.kind === 'share' ? '分享了一段心跳' : '心跳状态卡',
       metadata: { card: heartline.card },
     });
+  }
+
+  if (trueWords.payload) {
+    const target = result.find((message) => message.type === 'text') || result[0];
+    if (target) {
+      target.metadata = {
+        ...(target.metadata || {}),
+        trueWords: trueWords.payload,
+      };
+    }
   }
 
   return result;
@@ -1741,6 +1754,10 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
     ? ''
     : await heartlineIntegration.buildContext(chatId, character.id, character);
 
+  const trueWordsContextBlock = chat.mode === 'work'
+    ? ''
+    : await trueWordsIntegration.buildContext(chatId);
+
   // 临时诊断日志：每一段动态拼接内容各自多少字符，方便定位是哪一块
   // 突然变大导致单次生成的token暴涨。确认不再需要之后可以整段删掉，
   // 不影响功能本身——纯打印，不改变任何拼接结果。
@@ -1784,6 +1801,7 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
 - 用户专属人设背景：${userPersona}
 ${companionStatusBlock}${await buildPrivateAreaInjectionBlock(chatId)}${abebePromptBlock}
 ${heartlineContextBlock}
+${trueWordsContextBlock}
 
 ${worldBooksText}
 ${keywordWorldBookText}
@@ -3245,6 +3263,9 @@ const cleanedReplyContent = voiceProcessedTextMessage?.content || '';
 const parsedMessages = await parseAiResponseToMessages(
   cleanedReplyContent,
 );
+if (chat.mode !== 'work') {
+  void trueWordsIntegration.captureFromParsed(chatId, character.id, parsedMessages);
+}
 
 const parsedOrFallbackMessages = parsedMessages.length > 0
   ? parsedMessages

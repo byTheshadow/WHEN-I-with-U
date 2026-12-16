@@ -280,6 +280,7 @@ const PixelClosetPage = lazy(() => import('../pixelDoll/PixelClosetPage'));
 const PixelDollWidget = lazy(() => import('../pixelDoll/PixelDollWidget'));
 // 角色的玩偶阿贝贝，同样只有用户点开 🐾 更多入口里的入口才懒加载
 const AbebePage = lazy(() => import('./abebe/AbebePage'));
+const TrueWordsStrip = lazy(() => import('./trueWords/TrueWordsStrip'));
 
 export const ChatRoom = ({
   chatId,
@@ -3204,6 +3205,16 @@ const handleCancelAiResponse = () => {
               </div>
             )}
           </div>
+        )}
+
+        {chat?.mode !== 'work' && (
+          <Suspense fallback={null}>
+            <TrueWordsStrip
+              chatId={chatId}
+              character={character}
+              enabled={chat?.mode !== 'work'}
+            />
+          </Suspense>
         )}
 
                <HeartbeatPulse pulseKey={heartbeatPulseKey} />
