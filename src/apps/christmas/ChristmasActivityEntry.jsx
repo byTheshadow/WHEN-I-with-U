@@ -1,13 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Gift, Maximize2, Minimize2, X } from 'lucide-react';
-import ChristmasWorkshop from './ChristmasWorkshop';
+import ChristmasWorkshop from './ChristmasWorkshopV2';
 import { KitchenGarland, KitchenHills, KitchenJar, KitchenLights } from './christmasKitchenDecor';
 import { CHRISTMAS_ADVENT_SRC, CHRISTMAS_ASSET_ROOT, CHRISTMAS_GIFTS, getEventPhase, getGiftState } from './christmasConstants';
 import { claimChristmasGift, ensureChristmasEvent, listChristmasChats } from './christmasService';
 import './christmas.css';
 import './christmas-overrides.css';
 import './christmas-kitchen.css';
+
+const getEntrySummary = (phase, now = new Date()) => {
+  if (phase === 'production') return { countdown: '平安夜制作已开启', status: '今晚一起搭起姜饼屋' };
+  if (phase === 'after-event') return { countdown: '圣诞回忆已保存', status: '可以继续查看你们的小屋' };
+  const days = Math.max(0, 24 - now.getDate());
+  return { countdown: `距离平安夜还有 ${days} 天`, status: '今日纸包按日期解锁' };
+};
 
 export default function ChristmasActivityEntry() {
   const [open, setOpen] = useState(false);
@@ -26,6 +33,21 @@ export default function ChristmasActivityEntry() {
   }, [open]);
 
   useEffect(() => {
+    if (!open || typeof document === 'undefined') return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const previousScrollY = window.scrollY;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+      window.scrollTo(0, previousScrollY);
+    };
+  }, [open]);
+
+  useEffect(() => {
     const refresh = (eventMessage) => {
       if (!selected || !eventMessage.detail) return;
       if (Number(eventMessage.detail.chatId) !== Number(selected.chat.id)) return;
@@ -39,6 +61,7 @@ export default function ChristmasActivityEntry() {
   const close = () => { setStageExpanded(false); setOpen(false); setSelected(null); setEvent(null); setError(''); };
   const phase = getEventPhase();
   if (phase === 'before-start') return null;
+  const entrySummary = getEntrySummary(phase);
   return <>
     <button type="button" className="christmas-entry" onClick={() => setOpen(true)} aria-label="打开和你一起过圣诞活动">
       <span className="christmas-entry__lights" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
@@ -46,6 +69,7 @@ export default function ChristmasActivityEntry() {
         <span className="christmas-entry__kicker">WINTER KITCHEN · 10 DAYS</span>
         <strong>和你一起过圣诞</strong>
         <small>每天打开一扇小门，慢慢把姜饼屋准备好</small>
+        <span className="christmas-entry__meta"><span>{entrySummary.countdown}</span><span>{entrySummary.status}</span></span>
         <span className="christmas-entry__cta">打开倒数日历 <ArrowRight size={15} /></span>
       </span>
       <span className="christmas-entry__scene" aria-hidden="true">
@@ -157,7 +181,7 @@ function ChristmasCalendar({ selected, event, busy, error, stageExpanded, onStag
     : '打开以后，把它放到材料托盘里，好吗？';
   const claimedByDay = new Map(event.collectedGifts.map((item) => [Number(item.day), item]));
   return (
-    <section className="christmas-panel__content christmas-calendar christmas-calendar--kitchen">
+    <section className={`christmas-panel__content christmas-calendar christmas-calendar--kitchen${stageExpanded ? ' christmas-calendar--stage-expanded' : ''}`}>
       <header className="christmas-wk-hero">
         <i className="christmas-wk-stars" aria-hidden="true" />
         <span className="christmas-wk-moon" aria-hidden="true" />
@@ -234,7 +258,7 @@ function ChristmasCalendar({ selected, event, busy, error, stageExpanded, onStag
                 const claimed = claimedByDay.get(gift.day);
                 return (
                   <div key={gift.day} className={`christmas-wk-spot${claimed ? ' is-on' : ''}`}>
-                    {claimed ? <img src={`${CHRISTMAS_ASSET_ROOT}/${claimed.assetPath}`} alt={claimed.name} /> : null}
+                    {claimed ? <img src={`${CHRISTMAS_ASSET_ROOT}/${claimed.decorationAssetPath || claimed.assetPath}`} alt={claimed.decorationName || claimed.name} /> : null}
                   </div>
                 );
               })}

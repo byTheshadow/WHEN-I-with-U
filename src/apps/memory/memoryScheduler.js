@@ -906,7 +906,11 @@ export const runMemoryProcessing = async (
     if (usableMessages.length === 0) {
       await updateMemoryJob(chatId, {
         status: MEMORY_JOB_STATUSES.IDLE,
-        nextRunAt: null
+        nextRunAt: null,
+        lastProcessedMessageId: getHighestMessageId(
+          pendingMessages,
+          job.lastProcessedMessageId
+        )
       });
 
       return {
@@ -1056,6 +1060,12 @@ const scheduleMemoryProcessingOnce = async (chatId) => {
   const usableMessages = getUsableMessages(pendingMessages);
 
   if (usableMessages.length === 0) {
+    await updateMemoryJob(chatId, {
+      lastProcessedMessageId: getHighestMessageId(
+        pendingMessages,
+        job.lastProcessedMessageId
+      )
+    });
     return;
   }
 

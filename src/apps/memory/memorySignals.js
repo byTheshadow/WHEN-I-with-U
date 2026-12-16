@@ -70,6 +70,7 @@ const isUsableMessage = (message) => {
     message &&
     message.type !== 'error' &&
     !message.metadata?.autoReply &&
+    !message.metadata?.christmasWorkshopSummary &&
     content &&
     isSupportedSender(message.sender)
   );

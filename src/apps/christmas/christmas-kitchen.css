@@ -408,6 +408,79 @@
   border-radius: 0;
 }
 
+/* Expanded mode is a focused papercraft view: keep only the scene and its return control. */
+.christmas-modal--stage-expanded {
+  background: #0d1512;
+}
+
+.christmas-modal--stage-expanded .christmas-panel {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  background: #0d1512;
+  box-shadow: none;
+}
+
+.christmas-modal--stage-expanded .christmas-panel__close {
+  display: none;
+}
+
+.christmas-calendar--stage-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #0d1512;
+}
+
+.christmas-calendar--stage-expanded > *:not(.christmas-win) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.christmas-calendar--stage-expanded .christmas-win {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+.christmas-calendar--stage-expanded .christmas-win__rod,
+.christmas-calendar--stage-expanded .christmas-win__cur,
+.christmas-calendar--stage-expanded .christmas-win__sill {
+  display: none;
+}
+
+.christmas-calendar--stage-expanded .christmas-win__frame,
+.christmas-calendar--stage-expanded .christmas-win__pane {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: #0d1512;
+  box-shadow: none;
+}
+
+.christmas-calendar--stage-expanded .christmas-advent-stage.is-expanded {
+  width: 100%;
+  height: 100%;
+}
+
+.christmas-calendar--stage-expanded .christmas-win__fsrow {
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .christmas-modal--stage-expanded .christmas-win__fsrow {
   position: fixed;
   top: max(16px, env(safe-area-inset-top));
@@ -572,4 +645,39 @@
 
 @media (prefers-reduced-motion: reduce) {
   .christmas-wk-bulb { animation: none; }
+}
+
+.christmas-workshop__completion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid #e0c7b8;
+  border-radius: 16px;
+  background: #fff8f0;
+}
+
+.christmas-workshop__completion > div {
+  display: grid;
+  gap: 5px;
+}
+
+.christmas-workshop__completion strong { color: #754b3e; font-size: 14px; }
+.christmas-workshop__completion span { color: #886f63; font-size: 12px; line-height: 1.5; }
+.christmas-workshop__completion img { width: 72px; height: 72px; object-fit: contain; }
+
+.christmas-workshop__materials {
+  display: grid;
+  gap: 4px;
+}
+
+.christmas-workshop__materials strong { color: #754b3e; font-size: 13px; }
+.christmas-workshop__materials span { color: #886f63; font-size: 13px; line-height: 1.6; }
+.christmas-workshop__action { justify-self: start; margin-top: 7px; padding: 8px 12px; border: 1px solid #b66d52; border-radius: 999px; background: #fff8f0; color: #8c4f3f; font-size: 12px; cursor: pointer; }
+.christmas-workshop__action:disabled { opacity: .7; cursor: wait; }
+
+@media (max-width: 600px) {
+  .christmas-workshop__completion { align-items: flex-start; }
 }

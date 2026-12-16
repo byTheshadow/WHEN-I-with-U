@@ -716,6 +716,7 @@ for (const c of cells) {
   gh.group.visible = false;             // folded flat it lies under the door; hidden until its door lifts
   doors.push({ n: c.n, cell: c, hinge: dh, mesh: door, giftHinge: gh, open: false, hover: 0 });
 }
+const doorByNumber = new Map(doors.map((door) => [door.n, door]));
 
 // ---------- the star finial -------------------------------------------------------------------------------------------
 const starPtsBig = starPts(1.5, 0.66, 5).map(([x, y]) => [x, y + 1.6]);
@@ -1007,8 +1008,8 @@ H.onStep((t, dt) => {
 
 // ---------- opening, closing, the count ------------------------------------------------------------------------------
 let opened = 0;
-function setDoor(i, on, delay = 0, notifyParent = true) {
-  const d = doors[i];
+function setDoor(number, on, delay = 0, notifyParent = true) {
+  const d = doorByNumber.get(Number(number));
   if (!d || d.open === on) return;
   d.open = on;
   const pan = THREE.MathUtils.clamp((d.cell.x / PAGE.w) * 1.2, -0.9, 0.9);
@@ -1018,12 +1019,12 @@ function setDoor(i, on, delay = 0, notifyParent = true) {
   d.giftHinge.onStart = () => H.recordFlap({ size: 0.2, up: on, pan, distance: 0.3 });
   d.giftHinge.set(on ? 1 : 0, delay + (on ? 0.34 : 0.0));
   d.mesh.userData.setGlow(on ? 0.18 : 0.42);
-  if (notifyParent && window.parent !== window) window.parent.postMessage({ type: 'christmas-advent-door', door: i + 1, open: on }, '*');
+  if (notifyParent && window.parent !== window) window.parent.postMessage({ type: 'christmas-advent-door', door: d.n, open: on }, '*');
 }
-function toggleDoor(i) {
-  const d = doors[i];
+function toggleDoor(number) {
+  const d = doorByNumber.get(Number(number));
   if (!d) return;
-  setDoor(i, !d.open);
+  setDoor(d.n, !d.open);
   opened = doors.filter((x) => x.open).length;
   if (opened === 10) H.cue(0.9, () => starCard.userData.setGlow(2.6));
   else if (opened < 10) starCard.userData.setGlow(0.55);
@@ -1042,11 +1043,45 @@ function pick(ev) {
   const hit = ray.intersectObjects(doors.map((d) => d.mesh), false)[0];
   return hit ? doors.find((d) => d.mesh === hit.object) : null;
 }
+// The cards are intentionally thin, hinged paper. At a steep angle a direct
+// ray can pass through a visible edge or land in the gap between the card and
+// its frame. Keep the 3D ray as the precise path, then fall back to the
+// projected screen bounds of each visible door so every visible door remains
+// tappable on scaled and narrow viewports.
+function pickProjected(ev) {
+  const rect = canvas.getBoundingClientRect();
+  const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+  const project = (x, y, z) => {
+    const point = new THREE.Vector3(x, y, z).project(H.camera);
+    return { x: (point.x + 1) * 0.5 * rect.width, y: (1 - point.y) * 0.5 * rect.height };
+  };
+  const candidates = [];
+  for (const door of doors) {
+    if (!door.hinge.group.visible || !door.mesh.visible) continue;
+    door.mesh.updateWorldMatrix(true, false);
+    const box = new THREE.Box3().setFromObject(door.mesh);
+    if (!Number.isFinite(box.min.x) || !Number.isFinite(box.max.x)) continue;
+    const corners = [];
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(project(x, y, z));
+    const minX = Math.min(...corners.map((point) => point.x));
+    const maxX = Math.max(...corners.map((point) => point.x));
+    const minY = Math.min(...corners.map((point) => point.y));
+    const maxY = Math.max(...corners.map((point) => point.y));
+    const pad = Math.max(7, Math.min(rect.width, rect.height) * 0.012);
+    if (px < minX - pad || px > maxX + pad || py < minY - pad || py > maxY + pad) continue;
+    const center = project((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, (box.min.z + box.max.z) / 2);
+    const width = Math.max(1, maxX - minX), height = Math.max(1, maxY - minY);
+    const dx = (px - center.x) / width, dy = (py - center.y) / height;
+    candidates.push({ door, distance: dx * dx + dy * dy });
+  }
+  candidates.sort((a, b) => a.distance - b.distance);
+  return candidates[0]?.door || null;
+}
 canvas.addEventListener('pointerdown', (ev) => { downAt = { x: ev.clientX, y: ev.clientY }; });
 canvas.addEventListener('pointerup', (ev) => {
   if (!downAt || Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 8) return;
-  const d = pick(ev);
-  if (d) toggleDoor(d.n - 1);
+  const d = pick(ev) || pickProjected(ev);
+  if (d) toggleDoor(d.n);
 });
 canvas.addEventListener('pointermove', (ev) => {
   const d = pick(ev);
@@ -1065,9 +1100,9 @@ setTimeout(fadeHint, 9000);
 window.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || data.type !== 'christmas-advent-set-door') return;
-  const index = Number(data.door) - 1;
-  if (!Number.isInteger(index) || index < 0 || index >= doors.length) return;
-  setDoor(index, Boolean(data.open), 0, false);
+  const number = Number(data.door);
+  if (!Number.isInteger(number) || number < 1 || number > doors.length) return;
+  setDoor(number, Boolean(data.open), 0, false);
 });
 
 // ---------- start ---------------------------------------------------------------------------------------------------
@@ -1079,14 +1114,14 @@ H.cue(1.35, () => starH.set(1, 0));
 // a deterministic face for captures: ?open=3 opens door 3, ?open=all opens everything
 const QS = new URLSearchParams(location.search);
 window.__demo = {
-  open(n) { toggleDoor(n - 1); },
-  openAll(step = 0.12) { doors.forEach((d, i) => setTimeout(() => toggleDoor(i), i * step * 1000)); },
+  open(n) { toggleDoor(n); },
+  openAll(step = 0.12) { doors.forEach((d, i) => setTimeout(() => toggleDoor(d.n), i * step * 1000)); },
   state() { return doors.map((d) => d.open); },
   count() { return doors.filter((d) => d.open).length; },
   debug() { return doors.map((d) => ({ n: d.n, dp: +d.hinge.p.toFixed(3), gp: +d.giftHinge.p.toFixed(3), grx: +d.giftHinge.pivot.rotation.x.toFixed(3), drx: +d.hinge.pivot.rotation.x.toFixed(3) })); },
   debugBox(n) {
     const b = new THREE.Box3(), r = (o) => { b.setFromObject(o); return [b.min.toArray().map((v) => +v.toFixed(2)), b.max.toArray().map((v) => +v.toFixed(2))]; };
-    const d = doors[n - 1];
+    const d = doorByNumber.get(Number(n));
     return { door: r(d.mesh), gift: r(d.giftHinge.group), at: d.hinge.group.position.toArray().map((v) => +v.toFixed(2)), x: d.cell.x, zFar: +d.cell.zFar.toFixed(2) };
   },
   big() {
@@ -1097,5 +1132,5 @@ window.__demo = {
   ground(sx, sy) { const p = H.groundAt(sx, sy); return p ? [+p.x.toFixed(1), +p.z.toFixed(1)] : null; },
   show(name, v) { let n = 0; H.scene.traverse((o) => { if (o.name === name) { o.visible = v; n++; } }); return n; },
 };
-if (QS.get('open') === 'all') doors.forEach((d, i) => H.cue(0.9 + i * 0.11, () => toggleDoor(i)));
-else if (QS.get('open')) for (const n of QS.get('open').split(',')) H.cue(1.0, () => toggleDoor(Number(n) - 1));
+if (QS.get('open') === 'all') doors.forEach((d, i) => H.cue(0.9 + i * 0.11, () => toggleDoor(d.n)));
+else if (QS.get('open')) for (const n of QS.get('open').split(',')) H.cue(1.0, () => toggleDoor(Number(n)));

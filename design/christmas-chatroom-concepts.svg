@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071a31"/><stop offset="1" stop-color="#183e62"/></linearGradient>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#281b18"/><stop offset="1" stop-color="#6c2b2c"/></linearGradient>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#082c36"/><stop offset=".5" stop-color="#154b5e"/><stop offset="1" stop-color="#09212f"/></linearGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8be9e2" stop-opacity="0"/><stop offset=".5" stop-color="#a6f6e4" stop-opacity=".5"/><stop offset="1" stop-color="#9fd7ff" stop-opacity="0"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".28"/></filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="snow" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="12" cy="18" r="2" fill="#fff" opacity=".6"/><circle cx="54" cy="66" r="3" fill="#fff" opacity=".36"/><circle cx="80" cy="28" r="1.5" fill="#fff" opacity=".8"/></pattern>
+    <style>
+      .label{font-family:Arial,'Microsoft YaHei',sans-serif;fill:#fff}.small{font-size:16px;letter-spacing:2px;opacity:.72}.title{font-size:27px;font-weight:700}.body{font-size:17px}.muted{opacity:.64}.glass{fill:#ffffff;fill-opacity:.09;stroke:#ffffff;stroke-opacity:.16}.line{stroke:#fff;stroke-opacity:.12}.pill{fill:#fff;fill-opacity:.13}.bubble{fill:#c7e8ff;fill-opacity:.18;stroke:#c7e8ff;stroke-opacity:.18}
+    </style>
+  </defs>
+
+  <rect width="1800" height="1120" fill="#101319"/>
+  <text x="72" y="72" class="label title">WHEN I with U · 圣诞 / 雪季聊天界面概念稿</text>
+  <text x="72" y="106" class="label small">三种方向：冰晶玻璃 · 壁炉红绒 · 极光夜雪</text>
+
+  <!-- Concept 1 -->
+  <g transform="translate(60 150)" filter="url(#shadow)">
+    <rect width="540" height="860" rx="28" fill="url(#bg1)"/>
+    <rect width="540" height="860" rx="28" fill="url(#snow)" opacity=".36"/>
+    <path d="M0 165 Q160 105 300 180 T540 120" fill="none" stroke="#bfe7ff" stroke-opacity=".22" stroke-width="16" filter="url(#blur)"/>
+    <rect x="20" y="20" width="500" height="66" rx="18" class="glass"/>
+    <text x="44" y="49" class="label small">WINTER ROOM</text><text x="44" y="72" class="label body">和你一起看雪</text><text x="444" y="61" class="label" font-size="26">✦</text>
+    <rect x="20" y="105" width="142" height="715" rx="20" class="glass"/>
+    <text x="40" y="143" class="label title" font-size="19">对话</text><rect x="36" y="166" width="110" height="46" rx="14" fill="#bfe7ff" fill-opacity=".22"/><text x="50" y="194" class="label body">❄ 新的冬夜</text>
+    <text x="48" y="248" class="label body muted">测试</text><text x="48" y="283" class="label body muted">旅途记录</text><text x="48" y="318" class="label body muted">晚安电台</text><line x1="40" x2="144" y1="352" y2="352" class="line"/><text x="48" y="390" class="label small">空间</text><text x="48" y="426" class="label body muted">角色</text><text x="48" y="461" class="label body muted">名片</text>
+    <rect x="176" y="105" width="344" height="715" rx="20" class="glass"/>
+    <text x="202" y="150" class="label title" font-size="21">新的冬夜</text><text x="202" y="178" class="label small">DEC 24 · 23:18</text><circle cx="475" cy="148" r="16" fill="#bfe7ff" fill-opacity=".3"/><text x="470" y="154" class="label">⋯</text>
+    <path d="M202 224 H494" class="line"/><text x="202" y="263" class="label small">雪落下来的时候，房间会安静一点。</text>
+    <rect x="202" y="292" width="230" height="96" rx="22" class="bubble"/><text x="224" y="327" class="label body">今天也辛苦啦。</text><text x="224" y="356" class="label body">把手伸过来，暖一下。</text>
+    <rect x="284" y="430" width="210" height="72" rx="22" fill="#d9f3ff" fill-opacity=".85"/><text x="305" y="470" fill="#163049" class="body">我在这里，没走远。</text>
+    <rect x="202" y="690" width="290" height="72" rx="24" fill="#081525" fill-opacity=".55" stroke="#c8ecff" stroke-opacity=".25"/><text x="224" y="733" class="label muted">写点什么…</text><text x="452" y="735" class="label" font-size="24">➤</text>
+    <text x="20" y="850" class="label title">01 · 冰晶玻璃</text>
+  </g>
+
+  <!-- Concept 2 -->
+  <g transform="translate(630 150)" filter="url(#shadow)">
+    <rect width="540" height="860" rx="28" fill="url(#bg2)"/>
+    <path d="M0 700 Q130 635 260 710 T540 680 V860 H0Z" fill="#170f0e" opacity=".72"/>
+    <circle cx="450" cy="165" r="110" fill="#ffcf78" opacity=".12" filter="url(#blur)"/>
+    <rect x="20" y="20" width="500" height="66" rx="18" fill="#2a1715" stroke="#e2aa70" stroke-opacity=".32"/>
+    <text x="44" y="49" class="label small" fill="#ffd28d">CHRISTMAS LETTER</text><text x="44" y="72" class="label body">给重要的人</text><text x="450" y="61" class="label" font-size="25" fill="#ffd28d">✦</text>
+    <rect x="20" y="105" width="142" height="715" rx="20" fill="#2b1817" stroke="#e2aa70" stroke-opacity=".25"/>
+    <text x="42" y="145" class="label title" font-size="19">收件箱</text><rect x="36" y="166" width="110" height="46" rx="14" fill="#a83b38"/><text x="50" y="194" class="label body">✉ 今夜来信</text>
+    <text x="48" y="248" class="label body muted">测试</text><text x="48" y="283" class="label body muted">小事簿</text><text x="48" y="318" class="label body muted">旅途明信片</text><line x1="40" x2="144" y1="352" y2="352" class="line"/><text x="48" y="390" class="label small" fill="#ffd28d">收藏</text><text x="48" y="426" class="label body muted">壁炉旁</text><text x="48" y="461" class="label body muted">圣诞树下</text>
+    <rect x="176" y="105" width="344" height="715" rx="20" fill="#321b19" stroke="#e2aa70" stroke-opacity=".25"/>
+    <text x="202" y="150" class="label title" font-size="21">今夜来信</text><text x="202" y="178" class="label small" fill="#ffd28d">DEC 24 · 23:18</text><path d="M202 224 H494" stroke="#e2aa70" stroke-opacity=".24"/>
+    <rect x="202" y="252" width="288" height="168" rx="12" fill="#f4e4c8"/><path d="M224 280 Q350 330 468 280" fill="none" stroke="#a83b38" stroke-width="3"/><text x="228" y="327" fill="#6d2c27" font-size="19" font-family="serif">Merry Christmas</text><text x="228" y="360" fill="#75433a" font-size="16" font-family="serif">谢谢你把这一年，</text><text x="228" y="386" fill="#75433a" font-size="16" font-family="serif">也留了一点给我。</text>
+    <rect x="202" y="464" width="238" height="76" rx="22" fill="#8f302f"/><text x="224" y="507" class="label body">我收到了，保存起来。</text>
+    <rect x="266" y="570" width="224" height="76" rx="22" fill="#f0c67f"/><text x="288" y="613" fill="#54231f" class="body">明年也一起过。</text>
+    <rect x="202" y="690" width="290" height="72" rx="24" fill="#201110" stroke="#e2aa70" stroke-opacity=".35"/><text x="224" y="733" class="label muted">写一封回信…</text><text x="452" y="735" class="label" font-size="24" fill="#ffd28d">➤</text>
+    <text x="20" y="850" class="label title">02 · 壁炉红绒</text>
+  </g>
+
+  <!-- Concept 3 -->
+  <g transform="translate(1200 150)" filter="url(#shadow)">
+    <rect width="540" height="860" rx="28" fill="url(#bg3)"/>
+    <ellipse cx="300" cy="145" rx="260" ry="70" fill="url(#aurora)" filter="url(#blur)"/>
+    <rect width="540" height="860" rx="28" fill="url(#snow)" opacity=".2"/>
+    <rect x="20" y="20" width="500" height="66" rx="18" fill="#0b3540" fill-opacity=".72" stroke="#9fe8de" stroke-opacity=".24"/>
+    <text x="44" y="49" class="label small">AURORA MODE</text><text x="44" y="72" class="label body">极光正在靠近</text><text x="451" y="61" class="label" font-size="24" fill="#a8f1db">✧</text>
+    <rect x="20" y="105" width="142" height="715" rx="20" fill="#092731" fill-opacity=".78" stroke="#9fe8de" stroke-opacity=".2"/>
+    <text x="40" y="143" class="label title" font-size="19">轨道</text><rect x="36" y="166" width="110" height="46" rx="14" fill="#7de4d0" fill-opacity=".22"/><text x="50" y="194" class="label body">◌ 雪夜轨道</text>
+    <text x="48" y="248" class="label body muted">测试</text><text x="48" y="283" class="label body muted">月亮背面</text><text x="48" y="318" class="label body muted">漂浮电台</text><line x1="40" x2="144" y1="352" y2="352" class="line"/><text x="48" y="390" class="label small">信号</text><text x="48" y="426" class="label body muted">今日心绪</text><text x="48" y="461" class="label body muted">陪伴状态</text>
+    <rect x="176" y="105" width="344" height="715" rx="20" fill="#0a2833" fill-opacity=".78" stroke="#9fe8de" stroke-opacity=".2"/>
+    <text x="202" y="150" class="label title" font-size="21">雪夜轨道</text><text x="202" y="178" class="label small">SIGNAL 98% · 23:18</text><circle cx="471" cy="148" r="14" fill="#8de8d4" fill-opacity=".3"/><circle cx="471" cy="148" r="5" fill="#a8f1db"/>
+    <path d="M202 224 H494" class="line"/><text x="202" y="263" class="label small">一场适合慢慢说话的降雪。</text>
+    <rect x="202" y="292" width="252" height="96" rx="22" fill="#7de4d0" fill-opacity=".16" stroke="#7de4d0" stroke-opacity=".2"/><text x="224" y="327" class="label body">你看，窗外的光在动。</text><text x="224" y="356" class="label body">像有人替城市呼吸。</text>
+    <rect x="284" y="430" width="210" height="72" rx="22" fill="#a8d8ff" fill-opacity=".8"/><text x="305" y="470" fill="#123341" class="body">那就一起看一会儿。</text>
+    <rect x="202" y="570" width="288" height="74" rx="18" fill="#0e3b45" stroke="#7de4d0" stroke-opacity=".22"/><text x="222" y="601" class="label small">当前陪伴状态</text><text x="222" y="627" class="label body">安静陪着你 · 在线</text><circle cx="462" cy="611" r="7" fill="#8de8d4"/>
+    <rect x="202" y="690" width="290" height="72" rx="24" fill="#071d25" stroke="#9fe8de" stroke-opacity=".28"/><text x="224" y="733" class="label muted">向极光发送一句话…</text><text x="452" y="735" class="label" font-size="24" fill="#a8f1db">➤</text>
+    <text x="20" y="850" class="label title">03 · 极光夜雪</text>
+  </g>
+</svg>

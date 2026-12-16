@@ -1,0 +1,1137 @@
+@import url("https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500&display=swap");
+
+.christmas-workshop {
+  --n1: #4a4478;
+  --n2: #7a5a86;
+  --n3: #c98a8a;
+  --paper: #fff3e4;
+  --ink: #4a2e22;
+  --ink2: #8a6350;
+  --red: #cf3b50;
+  --mint: #8fd3b6;
+  --glow: #ffc65c;
+  --display: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+  --serif: "Noto Serif SC", "Songti SC", serif;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: visible;
+  padding: 0;
+  background: linear-gradient(180deg, var(--n1), var(--n2) 60%, var(--n3)) fixed;
+  color: var(--ink);
+  font: 400 16px/1.7 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.christmas-workshop__sky,
+.christmas-workshop__moon,
+.christmas-workshop__snow,
+.christmas-workshop__garland {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.christmas-workshop__sky {
+  inset: 0;
+  background:
+    radial-gradient(2px 2px at 8% 12%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 22% 28%, #fffc, transparent),
+    radial-gradient(2px 2px at 36% 9%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 52% 22%, #fffc, transparent),
+    radial-gradient(2px 2px at 64% 7%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 78% 30%, #fffc, transparent),
+    radial-gradient(2px 2px at 91% 16%, #fff, transparent);
+  animation: workshop-twinkle 5s infinite;
+}
+
+.christmas-workshop__moon {
+  top: 54px;
+  right: 7%;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fffbe8, #ffe9ae 70%);
+  box-shadow: 0 0 50px 16px rgba(255, 226, 150, .28);
+}
+
+.christmas-workshop__snow {
+  inset: 0;
+  overflow: hidden;
+}
+
+.christmas-workshop__snow i {
+  position: absolute;
+  top: -8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .78);
+  animation: workshop-snow 12s linear infinite;
+}
+
+.christmas-workshop__snow i:nth-child(1) { left: 8%; animation-duration: 11s; animation-delay: -2s; }
+.christmas-workshop__snow i:nth-child(2) { left: 22%; width: 4px; height: 4px; animation-duration: 14s; animation-delay: -6s; }
+.christmas-workshop__snow i:nth-child(3) { left: 41%; animation-duration: 10s; animation-delay: -1s; }
+.christmas-workshop__snow i:nth-child(4) { left: 63%; width: 5px; height: 5px; animation-duration: 13s; animation-delay: -8s; }
+.christmas-workshop__snow i:nth-child(5) { left: 81%; animation-duration: 9s; animation-delay: -3s; }
+.christmas-workshop__snow i:nth-child(6) { left: 93%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: -5s; }
+
+.christmas-workshop__garland {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 52px;
+}
+
+.christmas-workshop__garland rect { filter: drop-shadow(0 0 5px rgba(255, 200, 100, .9)); }
+.christmas-workshop__garland .ga { animation: workshop-twinkle 1.8s infinite; }
+.christmas-workshop__garland .gb { animation: workshop-twinkle 1.8s .9s infinite; }
+
+.christmas-workshop__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 46px 18px 0;
+}
+
+.christmas-workshop__mast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 10px 22px 8px;
+  border-bottom: 4px solid rgba(255, 243, 228, .55);
+  color: #fff3e4;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.christmas-workshop__mast > span {
+  min-width: 0;
+}
+
+.christmas-workshop__mast > span:last-child {
+  flex: 1 1 8em;
+  min-width: 0;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.christmas-workshop__mast b {
+  font: 900 clamp(1.6rem, 5vw, 2.4rem)/1 var(--serif);
+  letter-spacing: .14em;
+  color: #ffd8c8;
+}
+
+.christmas-workshop__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 16px auto 0;
+  padding: 22px 26px;
+  background: rgba(255, 243, 228, .08);
+  border: 2px dashed rgba(255, 243, 228, .3);
+  border-radius: 34px;
+}
+
+.christmas-workshop__hero h1 {
+  margin: 0;
+  color: #fff3e4;
+  font: 400 clamp(2rem, 6vw, 3.2rem)/1.2 var(--display);
+  letter-spacing: .04em;
+  text-shadow: 0 3px 0 rgba(90, 40, 60, .35);
+}
+
+.christmas-workshop__hero h1::after {
+  content: "";
+  display: block;
+  width: 128px;
+  height: 10px;
+  margin-top: 10px;
+  background: radial-gradient(circle at 5px 5px, #fff3e4 4px, transparent 5px) 0 0 / 16px 10px repeat-x;
+  opacity: .8;
+}
+
+.christmas-workshop__hero p {
+  max-width: 32em;
+  margin: 10px 0 0;
+  color: #f6e2e2;
+  font-size: 14px;
+}
+
+.christmas-workshop__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff3e4;
+  font: 400 13px var(--display);
+  cursor: pointer;
+}
+
+.christmas-workshop__back:hover { color: var(--glow); }
+.christmas-workshop__house-mark {
+  flex: none;
+  width: 120px;
+  padding: 10px;
+  border: 2px solid rgba(255, 243, 228, .25);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 198, 92, .22), rgba(255, 243, 228, .06) 70%);
+}
+
+.christmas-workshop__progress {
+  --e: 50px;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 1040px;
+  width: 100%;
+  margin: 18px auto 0;
+  padding: 10px 22px 8px;
+  background: rgba(255, 243, 228, .1);
+  border: 2px solid rgba(255, 243, 228, .22);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.christmas-workshop__progress::before,
+.christmas-workshop__progress::after {
+  content: "";
+  position: absolute;
+  left: var(--e);
+  top: 28px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.christmas-workshop__progress::before {
+  right: var(--e);
+  background: rgba(255, 243, 228, .22);
+  z-index: 0;
+}
+
+.christmas-workshop__progress::after {
+  width: calc((100% - var(--e) * 2) * var(--p, 0));
+  background: repeating-linear-gradient(-45deg, var(--red) 0 8px, #fff3e4 8px 16px);
+  transition: width .8s cubic-bezier(.34, 1.3, .64, 1);
+  z-index: 0;
+}
+
+.christmas-workshop__progress button {
+  all: unset;
+  box-sizing: border-box;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 56px;
+  color: #f6e2e2;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.christmas-workshop__progress button b {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 3px solid #fff3e4;
+  border-radius: 50%;
+  background: #6a5a8f;
+  color: #fff3e4;
+  font: 400 1.1rem var(--display);
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), background .3s;
+}
+
+.christmas-workshop__progress button.is-active b {
+  background: var(--red);
+  transform: scale(1.18) rotate(-6deg);
+}
+
+.christmas-workshop__progress button.is-done b {
+  background: var(--mint);
+  color: #2d5a49;
+}
+
+.christmas-workshop__progress button.is-done.is-active b {
+  background: var(--red);
+  color: #fff;
+}
+
+.christmas-workshop__progress button:disabled { opacity: .5; cursor: default; }
+.christmas-workshop__progress button:focus-visible b { outline: 3px solid var(--glow); outline-offset: 3px; }
+
+.christmas-workshop__paper-wrap {
+  position: relative;
+  max-width: 1040px;
+  width: 100%;
+  margin: 28px auto 0;
+}
+
+.christmas-workshop__tape {
+  position: absolute;
+  top: -13px;
+  z-index: 2;
+  width: 104px;
+  height: 28px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+}
+
+.christmas-workshop__tape--l {
+  left: 34px;
+  background: repeating-linear-gradient(-45deg, rgba(207, 59, 80, .88) 0 8px, rgba(255, 249, 239, .92) 8px 16px);
+  transform: rotate(-5deg);
+}
+
+.christmas-workshop__tape--r {
+  right: 34px;
+  background: repeating-linear-gradient(-45deg, rgba(111, 214, 166, .9) 0 8px, rgba(255, 249, 239, .92) 8px 16px);
+  transform: rotate(4deg);
+}
+
+.christmas-workshop__paper {
+  position: relative;
+  padding: 30px 28px 24px;
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow: 0 22px 50px rgba(24, 12, 48, .4), 0 0 0 6px rgba(255, 243, 228, .14);
+}
+
+.christmas-workshop__paper::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed rgba(207, 59, 80, .38);
+  border-radius: 23px;
+  pointer-events: none;
+}
+
+.christmas-workshop__step-title {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font: 400 1.8rem/1.3 var(--display);
+}
+
+.christmas-workshop__sn {
+  display: inline-block;
+  margin-right: 12px;
+  padding: 1px 14px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: 500 1rem/1.7 "Noto Sans SC", sans-serif;
+  transform: rotate(-3deg);
+  vertical-align: middle;
+}
+
+.christmas-workshop__hint {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 9px 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: #ffe3d6;
+  color: #7a3b2a;
+  font-weight: 500;
+}
+
+.christmas-workshop__companion {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(100%, 42em);
+  margin: 0 0 12px;
+  padding: 8px 13px 8px 11px;
+  border-left: 4px solid #6a5a8f;
+  border-radius: 4px 16px 16px 4px;
+  background: #f5e6dc;
+  color: #5f4654;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.christmas-workshop__companion b {
+  flex: none;
+  color: #6a5a8f;
+  font: 400 1rem var(--display);
+}
+
+.christmas-workshop__companion button {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid rgba(106, 90, 143, .45);
+  border-radius: 999px;
+  background: #fff9ef;
+  color: #6a5a8f;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.christmas-workshop__companion button:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+.christmas-workshop__note {
+  margin: -2px 0 16px;
+  padding-left: 12px;
+  border-left: 3px solid var(--red);
+  color: var(--ink2);
+  font-size: 13px;
+  max-width: 36em;
+}
+
+.christmas-workshop__memory-review {
+  max-width: 720px;
+  margin: 26px auto 8px;
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid rgba(106, 90, 143, .22);
+  border-radius: 18px;
+  background: #fffaf1;
+  box-shadow: 0 10px 0 rgba(236, 201, 166, .7);
+}
+.christmas-workshop__memory-window {
+  position: relative;
+  height: 165px;
+  margin: -24px -24px 21px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0 0 100px 100px;
+  background: linear-gradient(180deg, #3f4b62 0%, #66697f 56%, #b59a96 100%);
+}
+.christmas-workshop__memory-window img {
+  position: absolute;
+  z-index: 2;
+  right: 8%;
+  bottom: 5px;
+  width: 68%;
+  max-height: 155px;
+  object-fit: contain;
+  object-position: bottom right;
+  filter: drop-shadow(0 10px 9px rgba(47, 50, 67, .24));
+}
+.christmas-workshop__memory-snow {
+  position: absolute;
+  inset: -90px 0 0;
+  z-index: 4;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+.christmas-workshop__memory-snow--far {
+  background-image: radial-gradient(circle at 22px 28px, rgba(255, 255, 255, .9) 1.4px, transparent 2.4px), radial-gradient(circle at 86px 88px, rgba(255, 255, 255, .75) 1.8px, transparent 2.8px);
+  background-size: 150px 140px;
+  opacity: .58;
+  animation: workshop-memory-fall 9s linear infinite;
+}
+.christmas-workshop__memory-snow--near {
+  background-image: radial-gradient(circle at 44px 64px, rgba(255, 255, 255, .9) 1px, transparent 2px), radial-gradient(circle at 78px 18px, rgba(255, 255, 255, .8) 1px, transparent 2px);
+  background-size: 105px 78px;
+  opacity: .44;
+  animation: workshop-memory-fall-near 7s linear infinite;
+}
+.christmas-workshop__memory-kicker {
+  color: var(--red);
+  font: 400 .9rem var(--display);
+  letter-spacing: .08em;
+}
+.christmas-workshop__memory-review h3 {
+  margin: 8px 0 6px;
+  color: var(--ink);
+  font: 400 1.45rem/1.3 var(--display);
+}
+.christmas-workshop__memory-review p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.christmas-workshop__memory-review .christmas-workshop__memory-error {
+  margin: -4px 0 12px;
+  color: var(--red);
+}
+.christmas-workshop__memory-facts {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-block: 1px dashed #cdbfae;
+  text-align: left;
+}
+.christmas-workshop__memory-facts span {
+  display: block;
+  margin-bottom: 5px;
+  color: #7f9187;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+.christmas-workshop__memory-facts p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.christmas-workshop__memory-review textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 13px 14px;
+  border: 1px solid rgba(106, 90, 143, .32);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.75;
+}
+.christmas-workshop__memory-review textarea:focus {
+  outline: 3px solid rgba(106, 90, 143, .16);
+  border-color: #6a5a8f;
+}
+.christmas-workshop__memory-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.christmas-workshop__memory-actions button {
+  padding: 10px 16px;
+  border: 1px solid rgba(106, 90, 143, .35);
+  border-radius: 999px;
+  background: #fff;
+  color: #6a5a8f;
+  font: inherit;
+  cursor: pointer;
+}
+.christmas-workshop__memory-actions button.is-primary {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.christmas-workshop__memory-actions button:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+.christmas-workshop__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.christmas-workshop__studio {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+  border: 3px solid #e4cba6;
+  border-radius: 22px;
+  background: #2b2652;
+}
+
+.christmas-workshop__studio--mix,
+.christmas-workshop__studio--build {
+  background: #fbf0dc;
+}
+
+.christmas-workshop__studio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(180, 140, 100, .2) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(180, 140, 100, .2) 1px, transparent 1px) 0 0 / 24px 24px,
+    #fbf0dc;
+  transition: opacity 1.4s;
+}
+
+.christmas-workshop__studio--decorate::before,
+.christmas-workshop__studio--cocoa::before { opacity: 0; }
+
+.christmas-workshop__studio-head,
+.christmas-workshop__studio-footer { display: none; }
+
+.christmas-workshop__tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.christmas-workshop__tray-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 2px;
+  border: 0;
+}
+
+.christmas-workshop__tray-head strong {
+  display: block;
+  font: 400 1.2rem var(--display);
+  color: var(--ink);
+}
+
+.christmas-workshop__tray-head small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.christmas-workshop__tray-count {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: 400 12px var(--display);
+}
+
+.christmas-workshop__tray-items {
+  display: contents;
+}
+
+.christmas-workshop__tray-empty {
+  grid-column: 1 / -1;
+  padding: 18px 8px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.workshop-drag-item {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px 6px;
+  border: 3px solid #f0d3b4;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 4px 0 #ecc9a6;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), opacity .3s;
+}
+
+.workshop-drag-item:hover { transform: translateY(-4px) rotate(-3deg); }
+.workshop-drag-item:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.workshop-drag-item:active,
+.workshop-drag-item.is-dragging { cursor: grabbing; transform: scale(.98); }
+.workshop-drag-item:disabled { opacity: .4; pointer-events: none; transform: scale(.9); cursor: default; }
+.workshop-drag-item__art {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 52px;
+  background: none;
+}
+.workshop-drag-item__art img { width: 52px; height: 48px; object-fit: contain; }
+.workshop-drag-item__copy { min-width: 0; width: 100%; }
+.workshop-drag-item__copy strong,
+.workshop-drag-item__copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workshop-drag-item__copy strong { font-size: 12px; }
+.workshop-drag-item__copy small { display: none; }
+.workshop-drag-item > svg { display: none; }
+
+.workshop-stage__caption { display: none; }
+
+.workshop-mix-stage,
+.workshop-house-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px 12px 28px;
+  min-height: 250px;
+}
+
+.workshop-bowl-slot {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(320px, 92%);
+  height: auto;
+  min-height: 220px;
+  transform: none;
+  border: 0;
+  background: none;
+}
+
+.workshop-bowl {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+}
+
+.workshop-bowl svg { width: 100%; height: auto; max-height: 250px; }
+.workshop-bowl img { display: none; }
+.workshop-bowl__contents {
+  position: absolute;
+  top: 38%;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(207, 59, 80, .9);
+  color: #fff;
+  font: 400 18px var(--display);
+  box-shadow: 0 3px 0 #a82a3c;
+}
+.workshop-bowl__contents svg { display: none; }
+.workshop-mix-stage__flour,
+.workshop-mix-stage__note { display: none; }
+
+.workshop-drop-slot {
+  display: grid;
+  place-items: center;
+  border: 2px dashed #b08f6e;
+  background: rgba(255, 249, 230, .28);
+  color: #896a4d;
+  text-align: center;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.workshop-drop-slot:hover,
+.workshop-drop-slot.is-active {
+  border-color: var(--red);
+  background: rgba(255, 247, 217, .72);
+  transform: scale(1.025);
+}
+
+.workshop-drop-slot__label { font: 400 16px var(--display); }
+.workshop-drop-slot small { margin-top: 4px; font-size: 10px; }
+
+.workshop-house-frame {
+  position: relative;
+  z-index: 1;
+  width: min(280px, 100%);
+  margin: 0 auto;
+}
+.workshop-house-stage__blueprint { display: none; }
+.workshop-house-stage__base {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: .64;
+  filter: saturate(.8) sepia(.18);
+}
+.workshop-house-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.workshop-house-stage--built-3 .workshop-house-stage__base,
+.workshop-house-stage--decorate .workshop-house-stage__base { opacity: 1; filter: none; }
+.workshop-house-slot { position: absolute; z-index: 3; }
+.workshop-house-slot--front { bottom: 8%; left: 29%; width: 32%; height: 31%; }
+.workshop-house-slot--side { right: 12%; bottom: 14%; width: 27%; height: 37%; }
+.workshop-house-slot--roof { top: 1%; left: 22%; width: 56%; height: 31%; }
+.workshop-house-part {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 249, 239, .28);
+  box-shadow: 0 7px 12px rgba(67, 42, 23, .18);
+}
+.workshop-house-part__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px rgba(67, 42, 23, .2));
+}
+.workshop-house-part__label {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(76, 47, 34, .8);
+  color: #fff2d6;
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.workshop-house-part__label b { font-weight: 500; }
+.workshop-house-part__label small { font-size: 8px; opacity: .8; }
+.workshop-piece {
+  position: absolute;
+  z-index: 4;
+  width: 22%;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%) scale(var(--piece-scale, 1));
+  transform-origin: center center;
+  cursor: default;
+}
+.workshop-piece.is-live { cursor: grab; z-index: 5; }
+.workshop-piece.is-live:active { cursor: grabbing; }
+.workshop-piece.is-selected { z-index: 6; }
+.workshop-piece__tools {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: #fff3e4;
+  box-shadow: 0 3px 0 #ecc9a6;
+  transform: translateX(-50%) scale(calc(1 / var(--piece-scale, 1)));
+  transform-origin: center bottom;
+}
+.workshop-piece__tools button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #cf3b50;
+  color: #fff;
+  font: 700 14px/1 "Noto Sans SC", sans-serif;
+  cursor: pointer;
+}
+.workshop-piece__tools span {
+  min-width: 2.6em;
+  color: #4a2e22;
+  font-size: 10px;
+  text-align: center;
+}
+.workshop-piece__handle {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  z-index: 7;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff3e4;
+  border-radius: 50%;
+  background: #cf3b50;
+  box-shadow: 0 1px 0 #a82a3c;
+  transform: scale(calc(1 / var(--piece-scale, 1)));
+  cursor: nwse-resize;
+}
+.workshop-piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(40, 20, 10, .35));
+  pointer-events: none;
+}
+.workshop-piece--roof { width: 46%; }
+.workshop-piece--roof-icing { width: 52%; }
+.workshop-piece--fairy-lights { width: 44%; }
+.workshop-piece--star-topper { width: 18%; }
+.workshop-piece--chimney { width: 16%; }
+.workshop-piece--window { width: 24%; }
+.workshop-piece--door { width: 20%; }
+.workshop-piece--yard { width: 24%; }
+.workshop-piece--prop { width: 20%; }
+.workshop-piece--craft { width: 16%; }
+.workshop-house-stage__status {
+  position: absolute;
+  right: 10%;
+  bottom: 8px;
+  left: 10%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #896c4f;
+  font-size: 12px;
+}
+.workshop-house-stage--decorate .workshop-house-stage__status { color: #f6e2e2; }
+
+.christmas-workshop__bottom {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.christmas-workshop__bar {
+  flex: 1 1 160px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #f0dcc4;
+}
+
+.christmas-workshop__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px);
+  transition: width .5s cubic-bezier(.34, 1.3, .64, 1);
+}
+
+.christmas-workshop__instruction {
+  min-width: 5.5em;
+  color: var(--ink2);
+  font-size: 13px;
+}
+
+.christmas-workshop__instruction svg { display: none; }
+
+.christmas-workshop__next {
+  all: unset;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 11px 26px;
+  border-radius: 999px;
+  background: var(--red);
+  box-shadow: 0 5px 0 #a82a3c;
+  color: #fff;
+  font: 400 1.15rem var(--display);
+  cursor: pointer;
+  transition: transform .15s;
+}
+
+.christmas-workshop__next:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #a82a3c;
+}
+
+.christmas-workshop__next.rdy { animation: workshop-beat 1.2s infinite; }
+.christmas-workshop__next:disabled {
+  background: #d8c3b0;
+  box-shadow: 0 5px 0 #b9a28d;
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.christmas-workshop__next:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.christmas-workshop__next svg { margin-right: 6px; vertical-align: -3px; }
+
+.christmas-workshop__cocoa {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 12px;
+}
+.christmas-workshop__cocoa .workshop-house-frame { width: min(160px, 100%); }
+.christmas-workshop__cocoa-intro { margin: 0 0 10px; color: #f6e2e2; font-size: 13px; text-align: left; }
+.christmas-workshop__cocoa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.christmas-workshop__cocoa-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 6px;
+  border: 3px solid #f0d3b4;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 0 #ecc9a6;
+  cursor: pointer;
+}
+.christmas-workshop__cocoa-card.is-selected { border-color: var(--red); box-shadow: 0 4px 0 #a82a3c; }
+.christmas-workshop__cocoa-card img { width: 74px; height: 58px; object-fit: contain; }
+.christmas-workshop__cocoa-card span { display: block; margin-top: 3px; font: 400 13px var(--display); }
+
+.christmas-workshop__completion {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 18px;
+  align-items: center;
+  max-width: 1040px;
+  width: 100%;
+  margin: 24px auto 0;
+  padding: 22px 22px 24px;
+  border: 3px solid #f0d3b4;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 0 #ecc9a6;
+  text-align: left;
+}
+.christmas-workshop__completion strong {
+  display: block;
+  color: var(--red);
+  font: 400 2rem/1.3 var(--display);
+}
+.christmas-workshop__completion span { display: block; margin-top: 7px; color: var(--ink2); font-size: 14px; line-height: 1.7; }
+.workshop-house-stage--preview {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+}
+
+.christmas-workshop__hills {
+  position: relative;
+  flex: none;
+  width: calc(100% + 36px);
+  height: 150px;
+  margin: auto -18px 0;
+  overflow: hidden;
+}
+.christmas-workshop__hills svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; }
+.christmas-workshop__hills p {
+  position: absolute;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  margin: 0;
+  color: #6b4a7a;
+  font: 400 1.05rem var(--display);
+  text-align: center;
+}
+
+@keyframes workshop-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes workshop-snow { from { transform: translateY(0); } to { transform: translateY(110vh); } }
+@keyframes workshop-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes workshop-memory-fall { to { transform: translateY(140px); } }
+@keyframes workshop-memory-fall-near { to { transform: translateY(78px); } }
+
+@media (max-width: 760px) {
+  .christmas-workshop__moon,
+  .christmas-workshop__house-mark { display: none; }
+  .christmas-workshop__hero { padding: 20px 16px; }
+  .christmas-workshop__progress { --e: 38px; padding: 10px 12px 8px; }
+  .christmas-workshop__progress button { width: 48px; font-size: 12px; }
+  .christmas-workshop__paper { padding: 24px 14px 18px; }
+  .christmas-workshop__tape { width: 72px; }
+  .christmas-workshop__tape--l { left: 18px; }
+  .christmas-workshop__tape--r { right: 18px; }
+  .christmas-workshop__workspace { grid-template-columns: 1fr; }
+  .christmas-workshop__tray { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .christmas-workshop__cocoa { grid-template-columns: 1fr; }
+  .christmas-workshop__cocoa-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .christmas-workshop__completion { grid-template-columns: 1fr; margin: 18px 0 0; }
+  .christmas-workshop__hills { width: calc(100% + 36px); }
+  .christmas-workshop__memory-review { padding: 18px; }
+  .christmas-workshop__memory-window { margin: -18px -18px 18px; }
+  .christmas-workshop__memory-actions { flex-wrap: wrap; }
+}
+
+.christmas-panel:has(.christmas-workshop) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  max-height: none;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: #4a4478;
+  box-shadow: none;
+}
+
+.christmas-panel:has(.christmas-workshop) .christmas-workshop {
+  flex: 1;
+}
+
+.christmas-panel:has(.christmas-workshop) .christmas-panel__close {
+  z-index: 8;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 243, 228, .32);
+  border-radius: 999px;
+  background: rgba(42, 32, 70, .55);
+  color: #fff3e4;
+}
+
+.christmas-workshop .christmas-workshop__note {
+  display: block;
+}
+
+.christmas-workshop .christmas-workshop__next {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0;
+  padding: 11px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  box-shadow: 0 5px 0 #a82a3c;
+  color: #fff;
+  font: 400 1.15rem var(--display);
+}
+
+.christmas-workshop .christmas-workshop__next:disabled {
+  background: #d8c3b0;
+  box-shadow: 0 5px 0 #b9a28d;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-workshop__sky,
+  .christmas-workshop__garland rect,
+  .christmas-workshop__snow i,
+  .christmas-workshop__next.rdy,
+  .workshop-drag-item,
+  .workshop-drop-slot,
+  .christmas-workshop__progress::after,
+  .christmas-workshop__bar i { animation: none; transition: none; }
+  .christmas-workshop__memory-snow,
+  .christmas-workshop__memory-review { animation: none; }
+}

@@ -30,6 +30,7 @@ import ChatToyMessage from '../toys/ChatToyMessage';
 import HtmlCardMessage from '../htmlCard/HtmlCardMessage';
 import TextGameResultNotice from '../../textgames/TextGameResultNotice';
 import FictionPlaySummaryCard from './cards/FictionPlaySummaryCard';
+import ChristmasWorkshopSummaryCard from './cards/ChristmasWorkshopSummaryCard';
 import ReadingSummaryCard from './cards/Readingsummarycard';
 import ChatParcelArrivedNotice from '../parcel/ChatParcelArrivedNotice';
 import ChatParallelOrbitNotice from './ChatParallelOrbitNotice';
@@ -371,6 +372,10 @@ const MessageRow = ({
 
   if (msg.type === 'fiction_play_summary') {
     return <FictionPlaySummaryCard message={msg} />;
+  }
+
+  if (msg.type === 'text' && msg.metadata?.christmasWorkshopSummary) {
+    return <ChristmasWorkshopSummaryCard message={msg} />;
   }
 
   if (msg.type === 'reading_summary') {

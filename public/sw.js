@@ -1,7 +1,7 @@
 // public/sw.js
 
 // 每次发布一个需要用户更新的版本时，递增此版本号以激活新 SW
-const CACHE_NAME = 'when-i-with-u-v19';
+const CACHE_NAME = 'when-i-with-u-v20';
 
 // 由 Service Worker 的注册 scope 自动确定实际部署路径
 const APP_SCOPE = self.registration.scope;
@@ -93,6 +93,20 @@ self.addEventListener('fetch', (event) => {
 
   // 不接管跨域请求，例如 AI API、第三方图片、CDN 等
    if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  // Vite 开发模块和热更新入口不能走“缓存优先”。
+  // 否则旧的 christmasConstants.js 会被继续返回，新文件里的 named export
+  // 对不上，main.jsx 无法执行，页面会一直停在启动占位层。
+  const isViteDevModule = (
+    requestUrl.pathname.includes('/src/')
+    || requestUrl.pathname.includes('/@vite')
+    || requestUrl.pathname.includes('/@react-refresh')
+    || requestUrl.pathname.includes('/node_modules/.vite')
+    || requestUrl.pathname.includes('/@fs/')
+  );
+  if (isViteDevModule) {
     return;
   }
 

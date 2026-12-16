@@ -34,6 +34,8 @@
 .christmas-entry__kicker { margin-bottom: 9px; color: #eadcc8; font-size: 10px; letter-spacing: .17em; line-height: 1; }
 .christmas-entry strong { color: #fff7e9; font: 700 clamp(24px, 3.3vw, 32px)/1.08 "Songti SC", "Noto Serif SC", STSong, serif; letter-spacing: .08em; text-shadow: 0 3px 14px rgba(35, 40, 60, .35); }
 .christmas-entry small { max-width: 320px; margin-top: 8px; color: #e3dbd3; font-size: 12px; letter-spacing: .04em; line-height: 1.65; }
+.christmas-entry__meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; color: #f0dfc5; font-size: 10px; letter-spacing: .04em; }
+.christmas-entry__meta span { padding: 3px 7px; border: 1px solid rgba(255, 244, 224, .24); border-radius: 999px; background: rgba(27, 34, 58, .24); }
 .christmas-entry__cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; padding: 7px 13px 7px 15px; border-radius: 999px; background: #f4e6cf; color: #4b4350; font-size: 12px; font-weight: 700; letter-spacing: .05em; transition: background .25s ease, gap .25s ease; }
 .christmas-entry:hover .christmas-entry__cta { gap: 8px; background: #fff4df; }
 .christmas-entry__scene { position: absolute; z-index: 1; inset: 0 0 0 auto; width: 53%; overflow: hidden; pointer-events: none; }

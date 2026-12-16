@@ -1,0 +1,146 @@
+.christmas-summary-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 0 14px;
+}
+
+.christmas-summary-card {
+  width: min(100%, 390px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: #f8f3ea;
+  color: #4d4a5c;
+  box-shadow: 0 18px 40px -18px rgba(62, 66, 86, .52);
+  animation: christmas-summary-rise .65s ease both;
+}
+
+.christmas-summary-window {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0 0 112px 112px;
+  background: linear-gradient(180deg, #3f4b62 0%, #66697f 56%, #b59a96 100%);
+}
+
+.christmas-summary-window img {
+  position: absolute;
+  z-index: 2;
+  right: 8%;
+  bottom: 10px;
+  width: 72%;
+  max-height: 190px;
+  object-fit: contain;
+  object-position: bottom right;
+  filter: drop-shadow(0 12px 10px rgba(47, 50, 67, .23));
+}
+
+.christmas-summary-snow {
+  position: absolute;
+  inset: -100px 0 0;
+  z-index: 4;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+.christmas-summary-snow--far {
+  background-image: radial-gradient(circle at 24px 30px, rgba(255, 255, 255, .9) 1.5px, transparent 2.5px), radial-gradient(circle at 90px 94px, rgba(255, 255, 255, .75) 2px, transparent 3px);
+  background-size: 160px 150px;
+  opacity: .58;
+  animation: christmas-summary-fall 9s linear infinite;
+}
+
+.christmas-summary-snow--near {
+  background-image: radial-gradient(circle at 44px 68px, rgba(255, 255, 255, .9) 1px, transparent 2px), radial-gradient(circle at 78px 18px, rgba(255, 255, 255, .8) 1px, transparent 2px);
+  background-size: 110px 82px;
+  opacity: .46;
+  animation: christmas-summary-fall-near 7s linear infinite;
+}
+
+.christmas-summary-body {
+  padding: 20px 22px 17px;
+  text-align: center;
+}
+
+.christmas-summary-en {
+  color: #a58f86;
+  font-size: 10px;
+  letter-spacing: .38em;
+}
+
+.christmas-summary-body h3 {
+  margin: 7px 0 0;
+  color: #4a5068;
+  font: 400 25px/1.3 "Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
+  letter-spacing: .08em;
+}
+
+.christmas-summary-lede {
+  margin: 10px 0 15px;
+  color: #6b6878;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.christmas-summary-section {
+  padding: 12px 0;
+  border-block: 1px dashed #cdbfae;
+  text-align: left;
+}
+
+.christmas-summary-section + .christmas-summary-section {
+  border-top: 0;
+}
+
+.christmas-summary-section span {
+  display: block;
+  margin-bottom: 5px;
+  color: #7f9187;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+
+.christmas-summary-section p {
+  margin: 0;
+  color: #4d4a5c;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.christmas-summary-section--memory p {
+  color: #665d6d;
+}
+
+.christmas-summary-foot {
+  margin: 14px 0 0;
+  color: #8a7580;
+  font-size: 12px;
+  letter-spacing: .1em;
+}
+
+@keyframes christmas-summary-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes christmas-summary-fall {
+  to { transform: translateY(150px); }
+}
+
+@keyframes christmas-summary-fall-near {
+  to { transform: translateY(82px); }
+}
+
+@media (max-width: 480px) {
+  .christmas-summary-card { border-radius: 20px; }
+  .christmas-summary-window { height: 185px; }
+  .christmas-summary-body { padding-inline: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-summary-card,
+  .christmas-summary-snow { animation: none; }
+}

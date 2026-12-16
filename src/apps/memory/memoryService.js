@@ -423,6 +423,7 @@ export const getMemoryRevisions = async (memoryId) => {
 
 export const createMemory = async ({
   chatId,
+  memoryId = '',
   title = '',
   content,
   type = 'fact',
@@ -470,7 +471,7 @@ export const createMemory = async ({
   });
 
   const memory = {
-    memoryId: createStableId('memory'),
+    memoryId: normalizeText(memoryId) || createStableId('memory'),
     chatId,
     title: normalizeText(title),
     content: normalizeText(content),
