@@ -5282,4 +5282,11 @@ db.version(127).stores({
   trueWordsNotices: '++id, chatId, characterId, status, createdAt, [chatId+createdAt]',
 });
 
+// 年终总结（src/apps/messages/yearEndSummary/）：
+// 每个聊天与角色在指定年份只有一份总结草稿；答案分开保存 user、char 与共同状态，
+// 便于 user 提交后锁定 char 阶段，并在 user 后续修改时标记需要重新生成。
+db.version(128).stores({
+  yearEndSummaries: '++id, &[chatId+characterId+year], chatId, characterId, year, status, templateVersion, updatedAt',
+});
+
 export default db;

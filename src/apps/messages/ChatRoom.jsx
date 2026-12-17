@@ -37,6 +37,7 @@ Phone,
   Music2,
   Lock,
   Scissors,
+  NotebookPen,
 } from 'lucide-react';
 
 import {
@@ -281,6 +282,7 @@ const PixelDollWidget = lazy(() => import('../pixelDoll/PixelDollWidget'));
 // 角色的玩偶阿贝贝，同样只有用户点开 🐾 更多入口里的入口才懒加载
 const AbebePage = lazy(() => import('./abebe/AbebePage'));
 const TrueWordsStrip = lazy(() => import('./trueWords/TrueWordsStrip'));
+const YearEndSummaryPage = lazy(() => import('./yearEndSummary/YearEndSummaryPage'));
 
 export const ChatRoom = ({
   chatId,
@@ -405,6 +407,7 @@ const [showCompanionPage, setShowCompanionPage] = useState(false);
   const [showHarp, setShowHarp] = useState(false);
   const [showPixelCloset, setShowPixelCloset] = useState(false);
   const [showAbebe, setShowAbebe] = useState(false);
+  const [showYearEndSummary, setShowYearEndSummary] = useState(false);
   // 挂件要不要出现：只读 pixelDollProfiles.widgetEnabled 这一个字段（见下面
   // 的 useEffect），不 import pixelDoll 文件夹，所以这个聊天没开通衣橱时
   // 完全没有额外开销。
@@ -1469,6 +1472,7 @@ void openChatAndMarkMessagesAsRead();
   showHarp,
   showPixelCloset,
   showAbebe,
+  showYearEndSummary,
   activeOfflineSessionId,
 ]);
 
@@ -1507,6 +1511,7 @@ void openChatAndMarkMessagesAsRead();
     showHarp,
     showPixelCloset,
     showAbebe,
+    showYearEndSummary,
     activeOfflineSessionId,
   ]);
 
@@ -2448,6 +2453,21 @@ const handleCancelAiResponse = () => {
     );
   }
 
+  if (showYearEndSummary) {
+    return (
+      <Suspense fallback={null}>
+        <YearEndSummaryPage
+          chatId={chatId}
+          character={character}
+          onBack={() => {
+            hasScrolledToLatestRef.current = false;
+            setShowYearEndSummary(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
 
 
   return (
@@ -2800,6 +2820,20 @@ const handleCancelAiResponse = () => {
                         <Scissors className="h-4 w-4" />
                         <span>阿贝贝</span>
                       </button>
+                      {((new Date().getFullYear() === 2026 && new Date().getMonth() === 11)
+                        || (new Date().getFullYear() === 2027 && new Date().getMonth() === 0)) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowTopMenu(false);
+                            setShowYearEndSummary(true);
+                          }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
+                        >
+                          <NotebookPen className="h-4 w-4" />
+                          <span>年终总结</span>
+                        </button>
+                      )}
                     </div>
                   </>
                 )}
