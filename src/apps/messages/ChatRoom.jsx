@@ -2187,6 +2187,17 @@ const handleCancelAiResponse = () => {
     }
   };
 
+  const handleChangeAppearance = async (value) => {
+    const nextValue = value || 'default';
+    setChat((previous) => ({ ...previous, appearancePreset: nextValue }));
+    try {
+      await db.chats.update(chatId, { appearancePreset: nextValue });
+    } catch (error) {
+      console.error('Failed to persist chat appearance preference.', error);
+      await loadChatData();
+    }
+  };
+
   const handleToggleHeartbeatEffect = async (value) => {
     setChat((previous) => ({
       ...previous,
@@ -2441,7 +2452,7 @@ const handleCancelAiResponse = () => {
 
   return (
     <div
-        className={`chat-room-container fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden text-left text-xs animate-fade-in-up ${
+        className={`chat-room-container chat-appearance-${chat?.appearancePreset || 'default'} fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden text-left text-xs animate-fade-in-up ${
         chat?.winterThemeEnabled ? `winter-chat-theme${winterIsNight ? ' winter-chat-night' : ''}` : ''
       }`}
       style={{
@@ -3596,6 +3607,7 @@ if (type === 'interaction_coupon') {
           onTogglePinTopToolbar={handleTogglePinTopToolbar}
           onToggleHeartbeatEffect={handleToggleHeartbeatEffect}
           onToggleWinterTheme={handleToggleWinterTheme}
+          onChangeAppearance={handleChangeAppearance}
           onOpenBubbleCustomizer={() => setShowBubbleCustomizer(true)}
           onClearHistory={handleClearHistory}
           onDeletedChat={onBack}

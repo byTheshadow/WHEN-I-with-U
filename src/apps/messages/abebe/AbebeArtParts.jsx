@@ -59,7 +59,13 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { FABRICS } from './abebeConstants';
+import { FABRICS, getAbebePlushAsset } from './abebeConstants';
+
+export const AbebePlushAsset = ({ kind = 'hedgehog', fabric = 'coral', assetId = '', alt = '手作毛绒玩偶' }) => {
+  const src = assetId || getAbebePlushAsset(kind, fabric);
+  if (!src) return null;
+  return <img className="abebe-plush-asset" src={src} alt={alt} loading="eager" decoding="async" />;
+};
 
 const ICON_MAP = {
   AlarmClock,

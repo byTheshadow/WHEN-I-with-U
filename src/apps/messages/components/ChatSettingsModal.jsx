@@ -78,6 +78,7 @@ export const ChatSettingsModal = ({
   onTogglePinTopToolbar,
   onToggleHeartbeatEffect,
   onToggleWinterTheme,
+  onChangeAppearance,
   onOpenWorkAssistantSettings,
   fontStatus,
 }) => {
@@ -1762,6 +1763,39 @@ const handleToggleLocation = async () => {
         </div>
         <div data-settings-group="appearance">
         <div data-settings-anchor="appearance" className="scroll-mt-3" aria-hidden="true" />
+
+        <div className="chat-appearance-shop" aria-label="聊天窗外观切换">
+          <div className="chat-appearance-shop-sign">
+            <p>当前聊天窗的布置</p>
+            <h3>棉花云玩偶铺</h3>
+            <span>每一种外观，都给这段对话留一盏小灯</span>
+          </div>
+          <div className="chat-appearance-swatches">
+            {[
+              { id: 'cotton-cloud', label: '棉花云', note: '粉彩橱窗与木质展台' },
+              { id: 'default', label: '雾白', note: '安静的默认阅读感' },
+              { id: 'night-studio', label: '夜绒工作室', note: '深色背景与柔和高光' },
+            ].map((preset) => {
+              const active = (chat?.appearancePreset || 'default') === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`chat-appearance-swatch ${active ? 'is-active' : ''} chat-appearance-swatch-${preset.id}`}
+                  onClick={() => onChangeAppearance?.(preset.id)}
+                  aria-pressed={active}
+                >
+                  <span className="chat-appearance-swatch-preview" />
+                  <span className="chat-appearance-swatch-copy">
+                    <b>{preset.label}</b>
+                    <small>{preset.note}</small>
+                  </span>
+                  {active && <Check className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="space-y-2.5 rounded-2xl border p-3" style={{
           background: 'linear-gradient(135deg, color-mix(in srgb, #dfe8f1 50%, var(--control-soft-bg)), var(--control-soft-bg))',

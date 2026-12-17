@@ -1288,6 +1288,12 @@
   height: 100%;
   object-fit: cover;
 }
+.abebe-root .photo-layer .abebe-plush-asset {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
 
 .abebe-root .photo-layer.developing {
   animation: abebePolaroidDevelop 2.1s ease-out both;

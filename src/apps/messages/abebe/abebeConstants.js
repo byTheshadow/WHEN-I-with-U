@@ -92,6 +92,16 @@ export const PHOTO_SET = [
   { scene: 'blanket', acc: 'paperhat', label: '暖毯上的小纸帽' },
 ];
 
+const PLUSH_ASSET_VARIANTS = {
+  hedgehog: { coral: 'berry', mint: 'sage', peach: 'honey', lilac: 'powder-blue' },
+  cat: { coral: 'cocoa-rose', mint: 'sage', peach: 'oatmeal', lilac: 'powder-blue' },
+};
+
+export const getAbebePlushAsset = (kind = 'hedgehog', fabric = 'coral') => {
+  const variant = PLUSH_ASSET_VARIANTS[kind]?.[fabric];
+  return variant ? `/abebe-assets/abebe-${kind}-${variant}-variant.png` : '';
+};
+
 export const LEVEL_TITLES = {
   1: '初次相识',
   2: '渐渐熟悉',

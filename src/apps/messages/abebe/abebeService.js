@@ -3,7 +3,6 @@
 // 角色的玩偶阿贝贝 —— 数据库读写、聊天自然成长羁绊度计算、独处小票日志管理与 7 天过期清理。
 // 遵循项目规范：纯数据与业务状态层，不引入 aiService.js，零 Emoji。
 
-import Dexie from 'dexie';
 import db from '../../../db';
 import {
   BOND_LEVEL_THRESHOLDS,
@@ -51,28 +50,25 @@ export const calculateAbebeBondStatus = async (chatId, doll = null) => {
   if (!chatId) return safeDefault;
 
   try {
-    const [messageCount, firstMessage] = await Promise.all([
+    const [messageCount] = await Promise.all([
       db.messages.where('chatId').equals(chatId).count(),
-      db.messages
-        .where('[chatId+timestamp]')
-        .between([chatId, Dexie.minKey], [chatId, Dexie.maxKey])
-        .first(),
     ]);
 
-    const earliestTimeCandidates = [];
+    // 伴生天数属于这只玩偶的生命周期，不能被聊天窗更早的历史消息污染。
+    const birthTimeCandidates = [];
     if (doll?.createdAt) {
       const t = new Date(doll.createdAt).getTime();
-      if (Number.isFinite(t)) earliestTimeCandidates.push(t);
+      if (Number.isFinite(t)) birthTimeCandidates.push(t);
     }
-    if (firstMessage?.timestamp) {
-      const t = new Date(firstMessage.timestamp).getTime();
-      if (Number.isFinite(t)) earliestTimeCandidates.push(t);
+    if (doll?.bornDate && birthTimeCandidates.length === 0) {
+      const t = new Date(String(doll.bornDate).replace(/\./g, '-')).getTime();
+      if (Number.isFinite(t)) birthTimeCandidates.push(t);
     }
 
-    const earliestMs = earliestTimeCandidates.length > 0
-      ? Math.min(...earliestTimeCandidates)
+    const birthMs = birthTimeCandidates.length > 0
+      ? birthTimeCandidates[0]
       : Date.now();
-    const companionDays = Math.max(1, Math.floor((Date.now() - earliestMs) / DAY_MS) + 1);
+    const companionDays = Math.max(1, Math.floor((Date.now() - birthMs) / DAY_MS) + 1);
 
     // 综合羁绊积分：每条消息 +1 分，每相伴一天 +12 分
     const score = messageCount + (companionDays - 1) * 12;

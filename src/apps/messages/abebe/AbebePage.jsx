@@ -19,6 +19,7 @@ import {
 import AbebeAwayLogDrawer from './AbebeAwayLogDrawer';
 import { PAT_LINES, PHOTO_SET } from './abebeConstants';
 import { NIGHT_PAT_LINES, computeAbebeLivingState } from './abebeLivingState';
+import AbebeWardrobePage from './AbebeWardrobePage';
 import {
   isAbebeSoundMuted,
   playAbebePatSound,
@@ -55,6 +56,7 @@ const AbebePage = ({ chatId, character, onBack }) => {
   const [flipped, setFlipped] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showWardrobe, setShowWardrobe] = useState(false);
   const [showRebirthModal, setShowRebirthModal] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [cardKey, setCardKey] = useState(0);
@@ -261,6 +263,22 @@ const AbebePage = ({ chatId, character, onBack }) => {
     }
   };
 
+  const handleOpenWardrobe = () => {
+    setMenuOpen(false);
+    setShowWardrobe(true);
+  };
+
+  const handleSelectAppearance = async (appearance) => {
+    if (!appearance || !doll) return;
+    const updated = await updateAbebeDollFields(chatId, { appearanceAssetId: appearance.asset });
+    if (updated && mountedRef.current) {
+      setDoll(updated);
+      setShowWardrobe(false);
+      setCardKey((key) => key + 1);
+      notify(`已换上${appearance.label}`, 'Sparkles');
+    }
+  };
+
   // 打开独处记录小票机抽屉并自动标记已读
   const handleOpenDiaryDrawer = () => {
     setDrawerOpen(true);
@@ -314,6 +332,17 @@ const AbebePage = ({ chatId, character, onBack }) => {
   const currentLevel = bondStatus.effectiveLevel || 1;
   // 相伴天数是由 createdAt / 首条消息实时计算出的派生状态，不从旧档案字段读取。
   const companionDays = Math.max(1, Number(bondStatus.companionDays) || 1);
+
+  if (showWardrobe && isBorn) {
+    return (
+      <AbebeWardrobePage
+        characterName={characterName}
+        doll={doll}
+        onBack={() => setShowWardrobe(false)}
+        onSelect={handleSelectAppearance}
+      />
+    );
+  }
 
   return (
     <div className={`abebe-root ${leaving ? 'leaving' : ''}`}>
@@ -402,6 +431,16 @@ const AbebePage = ({ chatId, character, onBack }) => {
                 <span className="grow">
                   <b>{isRerollingProfile ? '正在重写档案…' : '重 roll 手账与设定'}</b>
                   <small>仅让 TA 重写档案文字，已锁定模式与小票均保留</small>
+                </span>
+              </button>
+            )}
+
+            {isBorn && (
+              <button type="button" className="pop-item" onClick={handleOpenWardrobe}>
+                <span className="pop-ico"><AbebeIcon n="Sparkles" size={15} /></span>
+                <span className="grow">
+                  <b>换一只外观</b>
+                  <small>去棉花云玩偶铺挑选昨天做好的成品图</small>
                 </span>
               </button>
             )}

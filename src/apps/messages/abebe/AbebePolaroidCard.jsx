@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 import {
   AbebeBtn,
   AbebeIcon,
+  AbebePlushAsset,
   AbebePlushArt,
   AbebeWaxSealArt,
   buzz,
@@ -575,10 +576,10 @@ export const BirthCeremony = ({ characterName, onRequestBirth, onCompleteReveal,
           <i className="washi-tape" style={{ left: '16px', top: '-9px' }} />
           <div className="photo-window" style={{ aspectRatio: '1/1' }}>
             <div className="photo-layer developing">
-              <AbebePlushArt
+              <AbebePlushAsset
                 kind={bornDoll?.kind || 'hedgehog'}
                 fabric={selectedFabric}
-                scene="blanket"
+                alt={`${dollName}的成品图`}
               />
             </div>
             <div className="photo-milk-veil" />
@@ -804,13 +805,7 @@ export const AbebePolaroidCard = ({
                     {customPhotoUrl ? (
                       <img src={customPhotoUrl} alt={`${dollName}的照片`} />
                     ) : (
-                      <AbebePlushArt
-                        kind={kind}
-                        fabric={fabric}
-                        scene={currentScene.scene}
-                        acc={currentScene.acc}
-                        livingState={livingState}
-                      />
+                      <AbebePlushAsset kind={kind} fabric={fabric} assetId={doll?.appearanceAssetId} alt={`${dollName}的成品图`} />
                     )}
                   </div>
                 </div>

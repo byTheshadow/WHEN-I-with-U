@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>阿贝贝外观衣橱预览</title>
+  <link rel="stylesheet" href="/src/apps/messages/abebe/abebeWardrobe.css" />
+  <style>
+    body { margin: 0; min-height: 100vh; }
+    .preview-note { position: fixed; right: 14px; bottom: 12px; z-index: 80; padding: 7px 10px; border-radius: 99px; background: rgba(104,72,74,.78); color: #fff; font: 11px/1.4 sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="abebe-wardrobe-root">
+    <header class="abebe-wardrobe-header">
+      <button type="button" class="abebe-wardrobe-back" onclick="history.back()" aria-label="返回">返回</button>
+      <div><span class="abebe-wardrobe-kicker">预览角色 · 阿贝贝</span><h1>棉花云玩偶铺</h1></div>
+      <div class="abebe-wardrobe-header-mark">店</div>
+    </header>
+    <main class="abebe-wardrobe-scroll">
+      <section class="abebe-wardrobe-sign">
+        <div class="abebe-wardrobe-awning" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="abebe-wardrobe-eyebrow">今日橱窗 · 可随时换装</p>
+        <h2>挑一只现在想陪着你的它</h2>
+        <p>换的是外观，不会重置伴生天数、档案或独处记录。</p>
+        <div class="abebe-wardrobe-current"><span>当前外观</span><b id="currentName">莓果刺猬</b></div>
+      </section>
+      <div class="abebe-wardrobe-toolbar">
+        <div class="abebe-wardrobe-search"><span>搜索</span><input id="search" placeholder="搜一搜颜色或名字" aria-label="搜索玩偶外观" /></div>
+        <div class="abebe-wardrobe-filters" role="tablist" aria-label="玩偶类型">
+          <button class="is-active" data-filter="all">全部</button><button data-filter="hedgehog">刺猬</button><button data-filter="cat">猫咪</button><button data-filter="bear">小熊</button><button data-filter="bunny">小兔</button>
+        </div>
+      </div>
+      <section class="abebe-wardrobe-window" aria-label="阿贝贝外观列表">
+        <div class="abebe-wardrobe-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="abebe-wardrobe-grid" id="grid"></div>
+        <div class="abebe-wardrobe-floor" aria-hidden="true"></div>
+      </section>
+    </main>
+  </div>
+  <div class="preview-note">本地预览 · 点击卡片试换外观</div>
+  <script>
+    const dolls = [
+      ['莓果刺猬','围着暖红围巾的软刺小客人','hedgehog','/abebe-assets/abebe-hedgehog-berry-variant.png','#d9878e'],
+      ['鼠尾草刺猬','清清爽爽的薄荷布料','hedgehog','/abebe-assets/abebe-hedgehog-sage-variant.png','#8fb9a1'],
+      ['蜂蜜刺猬','像刚晒过太阳的小点心','hedgehog','/abebe-assets/abebe-hedgehog-honey-variant.png','#d9aa68'],
+      ['云蓝刺猬','安静地靠在窗边','hedgehog','/abebe-assets/abebe-hedgehog-powder-blue-variant.png','#9bb9d0'],
+      ['可可玫瑰猫','带着一点玫瑰色的撒娇','cat','/abebe-assets/abebe-cat-cocoa-rose-variant.png','#bb817d'],
+      ['鼠尾草猫','尾巴轻轻扫过窗台','cat','/abebe-assets/abebe-cat-sage-variant.png','#8dad9a'],
+      ['燕麦猫','适合放在枕头边的颜色','cat','/abebe-assets/abebe-cat-oatmeal-variant.png','#c9aa8a'],
+      ['云蓝猫','把夜晚缝成一小块柔光','cat','/abebe-assets/abebe-cat-powder-blue-variant.png','#9cb8d0'],
+      ['薄荷围巾熊','抱起来很稳的暖绒款','bear','/abebe-assets/abebe-bear-mint-scarf.png','#9ebfae'],
+      ['腮红小兔','耳朵会把心事藏起来','bunny','/abebe-assets/abebe-bunny-blush.png','#e6a5aa'],
+      ['奶油小熊','玩偶铺的常驻款','bear','/abebe-assets/abebe-default-bear-plush.png','#d7b08c'],
+      ['软绵小兔','轻轻一碰就会靠过来','bunny','/abebe-assets/abebe-default-bunny-plush.png','#c9b8dc']
+    ];
+    let activeFilter = 'all'; let query = ''; let selected = 0;
+    const grid = document.querySelector('#grid');
+    function render() {
+      grid.innerHTML = '';
+      dolls.forEach((doll, index) => {
+        if (activeFilter !== 'all' && doll[2] !== activeFilter) return;
+        if (query && !(doll[0] + doll[1]).includes(query)) return;
+        const card = document.createElement('button'); card.type = 'button'; card.className = `abebe-doll-card ${index === selected ? 'is-selected' : ''}`;
+        card.innerHTML = `<span class="abebe-doll-photo" style="--doll-tone:${doll[4]}"><img src="${doll[3]}" alt="${doll[0]}">${index === selected ? '<span class="abebe-doll-selected">已选</span>' : ''}</span><span class="abebe-doll-copy"><b>${doll[0]}</b><small>${doll[1]}</small></span>`;
+        card.onclick = () => { selected = index; document.querySelector('#currentName').textContent = doll[0]; render(); };
+        grid.appendChild(card);
+      });
+    }
+    document.querySelectorAll('[data-filter]').forEach((button) => button.onclick = () => { activeFilter = button.dataset.filter; document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('is-active', item === button)); render(); });
+    document.querySelector('#search').oninput = (event) => { query = event.target.value.trim(); render(); };
+    render();
+  </script>
+</body>
+</html>
