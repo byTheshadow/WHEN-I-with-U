@@ -28,6 +28,10 @@ import {
   NOVELAI_SIZE_PRESETS,
   NOVELAI_UC_PRESETS,
   THIRD_PARTY_SIZE_SUGGESTIONS,
+  THIRD_PARTY_RESPONSE_FORMAT_AUTO,
+  THIRD_PARTY_RESPONSE_FORMAT_B64,
+  THIRD_PARTY_RESPONSE_FORMAT_NONE,
+  THIRD_PARTY_RESPONSE_FORMAT_URL,
   clampNovelAiParams,
   snapTo64,
   toSafeExternalUrl,
@@ -141,6 +145,18 @@ const ImageStudioSettingsPanel = () => {
 
   const nai = config.novelai;
   const third = config.thirdParty;
+  const extraBodyJsonError = (() => {
+    const text = String(third.extraBodyJson || '').trim();
+    if (!text) return '';
+    try {
+      const parsed = JSON.parse(text);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? ''
+        : '额外请求字段必须是 JSON 对象。';
+    } catch {
+      return '额外请求字段不是有效的 JSON。';
+    }
+  })();
   const thirdBalanceLink = toSafeExternalUrl(third.balanceUrl);
   const isKnownModel = NOVELAI_MODELS.some((item) => item.value === nai.model);
   const showCustomModelInput = customModel || !isKnownModel;
@@ -212,6 +228,15 @@ const ImageStudioSettingsPanel = () => {
           />
         </Field>
 
+        <Field label="生成路径" hint="相对于 Base URL 的路径。常见值是 /images/generations。">
+          <TextInput
+            value={third.endpointPath}
+            onChange={setThird('endpointPath')}
+            onBlur={persist}
+            placeholder="/images/generations"
+          />
+        </Field>
+
         <Field label="API Key">
           <TextInput
             type="password"
@@ -221,6 +246,25 @@ const ImageStudioSettingsPanel = () => {
             placeholder="sk-..."
           />
         </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="鉴权请求头" hint="默认是 Authorization，也可以填 X-API-Key 等。">
+            <TextInput
+              value={third.authHeader}
+              onChange={setThird('authHeader')}
+              onBlur={persist}
+              placeholder="Authorization"
+            />
+          </Field>
+          <Field label="鉴权前缀" hint="Bearer 会自动拼在 API Key 前面；不需要前缀时留空。">
+            <TextInput
+              value={third.authPrefix}
+              onChange={setThird('authPrefix')}
+              onBlur={persist}
+              placeholder="Bearer"
+            />
+          </Field>
+        </div>
 
         <Field label="模型">
           <TextInput
@@ -268,6 +312,78 @@ const ImageStudioSettingsPanel = () => {
             ))}
           </datalist>
         </Field>
+
+        <Field label="风格参数（可选）" hint="服务商支持 style 时填写；不支持时留空。">
+          <TextInput
+            value={third.style}
+            onChange={setThird('style')}
+            onBlur={persist}
+            placeholder="例如 vivid"
+          />
+        </Field>
+
+        <Field
+          label="额外请求字段（可选）"
+          hint='填写 JSON 对象，例如 {"quality":"high"}；prompt、model、size 等核心字段会由生图室统一接管。'
+        >
+          <TextArea
+            value={third.extraBodyJson}
+            onChange={setThird('extraBodyJson')}
+            onBlur={persist}
+            placeholder={'{"quality":"high"}'}
+            rows={3}
+          />
+          {extraBodyJsonError ? (
+            <span className="mt-1 block text-[11px] leading-relaxed text-rose-500">
+              {extraBodyJsonError} 保存后请求时会忽略这段内容。
+            </span>
+          ) : null}
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="参考图字段名" hint="默认 image；有些服务商使用 images。">
+            <TextInput
+              value={third.referenceImageField}
+              onChange={setThird('referenceImageField')}
+              onBlur={persist}
+              placeholder="image"
+            />
+          </Field>
+          <Field label="参考图发送方式" hint="自动：单张发字符串，多张发数组。">
+            <SelectInput
+              value={third.referenceImageMode}
+              onChange={withSave(setThird('referenceImageMode'))}
+              options={[
+                { value: 'auto', label: '自动' },
+                { value: 'single', label: '始终单个值' },
+                { value: 'array', label: '始终数组' },
+              ]}
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="请求返回格式" hint="自动会优先请求 b64_json；不兼容的服务可选 URL 或不发送。">
+            <SelectInput
+              value={third.responseFormat}
+              onChange={withSave(setThird('responseFormat'))}
+              options={[
+                { value: THIRD_PARTY_RESPONSE_FORMAT_AUTO, label: '自动（优先 Base64）' },
+                { value: THIRD_PARTY_RESPONSE_FORMAT_B64, label: 'Base64' },
+                { value: THIRD_PARTY_RESPONSE_FORMAT_URL, label: 'URL' },
+                { value: THIRD_PARTY_RESPONSE_FORMAT_NONE, label: '不发送此参数' },
+              ]}
+            />
+          </Field>
+          <Field label="图片结果路径" hint="默认读取 data.0；例如 images.0、output.0。">
+            <TextInput
+              value={third.responseDataPath}
+              onChange={setThird('responseDataPath')}
+              onBlur={persist}
+              placeholder="data.0"
+            />
+          </Field>
+        </div>
       </SectionCard>
 
       <SectionCard

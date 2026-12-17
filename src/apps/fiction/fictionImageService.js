@@ -35,12 +35,12 @@ import { getImageGenConfig } from '../imagestudio/imageGenConfigService';
 import {
   ImageGenError,
   requestNovelAiImage,
-  requestThirdPartyImage,
 } from '../imagestudio/imageGenAdapters';
 import { readSizeAndMakeThumbnail } from '../imagestudio/imageGenMedia';
 import { buildGenerationPrompts, generateSeed, getMissingConfigItems } from '../imagestudio/imageGenRequest';
 import { BACKEND_NOVELAI } from '../imagestudio/imageGenRules';
 import { loadPromptSources } from '../imagestudio/imageGenRunner';
+import { getImageGenProvider } from '../imagestudio/providers/imageGenProviderRegistry';
 import { FICTION_IMAGE_MODES, getSave } from './fictionService';
 import { normalizeFictionImagePolicy, resolveFictionNovelAiParams } from './fictionImagePolicy';
 
@@ -173,7 +173,7 @@ const requestOnce = async (description, imagePolicy) => {
     };
   }
 
-  const result = await requestThirdPartyImage({ config, positive });
+  const result = await getImageGenProvider(config.providerId).generate({ config, positive });
 
   return {
     blob: result.blob,

@@ -5,11 +5,13 @@
 // 所以翻画廊不会把一大堆原图读进内存。
 
 import db from '../../db';
-import { ImageGenError, requestNovelAiImage, requestThirdPartyImage } from './imageGenAdapters';
+import { ImageGenError, requestNovelAiImage } from './imageGenAdapters';
 import { readSizeAndMakeThumbnail } from './imageGenMedia';
 import { generateSeed, getMissingConfigItems } from './imageGenRequest';
 import { BACKEND_NOVELAI, clampNovelAiParams } from './imageGenRules';
 import { getGenerationOriginal, saveGeneration } from './imageGenerationService';
+import { getImageGenProvider } from './providers/imageGenProviderRegistry';
+import { PROVIDER_OPENAI_IMAGES } from './providers/imageGenProviderIds';
 
 export const GALLERY_PAGE_SIZE = 24;
 
@@ -175,15 +177,22 @@ export const rerollGeneration = async ({ record, config }) => {
       model: record.model || config.thirdParty.model,
       size: savedParams.size || config.thirdParty.size,
     };
+    const providerId = record.providerId || config.providerId || PROVIDER_OPENAI_IMAGES;
+    const referenceImages = Array.isArray(record.referenceImages)
+      ? [...record.referenceImages]
+      : [];
 
-    result = await requestThirdPartyImage({
+    result = await getImageGenProvider(providerId).generate({
       config: { ...config, thirdParty },
       positive: record.prompt,
+      referenceImages,
     });
 
     meta = {
       backend: record.backend,
+      providerId,
       model: thirdParty.model,
+      referenceImages,
       params: { size: thirdParty.size },
     };
   }

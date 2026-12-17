@@ -164,6 +164,7 @@ const TripHomeApp = lazyWithRetry(() => import('./apps/tripHome/TripApp'), 'Trip
 const FlightChessApp = lazyWithRetry(() => import('./apps/flightchess/FlightChessApp'), 'FlightChessApp');
 const FootprintMapApp = lazyWithRetry(() => import('./apps/footprintMap/FootprintMapApp'), 'FootprintMapApp');
 const FictionApp = lazyWithRetry(() => import('./apps/fiction/FictionApp'), 'FictionApp');
+const CharacterChristmasTreeApp = lazyWithRetry(() => import('./apps/character-tree/CharacterTreePage'), 'CharacterChristmasTreeApp');
 
 // 只是"这个模块的代码正在下载"那零点几秒到一两秒（视网络而定）的占位，
 // 不是常规的应用内 loading 状态，所以故意做得很轻，没有另起 CSS 文件。
@@ -269,6 +270,7 @@ const REGISTERED_APPS = [
   'fiction',
   'flightchess',
   'rift',
+  'character-tree',
 ];
 
 const DEFAULT_AUDIO_CONFIG = {
@@ -1424,6 +1426,14 @@ const isRiftApp = currentApp === 'rift';
               <FictionApp
                 onBackHub={() => openApp('hub')}
               />
+            </React.Suspense>
+          </ErrorBoundary>
+        )}
+
+        {currentApp === 'character-tree' && (
+          <ErrorBoundary>
+            <React.Suspense fallback={<AppLoadingFallback />}>
+              <CharacterChristmasTreeApp onBackHub={() => openApp('hub')} />
             </React.Suspense>
           </ErrorBoundary>
         )}

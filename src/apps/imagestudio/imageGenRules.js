@@ -12,6 +12,8 @@
 //   - ucPreset 只知道取值是 0-3，各自含义没有查到官方说明，界面上只显示数字。
 //   - 常用分辨率预设是常见做法（宽高取 64 的倍数），不是 API 强制的枚举，用户可以随便填。
 
+import { PROVIDER_NOVELAI, PROVIDER_OPENAI_IMAGES } from './providers/imageGenProviderIds';
+
 export const IMAGE_GEN_SETTINGS_KEY = 'imageGenConfig';
 
 export const NOVELAI_DEFAULT_HOST = 'https://image.novelai.net';
@@ -81,11 +83,17 @@ export const THIRD_PARTY_SIZE_SUGGESTIONS = [
 export const BACKEND_THIRD_PARTY = 'third_party';
 export const BACKEND_NOVELAI = 'novelai';
 
+export const THIRD_PARTY_RESPONSE_FORMAT_AUTO = 'auto';
+export const THIRD_PARTY_RESPONSE_FORMAT_B64 = 'b64_json';
+export const THIRD_PARTY_RESPONSE_FORMAT_URL = 'url';
+export const THIRD_PARTY_RESPONSE_FORMAT_NONE = 'none';
+
 export const AI_IMAGE_MODE_AUTO = 'auto';
 export const AI_IMAGE_MODE_CONFIRM = 'confirm';
 
 export const DEFAULT_IMAGE_GEN_CONFIG = {
   backend: BACKEND_THIRD_PARTY,
+  providerId: PROVIDER_OPENAI_IMAGES,
   // 跨域代理 Worker 地址。留空 = 浏览器直连；填了就把 NovelAI 请求发给它转发。
   corsProxyUrl: '',
   // 聊天里 AI 自己决定生图时：auto = 直接生成；confirm = 先出占位卡片，点了才生成。
@@ -98,9 +106,18 @@ export const DEFAULT_IMAGE_GEN_CONFIG = {
   promptComposerPresetId: '',
   thirdParty: {
     baseUrl: '',
+    endpointPath: '/images/generations',
     apiKey: '',
+    authHeader: 'Authorization',
+    authPrefix: 'Bearer',
     model: '',
     size: '1024x1024',
+    style: '',
+    extraBodyJson: '',
+    referenceImageField: 'image',
+    referenceImageMode: 'auto',
+    responseFormat: THIRD_PARTY_RESPONSE_FORMAT_AUTO,
+    responseDataPath: 'data.0',
     // 用户自己填的"查询剩余积分"网址（各家第三方服务的地址不同，没法替他写死）。
     balanceUrl: '',
   },
@@ -147,13 +164,27 @@ export const normalizeImageGenConfig = (raw) => {
   const third = source.thirdParty && typeof source.thirdParty === 'object' ? source.thirdParty : {};
   const nai = source.novelai && typeof source.novelai === 'object' ? source.novelai : {};
   const defaults = DEFAULT_IMAGE_GEN_CONFIG;
+  const backend = pickFromList(
+    source.backend,
+    [BACKEND_THIRD_PARTY, BACKEND_NOVELAI],
+    defaults.backend
+  );
+  const requestedProviderId = pickFromList(
+    source.providerId,
+    [PROVIDER_NOVELAI, PROVIDER_OPENAI_IMAGES],
+    backend === BACKEND_NOVELAI ? PROVIDER_NOVELAI : PROVIDER_OPENAI_IMAGES
+  );
 
   return {
-    backend: pickFromList(
-      source.backend,
-      [BACKEND_THIRD_PARTY, BACKEND_NOVELAI],
-      defaults.backend
-    ),
+    backend,
+    // NovelAI 和第三方协议严格隔离。旧配置从 NovelAI 切到第三方时，
+    // 不允许把旧的 NovelAI providerId 带进第三方注册表。
+    providerId:
+      backend === BACKEND_NOVELAI
+        ? PROVIDER_NOVELAI
+        : requestedProviderId === PROVIDER_NOVELAI
+        ? PROVIDER_OPENAI_IMAGES
+        : requestedProviderId,
     corsProxyUrl: asString(source.corsProxyUrl).trim().replace(/\/+$/, ''),
     aiImageMode: pickFromList(
       source.aiImageMode,
@@ -164,9 +195,39 @@ export const normalizeImageGenConfig = (raw) => {
     promptComposerPresetId: asString(source.promptComposerPresetId).trim(),
     thirdParty: {
       baseUrl: asString(third.baseUrl).trim().replace(/\/+$/, ''),
+      endpointPath:
+        asString(third.endpointPath, defaults.thirdParty.endpointPath).trim() ||
+        defaults.thirdParty.endpointPath,
       apiKey: asString(third.apiKey).trim(),
+      authHeader:
+        asString(third.authHeader, defaults.thirdParty.authHeader).trim() ||
+        defaults.thirdParty.authHeader,
+      authPrefix: asString(third.authPrefix, defaults.thirdParty.authPrefix).trim(),
       model: asString(third.model).trim(),
       size: asString(third.size, defaults.thirdParty.size).trim() || defaults.thirdParty.size,
+      style: asString(third.style).trim(),
+      extraBodyJson: asString(third.extraBodyJson),
+      referenceImageField:
+        asString(third.referenceImageField, defaults.thirdParty.referenceImageField).trim() ||
+        defaults.thirdParty.referenceImageField,
+      referenceImageMode: pickFromList(
+        third.referenceImageMode,
+        ['auto', 'single', 'array'],
+        defaults.thirdParty.referenceImageMode
+      ),
+      responseFormat: pickFromList(
+        third.responseFormat,
+        [
+          THIRD_PARTY_RESPONSE_FORMAT_AUTO,
+          THIRD_PARTY_RESPONSE_FORMAT_B64,
+          THIRD_PARTY_RESPONSE_FORMAT_URL,
+          THIRD_PARTY_RESPONSE_FORMAT_NONE,
+        ],
+        defaults.thirdParty.responseFormat
+      ),
+      responseDataPath:
+        asString(third.responseDataPath, defaults.thirdParty.responseDataPath).trim() ||
+        defaults.thirdParty.responseDataPath,
       balanceUrl: asString(third.balanceUrl).trim(),
     },
     novelai: {

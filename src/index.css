@@ -84,6 +84,34 @@ img {
   display: none;
 }
 
+.character-tree-entry {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: calc(100% - 32px);
+  margin: 0 16px 18px;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, #7795b2 42%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(110deg, #0c1d35, #172b48 72%, #203e57);
+  color: #e6eef0;
+  text-align: left;
+  box-shadow: 0 12px 26px #08172a22;
+  cursor: pointer;
+}
+.character-tree-entry__glow { display: flex; align-items: center; justify-content: center; width: 47px; height: 47px; flex-shrink: 0; border: 1px solid #92bfc14d; border-radius: 15px; color: #d8e7d7; font-size: 15px; letter-spacing: -0.15em; background: #b6d3d512; }
+.character-tree-entry__glow span:nth-child(2) { margin-top: 15px; color: #c8b77b; }
+.character-tree-entry__glow span:nth-child(3) { margin-top: -12px; color: #a8cfca; }
+.character-tree-entry small,.character-tree-entry strong,.character-tree-entry em { display: block; }
+.character-tree-entry small { color: #91aabd; font-size: 8px; letter-spacing: .18em; }
+.character-tree-entry strong { margin-top: 3px; font: 500 19px Georgia, serif; }
+.character-tree-entry em { margin-top: 3px; color: #aabac5; font-size: 11px; font-style: normal; }
+.character-tree-entry__cta { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #d6e4d5; font-size: 11px; white-space: nowrap; }
+.character-tree-entry { background: var(--card-bg-gradient); color: var(--text-main); border-color: var(--card-border); box-shadow: var(--card-shadow); }
+.character-tree-entry__glow { background: var(--control-soft-bg); border-color: var(--divider); color: var(--star-color); }
+.character-tree-entry__glow span:nth-child(2),.character-tree-entry__glow span:nth-child(3),.character-tree-entry__cta { color: var(--star-color); }
+.character-tree-entry small,.character-tree-entry em { color: var(--text-muted); }
+
 /* 系统在深色模式时不应篡改白色默认主题下的表单控件 */
 :root[data-theme="mono-mist"],
 :root[data-theme="cream-latte"] {

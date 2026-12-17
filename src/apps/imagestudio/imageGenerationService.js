@@ -12,11 +12,13 @@
 // 记录字段（imageGenerations）：
 //   source          'studio'（生图室）；之后聊天里的生图会用 'chat'
 //   backend         'novelai' | 'third_party'
+//   providerId      生成时使用的 Provider 稳定 ID（旧记录可能没有）
 //   model           实际用的模型
 //   chatId / characterId   关联的聊天和角色，没关联就是 null
 //   scenePrompt     用户在生图室里写的场景部分
 //   prompt          实际发出去的完整正面提示词
 //   negativePrompt  实际发出去的负面提示词
+//   referenceImages 第三方接口使用的参考图 URL（旧记录可能没有）
 //   params          { width, height, steps, scale, sampler, noiseSchedule,
 //                     cfgRescale, ucPreset, seed } 或第三方的 { size }
 //   thumbnail       缩略图 data URL，拿不到图（只有外链）时为空字符串
@@ -39,10 +41,12 @@ export const GENERATION_SOURCE_CHAT = 'chat';
 export const saveGeneration = async ({ meta, blob }) => {
   const record = {
     source: GENERATION_SOURCE_STUDIO,
+    providerId: null,
     chatId: null,
     characterId: null,
     scenePrompt: '',
     negativePrompt: '',
+    referenceImages: [],
     thumbnail: '',
     width: 0,
     height: 0,

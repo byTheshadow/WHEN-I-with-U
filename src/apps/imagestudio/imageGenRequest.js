@@ -16,6 +16,9 @@
 
 import {
   BACKEND_NOVELAI,
+  THIRD_PARTY_RESPONSE_FORMAT_B64,
+  THIRD_PARTY_RESPONSE_FORMAT_NONE,
+  THIRD_PARTY_RESPONSE_FORMAT_URL,
   NOVELAI_ACCOUNT_HOST,
   NOVELAI_DEFAULT_HOST,
   clampNovelAiParams,
@@ -120,23 +123,63 @@ export const buildNovelAiRequestBody = ({ novelai, positive, negative, params, s
 /**
  * 用户可能直接粘贴了完整的 .../images/generations 地址，这里统一还原再拼一次。
  */
-export const buildThirdPartyUrl = (baseUrl) => {
-  const clean = String(baseUrl || '')
-    .trim()
-    .replace(/\/+$/, '')
-    .replace(/\/images\/generations$/, '');
-  return `${clean}/images/generations`;
+export const buildThirdPartyUrl = (baseUrl, endpointPath = '/images/generations') => {
+  const cleanBase = String(baseUrl || '').trim().replace(/\/+$/, '');
+  const rawPath = String(endpointPath || '/images/generations').trim();
+
+  try {
+    const absolute = new URL(rawPath);
+    if (absolute.protocol === 'http:' || absolute.protocol === 'https:') return absolute.href;
+  } catch {
+    // 不是完整 URL 时按相对路径处理。
+  }
+
+  const cleanPath = `/${rawPath.replace(/^\/+/, '')}`;
+  return cleanBase.endsWith(cleanPath) ? cleanBase : `${cleanBase}${cleanPath}`;
 };
 
-export const buildThirdPartyRequestBody = ({ thirdParty, positive, withResponseFormat = true }) => {
+export const buildThirdPartyRequestBody = ({
+  thirdParty,
+  positive,
+  referenceImages = [],
+  withResponseFormat = true,
+}) => {
+  let extra = {};
+  try {
+    const parsed = JSON.parse(String(thirdParty.extraBodyJson || '').trim() || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) extra = parsed;
+  } catch {
+    // 设置页会提示格式错误；请求时忽略无效 JSON，避免阻断旧配置。
+  }
+
   const body = {
+    ...extra,
     prompt: positive,
     n: 1,
     size: thirdParty.size,
   };
 
   if (thirdParty.model) body.model = thirdParty.model;
-  if (withResponseFormat) body.response_format = 'b64_json';
+  else delete body.model;
+  if (thirdParty.style) body.style = thirdParty.style;
+  if (referenceImages.length > 0) {
+    const field = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(thirdParty.referenceImageField || '')
+      ? thirdParty.referenceImageField
+      : 'image';
+    const value =
+      thirdParty.referenceImageMode === 'array' ||
+      (thirdParty.referenceImageMode !== 'single' && referenceImages.length > 1)
+        ? referenceImages
+        : referenceImages[0];
+    body[field] = value;
+  }
+  delete body.response_format;
+  if (withResponseFormat && thirdParty.responseFormat !== THIRD_PARTY_RESPONSE_FORMAT_NONE) {
+    body.response_format =
+      thirdParty.responseFormat === THIRD_PARTY_RESPONSE_FORMAT_URL
+        ? THIRD_PARTY_RESPONSE_FORMAT_URL
+        : THIRD_PARTY_RESPONSE_FORMAT_B64;
+  }
 
   return body;
 };

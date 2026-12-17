@@ -143,6 +143,7 @@ const GeneratePanel = ({ onGoSettings }) => {
   const [includeCharacter, setIncludeCharacter] = useState(true);
   const [includeUser, setIncludeUser] = useState(false);
   const [scene, setScene] = useState('');
+  const [referenceImageText, setReferenceImageText] = useState('');
   const [concurrency, setConcurrency] = useState(readConcurrency);
   const [foldOpen, setFoldOpen] = useState(false);
   const [prefixDraft, setPrefixDraft] = useState('');
@@ -309,6 +310,10 @@ const GeneratePanel = ({ onGoSettings }) => {
     startImageGeneration({
       request: {
         sceneText: scene,
+        referenceImages: referenceImageText
+          .split(/\r?\n/)
+          .map((item) => item.trim())
+          .filter(Boolean),
         chatId,
         characterId,
         includeCharacterAppearance: includeCharacter,
@@ -694,6 +699,20 @@ const GeneratePanel = ({ onGoSettings }) => {
               rows={4}
             />
           </Field>
+
+          {!isNovelAi ? (
+            <Field
+              label="参考图（可选）"
+              hint="每行填写一个图片 URL；服务商支持时会作为 image 参数发送。"
+            >
+              <TextArea
+                value={referenceImageText}
+                onChange={setReferenceImageText}
+                placeholder="https://example.com/reference.png"
+                rows={2}
+              />
+            </Field>
+          ) : null}
 
           {/* 固定前缀 / 负面提示词：只有 NovelAI 会用到，默认收起 */}
           {isNovelAi ? (

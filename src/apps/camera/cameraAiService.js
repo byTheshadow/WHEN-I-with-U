@@ -16,9 +16,9 @@ import { getEnabledArtistTagString } from '../imagestudio/artistTagService';
 import {
   ImageGenError,
   requestNovelAiImage,
-  requestThirdPartyImage,
 } from '../imagestudio/imageGenAdapters';
 import { getImageGenConfig } from '../imagestudio/imageGenConfigService';
+import { getImageGenProvider } from '../imagestudio/providers/imageGenProviderRegistry';
 import { generateSeed, getMissingConfigItems } from '../imagestudio/imageGenRequest';
 import {
   BACKEND_NOVELAI,
@@ -488,7 +488,7 @@ export const generateCharacterSticker = async ({
         size: '1024x1024',
       },
     };
-    rawResult = await requestThirdPartyImage({
+    rawResult = await getImageGenProvider(config.providerId).generate({
       config: thirdPartyConfig,
       positive,
     });

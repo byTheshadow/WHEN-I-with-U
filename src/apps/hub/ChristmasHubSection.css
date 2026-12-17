@@ -1,0 +1,46 @@
+.hub-christmas-section {
+  margin-block: 12px;
+}
+
+.hub-christmas-section__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color, rgba(156, 125, 93, .3));
+  border-radius: 12px;
+  background: var(--card-bg, rgba(150, 120, 90, .08));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hub-christmas-section__title,
+.hub-christmas-section__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hub-christmas-section__title {
+  font-weight: 600;
+}
+
+.hub-christmas-section__action {
+  font-size: .85em;
+  opacity: .8;
+}
+
+.hub-christmas-section__toggle[aria-expanded="true"] .hub-christmas-section__action svg {
+  transform: rotate(180deg);
+}
+
+.hub-christmas-section__toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.hub-christmas-section__entries[hidden] {
+  display: none;
+}

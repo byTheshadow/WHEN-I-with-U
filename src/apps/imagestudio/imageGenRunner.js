@@ -9,11 +9,12 @@
 
 import { getEnabledArtistTagString } from './artistTagService';
 import { getCharacterAppearance, resolveUserAppearance } from './appearanceService';
-import { ImageGenError, requestNovelAiImage, requestThirdPartyImage } from './imageGenAdapters';
+import { ImageGenError, requestNovelAiImage } from './imageGenAdapters';
 import { readSizeAndMakeThumbnail } from './imageGenMedia';
 import { buildGenerationPrompts, generateSeed, getMissingConfigItems } from './imageGenRequest';
 import { BACKEND_NOVELAI, clampNovelAiParams } from './imageGenRules';
 import { GENERATION_SOURCE_STUDIO, saveGeneration } from './imageGenerationService';
+import { getImageGenProvider } from './providers/imageGenProviderRegistry';
 
 /**
  * 读出拼提示词需要的几段素材。
@@ -51,6 +52,7 @@ export const runImageGeneration = async ({
   characterId = null,
   includeCharacterAppearance = false,
   includeUserAppearance = false,
+  referenceImages = [],
   // 'studio'（生图室手动生成）或 'chat'（聊天里AI自己触发，见
   // chatImageGenService.js）。只是落到 imageGenerations.source 字段，
   // 不影响生成逻辑本身。
@@ -115,12 +117,18 @@ export const runImageGeneration = async ({
       },
     };
   } else {
-    result = await requestThirdPartyImage({ config, positive });
+    result = await getImageGenProvider(config.providerId).generate({
+      config,
+      positive,
+      referenceImages,
+    });
 
     meta = {
       backend: config.backend,
+      providerId: config.providerId,
       source,
       model: config.thirdParty.model,
+      referenceImages: Array.isArray(referenceImages) ? [...referenceImages] : [],
       params: { size: config.thirdParty.size },
     };
   }

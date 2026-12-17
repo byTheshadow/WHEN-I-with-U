@@ -20,6 +20,7 @@ import {
   buildThirdPartyRequestBody,
   buildThirdPartyUrl,
 } from './imageGenRequest';
+import { THIRD_PARTY_RESPONSE_FORMAT_NONE } from './imageGenRules';
 
 const REQUEST_TIMEOUT_MS = 120000;
 
@@ -178,8 +179,29 @@ export const requestNovelAiBalance = async ({ config }) => {
  * 返回 { blob, remoteUrl }：接口给 base64 就是 blob；只给链接就先尝试下载成 blob，
  * 下载失败（多半是对方图床不允许跨域）就只留 remoteUrl，blob 为 null。
  */
-export const requestThirdPartyImage = async ({ config, positive }) => {
-  const url = buildThirdPartyUrl(config.thirdParty.baseUrl);
+const readPath = (value, path) => {
+  if (!path) return value;
+  return String(path)
+    .split('.')
+    .filter(Boolean)
+    .reduce((current, key) => current?.[key], value);
+};
+
+const extractThirdPartyImageItem = (payload, responseDataPath) => {
+  const candidates = [
+    readPath(payload, responseDataPath),
+    readPath(payload, 'data.0'),
+    readPath(payload, 'images.0'),
+    readPath(payload, 'output.0'),
+    readPath(payload, 'result.0'),
+  ];
+
+  return candidates.find((item) => item?.b64_json || item?.url || typeof item === 'string') || null;
+};
+
+export const requestThirdPartyImage = async ({ config, positive, referenceImages = [] }) => {
+  const thirdParty = config.thirdParty;
+  const url = buildThirdPartyUrl(thirdParty.baseUrl, thirdParty.endpointPath);
 
   const send = (withResponseFormat) =>
     fetchWithTimeout(
@@ -188,12 +210,19 @@ export const requestThirdPartyImage = async ({ config, positive }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.thirdParty.apiKey}`,
+          ...(thirdParty.authHeader
+            ? {
+                [thirdParty.authHeader]: thirdParty.authPrefix
+                  ? `${thirdParty.authPrefix} ${thirdParty.apiKey}`
+                  : thirdParty.apiKey,
+              }
+            : {}),
         },
         body: JSON.stringify(
           buildThirdPartyRequestBody({
             thirdParty: config.thirdParty,
             positive,
+            referenceImages,
             withResponseFormat,
           })
         ),
@@ -201,7 +230,7 @@ export const requestThirdPartyImage = async ({ config, positive }) => {
       THIRD_PARTY_NETWORK_HINT
     );
 
-  let response = await send(true);
+  let response = await send(thirdParty.responseFormat !== THIRD_PARTY_RESPONSE_FORMAT_NONE);
 
   if (response.status === 400) {
     const message = await readServerMessage(response.clone());
@@ -225,7 +254,29 @@ export const requestThirdPartyImage = async ({ config, positive }) => {
     throw new ImageGenError('第三方接口返回的内容不是有效的 JSON。', { kind: 'decode' });
   }
 
-  const item = Array.isArray(payload?.data) ? payload.data[0] : null;
+  const item = extractThirdPartyImageItem(payload, thirdParty.responseDataPath);
+
+  if (typeof item === 'string') {
+    if (/^https?:\/\//i.test(item)) {
+      try {
+        const imageResponse = await fetch(item);
+        if (!imageResponse.ok) throw new Error(`状态 ${imageResponse.status}`);
+        const blob = await decodeImageResponse(await imageResponse.arrayBuffer());
+        return { blob, remoteUrl: '' };
+      } catch (error) {
+        console.warn('[ImageStudio] 下载第三方返回的图片链接失败，只保存外链：', error);
+        return { blob: null, remoteUrl: item };
+      }
+    }
+
+    try {
+      return { blob: base64ToBlob(item), remoteUrl: '' };
+    } catch (error) {
+      throw new ImageGenError(`第三方接口返回的图片字符串无法解析：${error.message}`, {
+        kind: 'decode',
+      });
+    }
+  }
 
   if (item?.b64_json) {
     try {
