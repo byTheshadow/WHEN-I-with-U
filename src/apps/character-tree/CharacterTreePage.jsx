@@ -134,10 +134,29 @@ export default function CharacterTreePage({onBackHub}) {
       {word && <section className="tree-quote"><button aria-label="关闭原句" onClick={() => { ++quoteRequest.current; setWord(null); }}><X size={16}/></button><strong>{word}</strong>
         {quote === undefined ? <p>读取中……</p> : !quote.length ? <p>这段聊天已不可用</p> : quote.map(q => <p key={q.id}><span className="tree-quote__who">{q.side === 'user' ? '你' : room.character.name}</span><br/>{q.text.slice(0, 120)}</p>)}
       </section>}
-      <section className="character-tree-card"><h2>树上留了两个空位</h2>
-        {editing ? <div><input value={draft} maxLength={18} onChange={e => setDraft(e.target.value)} placeholder="没说过几次，但我想留住"/><button onClick={saveUser}>挂上</button><button onClick={() => setEditing(false)}>取消</button></div>
-          : <button className="hang-slot" onClick={() => {setDraft(tree.userHang || ''); setEditing(true);}}>{tree.userHang || '留一个你的词'}</button>}
-        <button className="hang-slot hang-slot--char" disabled={asking || !!tree.charHang} onClick={ask}>{asking ? 'TA 在想……' : tree.charHang || '请 TA 挂一个'}</button>
+      <section className="character-tree-card tree-hang-card" data-palette={palette}>
+        <div className="tree-hang-card__heading">
+          <div>
+            <p className="tree-hang-card__eyebrow">A PLACE TO KEEP</p>
+            <h2>树上留了两个空位</h2>
+          </div>
+          <span className="tree-hang-card__mark" aria-hidden="true">✦</span>
+        </div>
+        <p className="tree-hang-card__intro">各挂一个词，把这棵只属于我们的树补完整。</p>
+        <div className="tree-hang-grid">
+          <div className="tree-hang-slot tree-hang-slot--user">
+            <div className="tree-hang-slot__meta"><span>你的空位</span><span aria-hidden="true">01</span></div>
+            {editing ? <div className="tree-hang-form">
+              <label htmlFor="character-tree-user-hang">想留住的词</label>
+              <input id="character-tree-user-hang" value={draft} maxLength={18} onChange={e => setDraft(e.target.value)} placeholder="没说过几次，但我想留住" />
+              <div className="tree-hang-form__actions"><button className="tree-hang-action tree-hang-action--primary" onClick={saveUser}>挂上</button><button className="tree-hang-action" onClick={() => setEditing(false)}>取消</button></div>
+            </div> : <button className="tree-hang-slot__trigger" onClick={() => {setDraft(tree.userHang || ''); setEditing(true);}}><span>{tree.userHang || '留一个你的词'}</span><span className="tree-hang-slot__arrow" aria-hidden="true">↗</span></button>}
+          </div>
+          <div className="tree-hang-slot tree-hang-slot--char">
+            <div className="tree-hang-slot__meta"><span>TA 的空位</span><span aria-hidden="true">02</span></div>
+            <button className="tree-hang-slot__trigger" disabled={asking || !!tree.charHang} onClick={ask}><span>{asking ? 'TA 在想……' : tree.charHang || '请 TA 挂一个'}</span><span className="tree-hang-slot__arrow" aria-hidden="true">{tree.charHang ? '✦' : '↗'}</span></button>
+          </div>
+        </div>
       </section>
       <section className="character-tree-tools"><span>点词查看原句</span><button className="tree-primary" onClick={() => setExporting(true)}><Download size={15}/>预览贺卡</button></section>
       {exporting && <CharacterTreeExport rows={tree.rows} userHang={tree.userHang} charHang={tree.charHang} palette={palette} onClose={() => setExporting(false)}/>}

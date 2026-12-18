@@ -105,3 +105,66 @@
   margin:0;
   padding:calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
+
+/* The two hanging places are cards so the empty, editing, and completed states
+   keep the same visual rhythm across the keepsake palettes. */
+.tree-hang-card {
+  --paper-bottom:#291923; --paper-ink:#fff1d6; --paper-second:#efb5b2; --paper-gold:#f5cd8a; --paper-muted:#d0aca1;
+  padding:clamp(22px,4vw,30px) clamp(14px,4vw,28px) clamp(18px,3vw,24px);
+}
+.tree-hang-card[data-palette="pine"] {--paper-bottom:#132c28; --paper-ink:#fff2d5; --paper-second:#b9d9c6; --paper-gold:#e9c789; --paper-muted:#aac3b6}
+.tree-hang-card[data-palette="midnight"] {--paper-bottom:#17233c; --paper-ink:#fff0d8; --paper-second:#b9d3e7; --paper-gold:#e4c48d; --paper-muted:#aebed3}
+.tree-hang-card__heading {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+}
+.tree-hang-card__eyebrow {
+  margin:0 0 7px; color:var(--paper-muted); font:10px/1.2 ui-monospace,monospace;
+  letter-spacing:.16em;
+}
+.character-tree-app .tree-hang-card h2 {
+  margin:0; color:var(--paper-ink); font:500 clamp(20px,4vw,25px)/1.15 Georgia,serif;
+}
+.tree-hang-card__mark {
+  display:grid; flex:0 0 34px; width:34px; height:34px; place-items:center;
+  border:1px solid color-mix(in srgb,var(--paper-gold) 46%,transparent); border-radius:50%;
+  color:var(--paper-gold); font-size:14px;
+}
+.tree-hang-card__intro {margin:9px 0 18px; color:var(--paper-muted); font-size:12px; line-height:1.6}
+.tree-hang-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.tree-hang-slot {
+  min-width:0; min-height:124px; padding:14px 14px 13px; border:1px solid color-mix(in srgb,var(--paper-gold) 28%,transparent);
+  border-radius:16px; background:color-mix(in srgb,var(--paper-bottom) 62%,transparent); box-shadow:inset 0 1px 0 #ffffff0b;
+}
+.tree-hang-slot--char {border-color:color-mix(in srgb,var(--paper-second) 42%,transparent); background:color-mix(in srgb,var(--paper-second) 8%,var(--paper-bottom))}
+.tree-hang-slot__meta {display:flex; justify-content:space-between; gap:10px; color:var(--paper-muted); font:9px/1.2 ui-monospace,monospace; letter-spacing:.1em}
+.tree-hang-slot--char .tree-hang-slot__meta {color:var(--paper-second)}
+.tree-hang-slot__trigger {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:72px; margin-top:3px; padding:12px 0 2px;
+  border:0; background:transparent; color:var(--paper-ink); text-align:left; font:500 clamp(15px,3.6vw,18px)/1.35 Georgia,serif; cursor:pointer;
+}
+.tree-hang-slot__trigger:hover,.tree-hang-slot__trigger:focus-visible {color:var(--paper-gold); outline:0}
+.tree-hang-slot--char .tree-hang-slot__trigger {color:var(--paper-second)}
+.tree-hang-slot--char .tree-hang-slot__trigger:hover,.tree-hang-slot--char .tree-hang-slot__trigger:focus-visible {color:var(--paper-ink)}
+.tree-hang-slot__trigger:disabled {cursor:default; opacity:.95}
+.tree-hang-slot__arrow {flex:0 0 auto; color:var(--paper-gold); font:18px/1 sans-serif}
+.tree-hang-form {margin-top:12px}
+.tree-hang-form label {display:block; margin-bottom:7px; color:var(--paper-muted); font-size:10px}
+.tree-hang-form input {
+  box-sizing:border-box; width:100%; min-width:0; padding:8px 0; border:0; border-bottom:1px solid color-mix(in srgb,var(--paper-gold) 55%,transparent);
+  border-radius:0; background:transparent; color:var(--paper-ink); outline:0; font:14px/1.3 Georgia,serif;
+}
+.tree-hang-form input::placeholder {color:color-mix(in srgb,var(--paper-muted) 75%,transparent)}
+.tree-hang-form input:focus {border-bottom-color:var(--paper-gold); box-shadow:0 2px 0 color-mix(in srgb,var(--paper-gold) 22%,transparent)}
+.tree-hang-form__actions {display:flex; flex-wrap:wrap; gap:7px; margin-top:12px}
+.tree-hang-action {
+  padding:7px 11px; border:1px solid color-mix(in srgb,var(--paper-muted) 40%,transparent); border-radius:999px;
+  background:transparent; color:var(--paper-muted); font-size:11px; cursor:pointer;
+}
+.tree-hang-action--primary {border-color:var(--paper-gold); background:var(--paper-gold); color:var(--paper-bottom)}
+.tree-hang-action:hover,.tree-hang-action:focus-visible {border-color:var(--paper-gold); color:var(--paper-ink); outline:0}
+.tree-hang-action--primary:hover,.tree-hang-action--primary:focus-visible {color:var(--paper-bottom)}
+@media(max-width:500px){
+  .tree-hang-grid {grid-template-columns:1fr}
+  .tree-hang-slot {min-height:108px}
+  .tree-hang-form {margin-top:10px}
+}
