@@ -197,6 +197,8 @@ export const saveCameraPhoto = async ({
   baseBlob = null,
   originalBlob = null,
   frameId = CAMERA_DEFAULT_FRAME_ID,
+  backMessage = null,
+  messageEligible = true,
 }) => {
   const now = Date.now();
   const safeFilm = getFilmById(filmId);
@@ -217,6 +219,8 @@ export const saveCameraPhoto = async ({
     filmIntensity: safeFilm.unfiltered ? 0 : safeIntensity,
     frameId: safeFrame.id,
     stickers: Array.isArray(stickers) ? stickers : [],
+    backMessage: backMessage && typeof backMessage === 'object' ? backMessage : null,
+    messageEligible: Boolean(messageEligible),
     exported: false,
     createdAt: now,
   };
@@ -266,6 +270,18 @@ export const listCameraPhotos = async () => {
         exportedThumbnail: String(row.exportedThumbnail || ''),
         frameId: getFrameById(row.frameId || CAMERA_DEFAULT_FRAME_ID).id,
         stickers: Array.isArray(row.stickers) ? row.stickers : [],
+        backMessage:
+          row.backMessage && typeof row.backMessage === 'object'
+            ? {
+                characterId: row.backMessage.characterId ?? null,
+                characterName: String(row.backMessage.characterName || '').trim(),
+                review: String(row.backMessage.review || '').trim(),
+                message: String(row.backMessage.message || '').trim(),
+                nextShot: String(row.backMessage.nextShot || '').trim(),
+                generatedAt: Number(row.backMessage.generatedAt) || 0,
+              }
+            : null,
+        messageEligible: row.messageEligible === true,
         exported: Boolean(row.exported),
         filmIntensity: Number.isFinite(Number(row.filmIntensity))
           ? Math.max(0, Math.min(1, Number(row.filmIntensity)))
@@ -277,6 +293,23 @@ export const listCameraPhotos = async () => {
     console.warn('[CameraStorage] 读取相机相册失败：', error);
     return [];
   }
+};
+
+export const saveCameraPhotoMessage = async (photoId, message = null) => {
+  if (!photoId || !message || typeof message !== 'object') return false;
+
+  const normalized = {
+    characterId: message.characterId ?? null,
+    characterName: String(message.characterName || '').trim().slice(0, 80),
+    review: String(message.review || '').trim().slice(0, 120),
+    message: String(message.message || '').trim().slice(0, 180),
+    nextShot: String(message.nextShot || '').trim().slice(0, 120),
+    generatedAt: Number(message.generatedAt) || Date.now(),
+  };
+
+  if (!normalized.review && !normalized.message && !normalized.nextShot) return false;
+  await db.cameraPhotos.update(photoId, { backMessage: normalized });
+  return true;
 };
 
 export const getCameraPhotoFiles = async (photoId) => {
@@ -301,6 +334,9 @@ export const updateCameraPhotoStickers = async (photoId, stickers = []) => {
   if (!photoId) return;
   await db.cameraPhotos.update(photoId, {
     stickers: Array.isArray(stickers) ? stickers : [],
+    backMessage: null,
+    exported: false,
+    exportedThumbnail: '',
   });
 };
 
@@ -322,6 +358,7 @@ export const updateCameraPhotoFilm = async (
       exported: false,
       exportedThumbnail: '',
       filmIntensity: safeIntensity,
+      backMessage: null,
     });
     await db.cameraPhotoFiles.put({
       photoId,
@@ -340,6 +377,7 @@ export const updateCameraPhotoFrame = async (photoId, frameId = CAMERA_DEFAULT_F
     frameId: safeFrameId,
     exported: false,
     exportedThumbnail: '',
+    backMessage: null,
   });
   return true;
 };

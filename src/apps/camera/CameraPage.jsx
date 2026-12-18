@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import db from '../../db';
 import {
+  generateCameraPhotoMessage,
   generateCharacterSticker,
   generateVisionLinkedSticker,
 } from './cameraAiService';
@@ -82,6 +83,7 @@ import {
   listCameraPhotos,
   listCameraStickers,
   saveCameraPhoto,
+  saveCameraPhotoMessage,
   saveCameraPhotoExport,
   toggleCameraStickerFavorite,
   updateCameraPhotoFilm,
@@ -195,6 +197,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   const [regenLayerId, setRegenLayerId] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
   const [exportPayload, setExportPayload] = useState(null);
+  const [isGeneratingMessage, setIsGeneratingMessage] = useState(false);
   const [isSendingToChat, setIsSendingToChat] = useState(false);
   const [chatPickerState, setChatPickerState] = useState(null);
 
@@ -247,9 +250,11 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   const activePhotoUrlRef = useRef('');
   const activeOriginalPhotoUrlRef = useRef('');
   const activePhotoIdRef = useRef(null);
+  const activePhotoRef = useRef(null);
   const filmRenderSeqRef = useRef(0);
   const frameUpdateBusyRef = useRef(false);
   activePhotoIdRef.current = activePhoto?.id ?? null;
+  activePhotoRef.current = activePhoto;
   const editorLayersRef = useRef(editorLayers);
   editorLayersRef.current = editorLayers;
 
@@ -281,9 +286,17 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       if (mountedRef.current) {
         setPhotos((prev) =>
           prev.map((p) =>
-            p.id === pending.photoId ? { ...p, stickers: pending.serialized } : p
+            p.id === pending.photoId
+              ? { ...p, stickers: pending.serialized, backMessage: null, exported: false, exportedThumbnail: '' }
+              : p
           )
         );
+        const nextActivePhoto =
+          activePhotoRef.current && activePhotoRef.current.id === pending.photoId
+            ? { ...activePhotoRef.current, stickers: pending.serialized, backMessage: null, exported: false, exportedThumbnail: '' }
+            : activePhotoRef.current;
+        activePhotoRef.current = nextActivePhoto;
+        setActivePhoto(nextActivePhoto);
       }
     } catch (error) {
       console.warn('[CameraPage] 刷新保存贴纸布局失败：', error);
@@ -604,8 +617,18 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       void updateCameraPhotoStickers(pid, pending.serialized);
       if (mountedRef.current) {
         setPhotos((prev) =>
-          prev.map((p) => (p.id === pid ? { ...p, stickers: pending.serialized } : p))
+          prev.map((p) =>
+            p.id === pid
+              ? { ...p, stickers: pending.serialized, backMessage: null, exported: false, exportedThumbnail: '' }
+              : p
+          )
         );
+        const nextActivePhoto =
+          activePhotoRef.current && activePhotoRef.current.id === pid
+            ? { ...activePhotoRef.current, stickers: pending.serialized, backMessage: null, exported: false, exportedThumbnail: '' }
+            : activePhotoRef.current;
+        activePhotoRef.current = nextActivePhoto;
+        setActivePhoto(nextActivePhoto);
       }
     }, 260);
   }, []);
@@ -1380,7 +1403,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
   // 重新冲洗底片色彩：只改胶卷效果，不动角色贴纸图层。
   const handleChangeFilmIntensity = async (nextValue) => {
-    const targetPhoto = activePhoto;
+    const targetPhoto = activePhotoRef.current || activePhoto;
     if (!targetPhoto || isFilmRendering) return;
 
     const nextIntensity = Math.max(0, Math.min(1, Number(nextValue) || 0));
@@ -1432,13 +1455,13 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       setActiveOriginalPhotoUrl(activeOriginalPhotoUrlRef.current);
       setActivePhoto((prev) =>
         prev && prev.id === targetPhoto.id
-          ? { ...prev, thumbnail: rendered.thumbnail, filmIntensity: nextIntensity, exported: false, exportedThumbnail: '' }
+          ? { ...prev, thumbnail: rendered.thumbnail, filmIntensity: nextIntensity, exported: false, exportedThumbnail: '', backMessage: null }
           : prev
       );
       setPhotos((prev) =>
         prev.map((item) =>
           item.id === targetPhoto.id
-            ? { ...item, thumbnail: rendered.thumbnail, filmIntensity: nextIntensity, exported: false, exportedThumbnail: '' }
+            ? { ...item, thumbnail: rendered.thumbnail, filmIntensity: nextIntensity, exported: false, exportedThumbnail: '', backMessage: null }
             : item
         )
       );
@@ -1455,7 +1478,7 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
   };
 
   const handleChangeFrame = async (nextFrameId) => {
-    const targetPhoto = activePhoto;
+    const targetPhoto = activePhotoRef.current || activePhoto;
     if (!targetPhoto || frameUpdateBusyRef.current) return;
     const safeFrameId = getFrameById(nextFrameId).id;
     frameUpdateBusyRef.current = true;
@@ -1465,13 +1488,13 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       setFrameId(safeFrameId);
       setActivePhoto((prev) =>
         prev && prev.id === targetPhoto.id
-          ? { ...prev, frameId: safeFrameId, exported: false, exportedThumbnail: '' }
+          ? { ...prev, frameId: safeFrameId, exported: false, exportedThumbnail: '', backMessage: null }
           : prev
       );
       setPhotos((prev) =>
         prev.map((item) =>
           item.id === targetPhoto.id
-            ? { ...item, frameId: safeFrameId, exported: false, exportedThumbnail: '' }
+            ? { ...item, frameId: safeFrameId, exported: false, exportedThumbnail: '', backMessage: null }
             : item
         )
       );
@@ -1483,9 +1506,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
 
   // 冲印导出高清合影
   const handleExport = async () => {
-    if (!activePhoto || isExporting || isFilmRendering) return;
+    if (!(activePhotoRef.current || activePhoto) || isExporting || isFilmRendering) return;
     await flushPendingLayerSave();
-    const targetPhoto = activePhoto;
+    const targetPhoto = activePhotoRef.current || activePhoto;
     const layersSnapshot = editorLayersRef.current;
     setIsExporting(true);
 
@@ -1527,7 +1550,9 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
         dataUrl: composed.dataUrl,
         caption: `${photoFilm.name} / No.${pad2(targetPhoto.no)}`,
         dateText: targetPhoto.dateText || formatDateStamp(),
-        characterId: layersSnapshot[0]?.characterId || selectedCharId,
+        characterId: selectedCharId || layersSnapshot[0]?.characterId || null,
+        backMessage: targetPhoto.backMessage || null,
+        messageEligible: targetPhoto.messageEligible === true,
       });
       setOpenSheet('export');
     } catch (error) {
@@ -1536,6 +1561,56 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
       showToast(error?.message || '冲印合成失败');
     } finally {
       if (mountedRef.current) setIsExporting(false);
+    }
+  };
+
+  const handleGeneratePhotoMessage = async () => {
+    if (!exportPayload?.photoId || isGeneratingMessage) return;
+
+    const targetCharId = exportPayload.characterId ?? selectedCharId;
+    const targetCharacter = characters.find(
+      (item) => String(item.id) === String(targetCharId)
+    );
+    if (!targetCharacter) {
+      showToast('请先选择一位合影角色，再让 TA 写留言');
+      return;
+    }
+
+    setIsGeneratingMessage(true);
+    try {
+      const files = await getCameraPhotoFiles(exportPayload.photoId);
+      const targetPhoto = photos.find((item) => item.id === exportPayload.photoId) || activePhoto;
+      const photoSource = files?.exportedBlob || exportPayload.blob || files?.baseBlob || targetPhoto?.thumbnail;
+      const message = await generateCameraPhotoMessage({
+        photoSource,
+        character: targetCharacter,
+        photoMeta: {
+          filmName: targetPhoto ? getFilmById(targetPhoto.filmId).name : '',
+          photoNo: targetPhoto?.no,
+          dateText: targetPhoto?.dateText || exportPayload.dateText,
+        },
+      });
+
+      await saveCameraPhotoMessage(exportPayload.photoId, message);
+      if (!mountedRef.current) return;
+      setExportPayload((prev) => (prev ? { ...prev, backMessage: message } : prev));
+      setActivePhoto((prev) =>
+        prev && prev.id === exportPayload.photoId ? { ...prev, backMessage: message } : prev
+      );
+      setPhotos((prev) =>
+        prev.map((item) =>
+          item.id === exportPayload.photoId ? { ...item, backMessage: message } : item
+        )
+      );
+      cameraSfx.done();
+      showToast('TA 已经把留言写在相纸背面');
+    } catch (error) {
+      if (mountedRef.current) {
+        cameraSfx.thud();
+        showToast(error?.message || '生成背面留言失败，请重试');
+      }
+    } finally {
+      if (mountedRef.current) setIsGeneratingMessage(false);
     }
   };
 
@@ -2352,6 +2427,10 @@ const CameraPage = ({ onBack, onSendExportToChat = null }) => {
             exportDataUrl={exportPayload.dataUrl}
             caption={exportPayload.caption}
             dateText={exportPayload.dateText}
+            backMessage={exportPayload.backMessage}
+            canGenerateMessage={exportPayload.messageEligible === true}
+            onGenerateMessage={handleGeneratePhotoMessage}
+            isGeneratingMessage={isGeneratingMessage}
             onDownload={handleDownloadExport}
             onSendToChat={handleSendToChatClick}
             isSendingToChat={isSendingToChat}

@@ -25,6 +25,7 @@ import { setCharacterAppearance } from '../imagestudio/appearanceService';
 import { extractCharacterAppearanceFromPersona } from './cameraAiService';
 import { CAMERA_FILMS, QUICK_ACTION_PRESETS, getFilmById } from './cameraConstants';
 import { cameraSfx } from './cameraSound';
+import CameraMemoryCard from './CameraMemoryCard';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -638,6 +639,7 @@ export const QuickPresetSheet = ({
 
 export const GallerySheet = ({ photos = [], onOpenPhoto, onDeletePhoto, onClose }) => {
   const [confirmId, setConfirmId] = useState(null);
+  const [memoryPhoto, setMemoryPhoto] = useState(null);
 
   return (
     <SheetShell title="底片相册" dark onClose={onClose}>
@@ -673,6 +675,14 @@ export const GallerySheet = ({ photos = [], onOpenPhoto, onDeletePhoto, onClose 
                         </em>
                       ) : null}
                     </span>
+                    {photo.backMessage ? (
+                      <span
+                        className="absolute bottom-5 left-1 rounded-full bg-[#f1d59f]/90 px-1.5 py-0.5 text-[9px] font-bold text-[#5f3f2a]"
+                        title="查看背面留言"
+                      >
+                        留言
+                      </span>
+                    ) : null}
                     <span className="mt-1 flex items-center justify-between text-[10px]">
                       <span style={{ fontFamily: 'var(--cam-mono)', color: 'var(--cam-stamp)' }}>
                         {pad2(photo.no)}
@@ -680,6 +690,20 @@ export const GallerySheet = ({ photos = [], onOpenPhoto, onDeletePhoto, onClose 
                       <span className="truncate text-[#b99a80]">{film.name}</span>
                     </span>
                   </button>
+
+                  {photo.backMessage ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        cameraSfx.knob();
+                        setMemoryPhoto(photo);
+                      }}
+                      className="absolute left-1 top-1 rounded-full border-0 bg-[#f1d59f]/90 px-1.5 py-0.5 text-[9px] font-bold text-[#5f3f2a]"
+                    >
+                      看留言
+                    </button>
+                  ) : null}
 
                   <button
                     type="button"
@@ -707,6 +731,16 @@ export const GallerySheet = ({ photos = [], onOpenPhoto, onDeletePhoto, onClose 
           </div>
         )}
       </div>
+      {memoryPhoto ? (
+        <CameraMemoryCard
+          overlay
+          photoUrl={memoryPhoto.exportedThumbnail || memoryPhoto.thumbnail}
+          caption={`No.${pad2(memoryPhoto.no)}`}
+          dateText={memoryPhoto.dateText}
+          backMessage={memoryPhoto.backMessage}
+          onClose={() => setMemoryPhoto(null)}
+        />
+      ) : null}
     </SheetShell>
   );
 };
@@ -717,6 +751,10 @@ export const ExportPrintSheet = ({
   exportDataUrl,
   caption,
   dateText,
+  backMessage = null,
+  canGenerateMessage = false,
+  onGenerateMessage = null,
+  isGeneratingMessage = false,
   onDownload,
   onSendToChat,
   isSendingToChat = false,
@@ -741,18 +779,14 @@ export const ExportPrintSheet = ({
       <div className="wiu-cam-slot" />
       <div className="wiu-cam-printwrap">
         <div className={`wiu-cam-print ${printedOut ? 'is-out' : ''}`}>
-          {exportDataUrl ? (
-            <img
-              src={exportDataUrl}
-              alt="冲印合影照片"
-              className="block w-full select-auto"
-              style={{ WebkitTouchCallout: 'default' }}
-            />
-          ) : null}
-          <p className="m-0 flex items-center justify-between px-0.5 py-2 text-[11px] text-[#7a6c5c]">
-            <span>{caption}</span>
-            <span style={{ fontFamily: 'var(--cam-mono)' }}>{dateText}</span>
-          </p>
+          <CameraMemoryCard
+            photoUrl={exportDataUrl}
+            caption={caption}
+            dateText={dateText}
+            backMessage={backMessage}
+            onGenerate={canGenerateMessage ? onGenerateMessage : null}
+            isGenerating={isGeneratingMessage}
+          />
         </div>
       </div>
 

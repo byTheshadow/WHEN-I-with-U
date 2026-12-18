@@ -411,7 +411,97 @@ export const analyzePhotoForSticker = async ({ photoSource, character }) => {
   };
 };
 
-// ==================== 4. 单人角色贴纸生图 + 自动去背 + 绑定入库 ====================
+// ==================== 4. 拍立得背面留言 ====================
+
+/**
+ * 让当前主要角色查看压缩后的合影成片，并生成拍立得背面的三段式留言。
+ * 只返回纯文本元数据，不把内容写入数据库，持久化由 cameraStorageService 负责。
+ */
+export const generateCameraPhotoMessage = async ({
+  photoSource,
+  character,
+  photoMeta = {},
+}) => {
+  if (!photoSource) {
+    throw new Error('缺少合影成片，无法生成背面留言。');
+  }
+  if (!character) {
+    throw new Error('请先选择一位合影角色。');
+  }
+
+  const imageDataUrl = await compressPhotoForVision(photoSource, 512);
+  const charName = removeEmoji(character.name || '角色').slice(0, 80) || '角色';
+  const profileText = collectCharacterProfileLines(character).join('\n').slice(0, 2400);
+  const filmName = removeEmoji(photoMeta.filmName || '').slice(0, 80);
+  const photoNo = Number(photoMeta.photoNo);
+  const dateText = removeEmoji(photoMeta.dateText || '').slice(0, 40);
+
+  const systemPrompt = [
+    '你是「次元合影相机」里的角色留言作者。',
+    `现在由角色「${charName}」为刚刚拍下的合影写拍立得背面留言。`,
+    profileText ? `角色资料如下：\n${profileText}` : '',
+    filmName || Number.isFinite(photoNo) || dateText
+      ? `照片信息：胶卷 ${filmName || '未知'}，编号 ${Number.isFinite(photoNo) ? `No.${photoNo}` : '未知'}，日期 ${dateText || '未知'}`
+      : '',
+    '请观察合影画面里的主体、动作、表情、光线和氛围，让评价能具体回应这张照片。',
+    '请严格只输出合法 JSON，不要输出 Markdown 代码块或额外解释。格式如下：',
+    '{"review":"角色对这张照片的评价","message":"一句符合角色性格、像写在相纸背面的专属留言","nextShot":"下次想和用户一起拍什么"}',
+    '写作要求：',
+    '1. review 控制在 20 到 45 个中文字符。',
+    '2. message 控制在 25 到 70 个中文字符，要有角色口吻和陪伴感。',
+    '3. nextShot 控制在 12 到 35 个中文字符，提出轻松具体的下一次合影想法。',
+    '4. 不要虚构照片里看不见的人名、地点或事件，不要提及模型、提示词或接口。',
+    '5. 严禁使用任何 emoji 或颜文字。',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  let raw = '';
+  try {
+    raw = await callChatCompletion({
+      messages: [
+        { role: 'system', content: systemPrompt },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: '请观察这张合影，写下拍立得背面的三段留言。' },
+            { type: 'image_url', image_url: { url: imageDataUrl } },
+          ],
+        },
+      ],
+      temperature: 0.78,
+      preferVision: true,
+    });
+  } catch (error) {
+    throw new Error(
+      `生成背面留言失败（请确认视觉识别接口支持看图）：${error?.message || '请求出错'}`
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = parseJsonLoose(raw);
+  } catch {
+    throw new Error('留言模型返回格式未能解析，请重试一次。');
+  }
+
+  const result = {
+    characterId: character.id ?? null,
+    characterName: charName,
+    review: removeEmoji(parsed?.review || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+    message: removeEmoji(parsed?.message || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+    nextShot: removeEmoji(parsed?.nextShot || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+    generatedAt: Date.now(),
+  };
+
+  if (!result.review && !result.message && !result.nextShot) {
+    throw new Error('留言模型没有返回有效内容，请重试一次。');
+  }
+
+  return result;
+};
+
+// ==================== 5. 单人角色贴纸生图 + 自动去背 + 绑定入库 ====================
 
 /**
  * 为指定角色生成一张单人 Q 版透明贴纸并自动存入本地贴纸库。
@@ -530,7 +620,7 @@ export const generateCharacterSticker = async ({
   };
 };
 
-// ==================== 5. 看图联动全流程封装 ====================
+// ==================== 6. 看图联动全流程封装 ====================
 
 /**
  * 一键执行「看图识图构思 -> NovelAI/第三方绘制单人 Q 版 -> 自动去背 -> 存入贴纸库」。
