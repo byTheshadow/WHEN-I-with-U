@@ -4,7 +4,8 @@
 // 可以打开"生日当天通知所有角色"开关，也可以随时点"预览"看生日全屏文字。
 // 自带 GlassCard 外框和保存逻辑，不依赖本页底部的保存按钮。
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Play, Sparkles } from 'lucide-react';
 
 import GlassCard from '../../components/GlassCard';
@@ -23,7 +24,64 @@ import {
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
-const selectClassName = 'rounded-xl bg-black/5 px-3 py-2 text-sm outline-none dark:bg-white/10';
+const selectClassName = 'rounded-xl bg-black/5 px-3 py-2 text-sm dark:bg-white/10';
+
+function BirthdayPicker({ label, value, options, unit, onSelect }) {
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef(null);
+  const triggerRef = useRef(null);
+  const selectedRef = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    selectedRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      triggerRef.current?.focus();
+    };
+  }, [open]);
+  return (
+    <>
+      <button ref={triggerRef} type="button" className={selectClassName}
+        aria-label={label} aria-haspopup="dialog" aria-expanded={open}
+        onClick={() => setOpen(true)}>{value ? value + ' ' + unit : unit}</button>
+      {open && createPortal(
+        <dialog ref={dialogRef} aria-label={label}
+          onCancel={(event) => { event.preventDefault(); setOpen(false); }}
+          onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
+          className="m-auto w-[min(90vw,22rem)] max-w-none overflow-hidden rounded-2xl border p-0 backdrop:bg-black/40"
+          style={{ background: 'var(--bg-surface)', color: 'var(--text-main)', borderColor: 'var(--card-border)', maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem)' }}>
+          <div className="flex flex-col p-4" style={{ maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem)' }}>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <span className="font-semibold">{label}</span>
+              <button type="button" onClick={() => setOpen(false)} className={selectClassName}>关闭</button>
+            </div>
+            <div className="min-h-0 overflow-y-auto overscroll-contain">
+              <div className="grid grid-cols-3 gap-2">
+                {options.map((option, index) => {
+                  const active = String(option) === value;
+                  return (
+                    <button key={option} type="button"
+                      ref={active || (!value && index === 0) ? selectedRef : null}
+                      aria-pressed={active} className="rounded-xl px-3 py-3 text-sm focus-visible:outline-2"
+                      style={{ background: active ? 'var(--accent-color)' : 'var(--control-soft-bg)', color: active ? 'var(--accent-foreground)' : 'var(--text-main)' }}
+                      onClick={() => { onSelect(String(option)); setOpen(false); }}>
+                      {option} {unit}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </dialog>, document.body
+      )}
+    </>
+  );
+}
 
 export const BirthdaySettings = () => {
   const [month, setMonth] = useState('');
@@ -64,8 +122,7 @@ export const BirthdaySettings = () => {
     }
   };
 
-  const handleMonthChange = (event) => {
-    const nextMonth = event.target.value;
+  const handleMonthChange = (nextMonth) => {
     setMonth(nextMonth);
 
     // 换月份后，原来选的"日"可能超出这个月的天数（比如 31 号换成 2 月）
@@ -78,8 +135,7 @@ export const BirthdaySettings = () => {
     void persist(nextMonth, nextDay);
   };
 
-  const handleDayChange = (event) => {
-    const nextDay = event.target.value;
+  const handleDayChange = (nextDay) => {
     setDay(nextDay);
     void persist(month, nextDay);
   };
@@ -136,31 +192,8 @@ export const BirthdaySettings = () => {
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="sr-only" htmlFor="birthday-month">生日月份</label>
-        <select
-          id="birthday-month"
-          value={month}
-          onChange={handleMonthChange}
-          className={selectClassName}
-        >
-          <option value="">月</option>
-          {MONTHS.map((value) => (
-            <option key={value} value={value}>{value} 月</option>
-          ))}
-        </select>
-
-        <label className="sr-only" htmlFor="birthday-day">生日日期</label>
-        <select
-          id="birthday-day"
-          value={day}
-          onChange={handleDayChange}
-          className={selectClassName}
-        >
-          <option value="">日</option>
-          {days.map((value) => (
-            <option key={value} value={value}>{value} 日</option>
-          ))}
-        </select>
+        <BirthdayPicker label="生日月份" value={month} options={MONTHS} unit="月" onSelect={handleMonthChange} />
+        <BirthdayPicker label="生日日期" value={day} options={days} unit="日" onSelect={handleDayChange} />
 
         {(month || day) && (
           <button
