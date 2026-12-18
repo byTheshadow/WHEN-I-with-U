@@ -3,6 +3,7 @@
 // 角色的玩偶阿贝贝 —— 数据库读写、聊天自然成长羁绊度计算、独处小票日志管理与 7 天过期清理。
 // 遵循项目规范：纯数据与业务状态层，不引入 aiService.js，零 Emoji。
 
+import Dexie from 'dexie';
 import db from '../../../db';
 import {
   BOND_LEVEL_THRESHOLDS,
