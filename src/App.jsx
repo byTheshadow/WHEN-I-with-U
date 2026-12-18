@@ -1054,7 +1054,7 @@ const isRiftApp = currentApp === 'rift';
 
   const mainClassName = currentApp === 'footprintMap' || isFictionApp
     ? 'relative z-10 w-full h-[100dvh] overflow-hidden'
-    : isRiftApp || isEmotionKitApp || isTextGameHallApp
+    : isRiftApp || isEmotionKitApp || isTextGameHallApp || currentApp === 'character-tree'
       ? 'relative z-10 w-full min-h-[100dvh] overflow-x-hidden'
       : isInsideChatRoom
         ? 'relative z-10 mx-auto h-[100dvh] w-full max-w-[420px] overflow-hidden'
@@ -1164,12 +1164,12 @@ const isRiftApp = currentApp === 'rift';
         className={mainClassName}
         style={{
           paddingTop:
-                                            isInsideChatRoom || isRiftApp || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp
+                                            isInsideChatRoom || isRiftApp || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp || currentApp === 'character-tree'
               ? '0'
               : 'calc(1.5rem + env(safe-area-inset-top, 0px))',
 
           paddingBottom:
-            isInsideChatRoom || isRiftApp || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp
+            isInsideChatRoom || isRiftApp || isMarginNotesApp || isShellApp || isTextGameHallApp || isFootprintMapApp || isFictionApp || currentApp === 'character-tree'
               ? '0'
               : 'calc(5rem + env(safe-area-inset-bottom, 0px))',
         }}

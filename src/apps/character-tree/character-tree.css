@@ -98,3 +98,10 @@
 .character-tree.has-focus .tree-row.is-active .tree-word {
   text-shadow:0 0 10px var(--paper-gold, var(--star-color));
 }
+.character-tree-app {
+  width:100%;
+  min-width:0;
+  min-height:100dvh;
+  margin:0;
+  padding:calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
