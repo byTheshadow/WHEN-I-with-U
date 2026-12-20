@@ -176,6 +176,7 @@ import InnerWorldApp from '../innerworld/InnerWorldApp';
 
 import OfflineChatRoom from '../offline/OfflineChatRoom';
 import OfflineInviteComposer from '../offline/OfflineInviteComposer';
+import { getPendingOfflineSession } from '../offline/offlineSessionService';
 
 import { MapPinned, Palette } from 'lucide-react';
 import PlaceBooklet from '../location/PlaceBooklet';
@@ -431,6 +432,30 @@ const [showProfileCard, setShowProfileCard] = useState(false);
 const [showFullHeaderBar, setShowFullHeaderBar] = useState(false);
 
 const [activeOfflineSessionId, setActiveOfflineSessionId] = useState(null);
+const [readyOfflineInvite, setReadyOfflineInvite] = useState(null);
+const dismissedOfflineInviteRef = useRef(null);
+useEffect(() => {
+  let cancelled = false;
+  const checkReadyInvite = async () => {
+    try {
+      const session = await getPendingOfflineSession(chatId);
+      if (cancelled) return;
+      if (session?.status === 'active' && dismissedOfflineInviteRef.current !== session.id) {
+        setReadyOfflineInvite(session);
+      } else {
+        setReadyOfflineInvite(null);
+      }
+    } catch (error) {
+      console.warn('[ChatRoom] 检查线下邀约失败', error);
+    }
+  };
+  void checkReadyInvite();
+  window.addEventListener('new-local-message-inserted', checkReadyInvite);
+  return () => {
+    cancelled = true;
+    window.removeEventListener('new-local-message-inserted', checkReadyInvite);
+  };
+}, [chatId]);
 const [showOfflineComposer, setShowOfflineComposer] = useState(false);
 const [showOfflineInviteArchive, setShowOfflineInviteArchive] = useState(false);
 
@@ -3764,6 +3789,22 @@ if (type === 'interaction_coupon') {
         />
       )}
 
+      <ConfirmModal
+        isOpen={Boolean(readyOfflineInvite)}
+        title="线下邀约开始了"
+        message={`约定的时间到了，可以进入线下聊天室赴约。${readyOfflineInvite?.sceneLabel ? `\n${readyOfflineInvite.sceneLabel}` : ''}`}
+        confirmText="进入线下聊天室"
+        cancelText="稍后再说"
+        onConfirm={() => {
+          dismissedOfflineInviteRef.current = readyOfflineInvite?.id;
+          setActiveOfflineSessionId(readyOfflineInvite?.id);
+          setReadyOfflineInvite(null);
+        }}
+        onCancel={() => {
+          dismissedOfflineInviteRef.current = readyOfflineInvite?.id;
+          setReadyOfflineInvite(null);
+        }}
+      />
       <ConfirmModal
         isOpen={showBatchDeleteConfirm}
         title="删除选中的消息"

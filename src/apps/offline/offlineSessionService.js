@@ -11,6 +11,37 @@ export const OFFLINE_SESSION_STATUSES = {
 
 const nowIso = () => new Date().toISOString();
 
+export const OFFLINE_INVITE_MIN_DELAY_MS = 30 * 60 * 1000;
+export const OFFLINE_INVITE_MAX_DELAY_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * 用户手动邀约与角色指令保持同一时间边界：至少 30 分钟后，且不超过 7 天。
+ * 返回规范化后的 ISO 时间，调用方可以直接写入 IndexedDB。
+ */
+export const validateUserOfflineInviteTime = (scheduledFor, now = Date.now()) => {
+  const scheduledTime = new Date(scheduledFor).getTime();
+
+  if (!Number.isFinite(scheduledTime)) {
+    throw new Error('请选择有效的见面时间。');
+  }
+
+  const delayMs = scheduledTime - now;
+
+  if (delayMs <= 0) {
+    throw new Error('见面时间必须晚于现在。');
+  }
+
+  if (delayMs < OFFLINE_INVITE_MIN_DELAY_MS) {
+    throw new Error('见面时间至少要安排在 30 分钟后。');
+  }
+
+  if (delayMs > OFFLINE_INVITE_MAX_DELAY_MS) {
+    throw new Error('见面时间不能超过 7 天后。');
+  }
+
+  return new Date(scheduledTime).toISOString();
+};
+
 const assertChatId = (chatId) => {
   if (chatId === null || chatId === undefined || chatId === '') {
     throw new Error('缺少消息框标识，无法创建线下会话。');
@@ -112,6 +143,8 @@ export const proposeOfflineSessionByUser = async ({
 }) => {
   assertChatId(chatId);
 
+  const normalizedScheduledFor = validateUserOfflineInviteTime(scheduledFor);
+
   const existingSession = await getPendingOfflineSession(chatId);
   if (existingSession) {
     throw new Error('已经有一场进行中/待处理的线下邀约，不能重复发起。');
@@ -129,7 +162,9 @@ export const proposeOfflineSessionByUser = async ({
       proposedBy: 'user',
       sceneLabel,
       sceneDescription,
-      scheduledFor,
+      scheduledFor: normalizedScheduledFor,
+      reviewStatus: 'pending',
+      reviewError: '',
       createdAt: now,
       updatedAt: now,
     });
@@ -145,9 +180,11 @@ export const proposeOfflineSessionByUser = async ({
         offlineSessionId: sessionId,
         sceneLabel,
         sceneDescription,
-        scheduledFor,
+        scheduledFor: normalizedScheduledFor,
         proposedBy: 'user',
         status: OFFLINE_SESSION_STATUSES.PENDING_REVIEW,
+        reviewStatus: 'pending',
+        reviewError: '',
       },
       isRead: true,
       timestamp: now,
@@ -190,6 +227,94 @@ const updateSessionAndCardStatus = async (sessionId, nextStatus, extraSessionFie
   });
 
   return db.offlineSessions.get(sessionId);
+};
+
+export const updateOfflineSessionReviewState = async (
+  sessionId,
+  reviewStatus,
+  reviewError = '',
+) => {
+  return db.transaction('rw', db.offlineSessions, db.messages, async () => {
+    const session = await db.offlineSessions.get(sessionId);
+    if (!session || session.status !== OFFLINE_SESSION_STATUSES.PENDING_REVIEW) return session || null;
+    const fields = { reviewStatus, reviewError };
+    await db.offlineSessions.update(sessionId, { ...fields, updatedAt: nowIso() });
+    const card = await db.messages.where('type').equals('offline_invite')
+      .filter((message) => message.metadata?.offlineSessionId === sessionId).first();
+    if (card) await db.messages.update(card.id, { metadata: { ...card.metadata, ...fields } });
+    return db.offlineSessions.get(sessionId);
+  });
+};
+
+/**
+ * 原子完成用户邀约审核：同步更新会话、线上邀约卡片和角色回复消息。
+ * 任一写入失败时，整个 Dexie transaction 都会回滚，避免留下半完成状态。
+ */
+export const finalizeUserOfflineSessionReview = async ({
+  sessionId,
+  decision,
+  replyText,
+}) => {
+  if (decision !== 'accept' && decision !== 'decline') {
+    throw new Error('无效的线下邀约审核结果。');
+  }
+
+  const nextStatus = decision === 'accept'
+    ? OFFLINE_SESSION_STATUSES.SCHEDULED
+    : OFFLINE_SESSION_STATUSES.DECLINED;
+  const reviewStatus = decision === 'accept' ? 'accepted' : 'declined';
+  const now = nowIso();
+  let result = null;
+
+  await db.transaction('rw', db.offlineSessions, db.messages, async () => {
+    const session = await db.offlineSessions.get(sessionId);
+    if (!session) throw new Error('线下邀约不存在。');
+
+    if (session.status !== OFFLINE_SESSION_STATUSES.PENDING_REVIEW) {
+      result = session;
+      return;
+    }
+
+    const cardMessage = await db.messages
+      .where('type')
+      .equals('offline_invite')
+      .filter((message) => message.metadata?.offlineSessionId === sessionId)
+      .first();
+
+    if (!cardMessage) throw new Error('找不到对应的线下邀约卡片。');
+
+    await db.offlineSessions.update(sessionId, {
+      status: nextStatus,
+      reviewStatus,
+      reviewError: '',
+      updatedAt: now,
+    });
+
+    await db.messages.update(cardMessage.id, {
+      metadata: {
+        ...cardMessage.metadata,
+        status: nextStatus,
+        reviewStatus,
+        reviewError: '',
+      },
+    });
+
+    await db.messages.add({
+      chatId: session.chatId,
+      characterId: session.characterId,
+      mode: 'online',
+      sender: 'character',
+      type: 'text',
+      content: replyText,
+      metadata: {},
+      isRead: false,
+      timestamp: now,
+    });
+
+    result = await db.offlineSessions.get(sessionId);
+  });
+
+  return result;
 };
 
 export const acceptOfflineSessionProposal = (sessionId) => (

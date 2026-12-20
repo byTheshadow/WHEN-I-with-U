@@ -2,8 +2,8 @@ import db from '../../db';
 import { generateResponse } from '../../services/aiService';
 import {
   getOfflineSession,
-  acceptOfflineSessionProposal,
-  declineOfflineSessionProposal,
+  finalizeUserOfflineSessionReview,
+  updateOfflineSessionReviewState,
 } from './offlineSessionService';
 
 const stripJsonFence = (value) => String(value || '').trim()
@@ -41,20 +41,31 @@ const formatScheduledForText = (scheduledFor) => {
   }
 };
 
-const postCharacterReplyMessage = async ({ chatId, characterId, content }) => {
-  const nowIso = new Date().toISOString();
+const notifyChatRoom = (chatId) => {
+  if (typeof window === 'undefined') return;
 
-  return db.messages.add({
-    chatId,
-    characterId,
-    mode: 'online',
-    sender: 'character',
-    type: 'text',
-    content,
-    metadata: {},
-    isRead: false,
-    timestamp: nowIso,
-  });
+  window.dispatchEvent(
+    new CustomEvent('new-local-message-inserted', {
+      detail: { chatId },
+    }),
+  );
+};
+
+const REVIEW_FAILURE_MESSAGE = '角色暂时没能回应这次邀约，可以点击卡片上的“重试审核”。';
+const reviewsInFlight = new Map();
+
+const markReviewFailed = async (sessionId, chatId) => {
+  try {
+    await updateOfflineSessionReviewState(
+      sessionId,
+      'failed',
+      REVIEW_FAILURE_MESSAGE,
+    );
+  } catch (persistError) {
+    console.error('[OfflineInvite] 保存审核失败状态失败：', persistError);
+  }
+
+  notifyChatRoom(chatId);
 };
 
 /**
@@ -62,17 +73,21 @@ const postCharacterReplyMessage = async ({ chatId, characterId, content }) => {
  * 1. 更新 offlineSessions 状态（accept -> scheduled / decline -> declined）
  * 2. 在线上聊天室里发一条角色回复消息，说明理由
  */
-export const evaluateUserProposedOfflineSession = async (sessionId) => {
+const runUserProposedOfflineSessionReview = async (sessionId) => {
   const session = await getOfflineSession(sessionId);
   if (!session || session.status !== 'pending_review') return null;
+  try {
+    await updateOfflineSessionReviewState(sessionId, 'pending', '');
 
-  const chat = await db.chats.get(session.chatId);
-  const character = await db.characters.get(session.characterId);
-  if (!chat || !character) return null;
+    const chat = await db.chats.get(session.chatId);
+    const character = await db.characters.get(session.characterId);
+    if (!chat || !character) {
+      throw new Error('聊天或角色资料不可用。');
+    }
 
-  const scheduledForText = formatScheduledForText(session.scheduledFor);
+    const scheduledForText = formatScheduledForText(session.scheduledFor);
 
-  const systemPrompt = `你正在扮演角色：${character.name}。
+    const systemPrompt = `你正在扮演角色：${character.name}。
 【角色人设】：${character.bio || '无'}
 【补充设定】：${character.extraNotes || '无'}
 
@@ -87,37 +102,41 @@ export const evaluateUserProposedOfflineSession = async (sessionId) => {
   "reply": "以角色口吻回复用户的一段话，说明同意或婉拒的理由，不超过80字"
 }`;
 
-  const rawContent = await generateResponse([
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: '请给出你的判断。' },
-  ]);
+    const rawContent = await generateResponse([
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: '请给出你的判断。' },
+    ]);
 
-  const parsed = parseDecisionJson(rawContent);
+    const parsed = parseDecisionJson(rawContent);
+    if (parsed?.decision !== 'accept' && parsed?.decision !== 'decline') {
+      throw new Error('角色审核结果格式无效。');
+    }
+    const decision = parsed.decision;
+    const replyText = String(parsed?.reply || '').trim()
+      || (decision === 'accept' ? '好，这个时间我可以。' : '这个时间我可能没办法，改天再约吧。');
 
-  const decision = parsed?.decision === 'decline' ? 'decline' : 'accept';
-  const replyText = String(parsed?.reply || '').trim()
-    || (decision === 'accept' ? '好，这个时间我可以。' : '这个时间我可能没办法，改天再约吧。');
+    await finalizeUserOfflineSessionReview({
+      sessionId,
+      decision,
+      replyText,
+    });
 
-  if (decision === 'accept') {
-    await acceptOfflineSessionProposal(sessionId);
-  } else {
-    await declineOfflineSessionProposal(sessionId);
+    // 通知正在打开的 ChatRoom 刷新，让邀约卡片状态和角色回复消息同时显示出来。
+    notifyChatRoom(session.chatId);
+
+    return { ok: true, decision, replyText };
+  } catch (error) {
+    await markReviewFailed(sessionId, session.chatId);
+    console.warn('[OfflineInvite] 角色审核失败：', error);
+    return { ok: false, error: REVIEW_FAILURE_MESSAGE };
   }
+};
 
-    await postCharacterReplyMessage({
-    chatId: session.chatId,
-    characterId: session.characterId,
-    content: replyText,
-  });
-
-  // 通知正在打开的 ChatRoom 刷新，让邀约卡片状态和角色回复消息同时显示出来。
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(
-      new CustomEvent('new-local-message-inserted', {
-        detail: { chatId: session.chatId },
-      }),
-    );
-  }
-
-  return { decision, replyText };
+export const evaluateUserProposedOfflineSession = (sessionId) => {
+  const key = String(sessionId);
+  if (reviewsInFlight.has(key)) return reviewsInFlight.get(key);
+  const review = runUserProposedOfflineSessionReview(sessionId)
+    .finally(() => reviewsInFlight.delete(key));
+  reviewsInFlight.set(key, review);
+  return review;
 };

@@ -1,6 +1,5 @@
 import db from '../../db';
 import { activateOfflineSession } from './offlineSessionService';
-import { triggerSystemNotification } from '../../services/aiService';
 
 let schedulerTimer = null;
 const CHECK_INTERVAL_MS = 30 * 1000;
@@ -29,13 +28,6 @@ const checkAndActivateDueSessions = async () => {
         );
       }
 
-      const character = await db.characters.get(session.characterId);
-
-      void triggerSystemNotification(
-        `${character?.name || '伴侣'} 在等你`,
-        `约定的时间到了：${session.sceneLabel}`,
-        character?.avatar,
-      );
     }
   } catch (error) {
     console.warn('[OfflineSessionScheduler] 检查失败，跳过本轮：', error);

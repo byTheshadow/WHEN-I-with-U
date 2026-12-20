@@ -5,6 +5,7 @@ import {
   acceptOfflineSessionProposal,
   declineOfflineSessionProposal,
 } from './offlineSessionService';
+import { evaluateUserProposedOfflineSession } from './offlineSessionJudgeService';
 
 const formatScheduledFor = (scheduledFor) => {
   try {
@@ -90,9 +91,12 @@ const OfflineInviteCard = ({ message, onEnterScene, onRefresh }) => {
     scheduledFor,
     proposedBy,
     status,
+    reviewStatus,
+    reviewError,
   } = message.metadata || {};
 
   const [isResponding, setIsResponding] = useState(false);
+  const [actionError, setActionError] = useState('');
 
   const scheduledForText = formatScheduledFor(scheduledFor);
   const countdownText = useCountdownText(scheduledFor, status === 'scheduled');
@@ -117,7 +121,26 @@ const OfflineInviteCard = ({ message, onEnterScene, onRefresh }) => {
     }
   };
 
+  const handleRetryReview = async () => {
+    setIsResponding(true);
+    setActionError('');
+
+    try {
+      const result = await evaluateUserProposedOfflineSession(offlineSessionId);
+      if (result && !result.ok) {
+        setActionError(result.error || '暂时无法完成审核，请稍后再试。');
+      }
+      await onRefresh?.();
+    } catch (error) {
+      setActionError(error?.message || '暂时无法完成审核，请稍后再试。');
+    } finally {
+      setIsResponding(false);
+    }
+  };
+
   if (status === 'pending_review' && proposedBy === 'user') {
+    const reviewFailed = reviewStatus === 'failed';
+
     return (
       <CardShell tone="muted">
         <div className="flex items-start gap-3">
@@ -133,7 +156,7 @@ const OfflineInviteCard = ({ message, onEnterScene, onRefresh }) => {
 
           <div className="min-w-0 flex-1">
             <div className="font-medium opacity-70">
-              等待对方回应你的邀约…
+              {reviewFailed ? '暂时没能得到对方回应' : '等待对方回应你的邀约…'}
             </div>
 
             <div className="mt-1.5 truncate text-[14px] font-semibold">
@@ -144,6 +167,31 @@ const OfflineInviteCard = ({ message, onEnterScene, onRefresh }) => {
               <div className="mt-1 text-[12px] opacity-60">
                 {scheduledForText}
               </div>
+            )}
+
+            {reviewFailed && (
+              <>
+                <div className="mt-1 text-[12px] opacity-65">
+                  {reviewError || '审核没有完成，可以重试。'}
+                </div>
+                {actionError && (
+                  <div role="alert" className="mt-1 text-[12px] text-red-500">
+                    {actionError}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  disabled={isResponding}
+                  onClick={handleRetryReview}
+                  className="mt-2 rounded-full px-3 py-1.5 font-semibold transition-opacity disabled:opacity-50"
+                  style={{
+                    background: 'var(--accent-color)',
+                    color: 'var(--accent-foreground)',
+                  }}
+                >
+                  {isResponding ? '正在重试…' : '重试审核'}
+                </button>
+              </>
             )}
           </div>
         </div>

@@ -1,22 +1,72 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
-import { proposeOfflineSessionByUser } from './offlineSessionService';
+import {
+  proposeOfflineSessionByUser,
+  validateUserOfflineInviteTime,
+  OFFLINE_INVITE_MIN_DELAY_MS,
+  OFFLINE_INVITE_MAX_DELAY_MS,
+} from './offlineSessionService';
 import { evaluateUserProposedOfflineSession } from './offlineSessionJudgeService';
+import { triggerGlobalToast } from '../../components/NotificationToast';
 
 const OfflineInviteComposer = ({ chatId, characterId, onClose, onCreated }) => {
   const [sceneLabel, setSceneLabel] = useState('');
   const [sceneDescription, setSceneDescription] = useState('');
   const [scheduledForLocal, setScheduledForLocal] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const scheduledForInputRef = useRef(null);
 
-  const handleSubmit = async () => {
-    if (!sceneLabel.trim() || !scheduledForLocal) return;
+  const toDateTimeLocalValue = (date) => {
+    const timezoneOffsetMs = date.getTimezoneOffset() * 60 * 1000;
+    return new Date(date.getTime() - timezoneOffsetMs).toISOString().slice(0, 16);
+  };
+
+  const minScheduledFor = toDateTimeLocalValue(
+    new Date(Date.now() + OFFLINE_INVITE_MIN_DELAY_MS),
+  );
+  const maxScheduledFor = toDateTimeLocalValue(
+    new Date(Date.now() + OFFLINE_INVITE_MAX_DELAY_MS),
+  );
+
+  const getScheduledForInputError = (input) => {
+    if (!input.value || input.validity.valueMissing) return '请选择见面时间。';
+    if (input.validity.badInput) return '请输入有效的见面时间。';
+    if (input.validity.rangeUnderflow) return '见面时间至少要安排在 30 分钟后。';
+    if (input.validity.rangeOverflow) return '见面时间不能超过 7 天后。';
+    return '';
+  };
+
+  const handleScheduledForInput = (event) => {
+    const input = event.currentTarget;
+    const inputError = getScheduledForInputError(input);
+    input.setCustomValidity(inputError);
+    setScheduledForLocal(input.value);
+    setErrorMessage(inputError);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setErrorMessage('');
+
+    if (!sceneLabel.trim()) {
+      setErrorMessage('请先填写见面场景。');
+      return;
+    }
+
+    const scheduledForInput = scheduledForInputRef.current;
+    if (!scheduledForInput || !event.currentTarget.reportValidity()) {
+      setErrorMessage(
+        getScheduledForInputError(scheduledForInput || { value: '', validity: { valueMissing: true } }),
+      );
+      return;
+    }
 
     setIsSubmitting(true);
 
     try {
-      const scheduledFor = new Date(scheduledForLocal).toISOString();
+      const scheduledFor = validateUserOfflineInviteTime(scheduledForLocal);
 
       const sessionId = await proposeOfflineSessionByUser({
         chatId,
@@ -26,10 +76,26 @@ const OfflineInviteComposer = ({ chatId, characterId, onClose, onCreated }) => {
         scheduledFor,
       });
 
-      onCreated?.();
+      await onCreated?.();
       onClose?.();
 
-      void evaluateUserProposedOfflineSession(sessionId);
+      const reviewResult = await evaluateUserProposedOfflineSession(sessionId);
+      if (reviewResult && !reviewResult.ok) {
+        triggerGlobalToast({
+          title: '邀约已发出，但回应暂时失败',
+          content: '请回到邀约卡片，点击“重试审核”。',
+          iconType: 'bell',
+          duration: 6000,
+        });
+      }
+    } catch (error) {
+      const message = error?.message || '邀约发送失败，请稍后再试。';
+      setErrorMessage(message);
+      triggerGlobalToast({
+        title: '线下邀约未发出',
+        content: message,
+        iconType: 'bell',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -49,7 +115,7 @@ const OfflineInviteComposer = ({ chatId, characterId, onClose, onCreated }) => {
           </button>
         </div>
 
-        <div className="space-y-3">
+        <form className="space-y-3" onSubmit={handleSubmit}>
           <input
             type="text"
             value={sceneLabel}
@@ -69,23 +135,48 @@ const OfflineInviteComposer = ({ chatId, characterId, onClose, onCreated }) => {
           />
 
           <input
+            ref={scheduledForInputRef}
             type="datetime-local"
             value={scheduledForLocal}
-            onChange={(event) => setScheduledForLocal(event.target.value)}
+            min={minScheduledFor}
+            max={maxScheduledFor}
+            required
+            onInput={handleScheduledForInput}
+            onChange={handleScheduledForInput}
+            onInvalid={(event) => {
+              setErrorMessage(getScheduledForInputError(event.currentTarget));
+            }}
             className="w-full rounded-xl p-2 outline-none"
             style={{ background: 'var(--control-soft-bg)', color: 'var(--text-main)' }}
           />
 
+          <div className="text-[11px] opacity-60">
+            可安排在 30 分钟后至 7 天内。
+          </div>
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="rounded-xl border px-3 py-2 text-[12px]"
+              style={{
+                borderColor: 'var(--accent-color)',
+                color: 'var(--text-main)',
+                background: 'var(--control-soft-bg)',
+              }}
+            >
+              {errorMessage}
+            </div>
+          )}
+
           <button
-            type="button"
+            type="submit"
             disabled={isSubmitting || !sceneLabel.trim() || !scheduledForLocal}
-            onClick={handleSubmit}
             className="w-full rounded-full py-2 font-semibold disabled:opacity-50"
             style={{ background: 'var(--accent-color)', color: 'var(--accent-foreground)' }}
           >
             发出邀约
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );
