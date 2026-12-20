@@ -6,11 +6,8 @@ import {
 } from 'lucide-react';
 
 import { checkForNewVersion } from './appVersionCheck';
+import { applyWebUpdate } from './applyWebUpdate';
 import './app-update.css';
-
-const UPDATE_MESSAGE = {
-  type: 'SKIP_WAITING',
-};
 
 const getServiceWorkerUrl = () => {
   return `${import.meta.env.BASE_URL}sw.js`;
@@ -29,7 +26,6 @@ const AppUpdatePrompt = ({
   const [isDismissed, setIsDismissed] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [applyTimedOut, setApplyTimedOut] = useState(false);
-  const applyTimerRef = useRef(null);
   const isApplyingRef = useRef(false);
 
   const markUpdateAvailable = useCallback((nextRegistration) => {
@@ -49,35 +45,7 @@ const AppUpdatePrompt = ({
     let currentRegistration = null;
     let isUnmounted = false;
 
-    const reloadAfterUpdate = () => {
-      if (applyTimerRef.current) {
-        window.clearTimeout(applyTimerRef.current);
-        applyTimerRef.current = null;
-      }
-
-      window.location.reload();
-    };
-
-    const handleControllerChange = () => {
-      if (isUnmounted) return;
-
-      /*
-       * 新 Service Worker 已经接管页面。
-       * 只在用户主动点击更新后刷新，避免后台自动刷新。
-       */
-      if (isApplyingRef.current) {
-        reloadAfterUpdate();
-      }
-    };
-
     const handleWorkerStateChange = (worker) => {
-      if (worker.state === 'activated' && isApplyingRef.current) {
-        // iOS Safari/PWA 有时不会可靠地派发 controllerchange，但 waiting
-        // worker 自己仍会进入 activated。两条路径都成功时只刷新一次即可。
-        reloadAfterUpdate();
-        return;
-      }
-
       if (worker.state !== 'installed') {
         return;
       }
@@ -157,148 +125,44 @@ const AppUpdatePrompt = ({
      * 打断正在使用的用户。
      */
 
-    navigator.serviceWorker.addEventListener(
-      'controllerchange',
-      handleControllerChange,
-    );
-
     void registerServiceWorker();
 
     return () => {
       isUnmounted = true;
-
-      navigator.serviceWorker.removeEventListener(
-        'controllerchange',
-        handleControllerChange,
-      );
-
       if (currentRegistration) {
-        currentRegistration.removeEventListener(
-          'updatefound',
-          handleUpdateFound,
-        );
+        currentRegistration.removeEventListener('updatefound', handleUpdateFound);
       }
     };
   }, [markUpdateAvailable]);
 
-  /*
-   * 2026-11：打开应用时，除了 Service Worker 自己的更新检查，还看一眼线上
-   * 页面是不是比当前跑的新。因为 sw.js 文件没变时（没改 CACHE_NAME），浏览器
-   * 不会发现新的 Service Worker，也就不会有弹窗。这里只在刚打开时做一次
-   * （稍等几秒，不和启动抢网络），不会在使用过程中反复检查。
-   * 没有等待中的 Service Worker 时，点"载入新的布置"会直接刷新页面，
-   * 此时缓存里的入口页已经被检测请求更新成最新版。
-   */
   useEffect(() => {
     let cancelled = false;
-
     const timerId = window.setTimeout(async () => {
       const hasNewVersion = await checkForNewVersion({ force: true });
-
-      if (!cancelled && hasNewVersion) {
-        setUpdateAvailable(true);
-      }
+      if (!cancelled && hasNewVersion) setUpdateAvailable(true);
     }, 4000);
-
     return () => {
       cancelled = true;
       window.clearTimeout(timerId);
     };
   }, []);
 
-  useEffect(() => () => {
-    if (applyTimerRef.current) {
-      window.clearTimeout(applyTimerRef.current);
-    }
-  }, []);
-
-  const handleApplyUpdate = () => {
-    if (isApplying) return;
-
-    // 先写 ref，再发送 SKIP_WAITING，避免移动端在 React 重新渲染前
-    // 就触发 controllerchange/statechange 而被旧闭包漏掉。
+  const handleApplyUpdate = async () => {
+    if (isApplyingRef.current) return;
     isApplyingRef.current = true;
     setIsApplying(true);
     setApplyTimedOut(false);
-
-    if (!registration) {
-      // 先让“正在载入”状态完成一次渲染，再刷新页面，避免点击后像没有反应。
-      applyTimerRef.current = window.setTimeout(() => {
-        window.location.reload();
-      }, 250);
-      return;
-    }
-
-    const waitingWorker = registration.waiting;
-
-    if (!waitingWorker) {
-      // 线上版本检查可能已经发现新入口页，但 SW 还没有进入 waiting 状态。
-      // 保留原有刷新策略，同时先给用户一个明确的进行中反馈。
-      registration.update().catch(() => {});
-      applyTimerRef.current = window.setTimeout(() => {
-        window.location.reload();
-      }, 250);
-      return;
-    }
-
-    const handleWaitingWorkerStateChange = () => {
-      if (waitingWorker.state === 'activated' && isApplyingRef.current) {
-        waitingWorker.removeEventListener(
-          'statechange',
-          handleWaitingWorkerStateChange,
-        );
-
-        if (applyTimerRef.current) {
-          window.clearTimeout(applyTimerRef.current);
-          applyTimerRef.current = null;
-        }
-
-        window.location.reload();
-      }
-    };
-
-    waitingWorker.addEventListener(
-      'statechange',
-      handleWaitingWorkerStateChange,
-    );
-    waitingWorker.postMessage(UPDATE_MESSAGE);
-
-    /*
-     * 2026-11：点击更新后弹窗保持显示"正在载入"状态。
-     * 12 秒内新版本还没接管页面，就提示没有成功并给出重试入口，
-     * 避免用户面对一个没有任何反馈的界面。
-     */
-    if (applyTimerRef.current) {
-      window.clearTimeout(applyTimerRef.current);
-    }
-
-    applyTimerRef.current = window.setTimeout(() => {
+    try {
+      await applyWebUpdate(registration);
+    } catch (error) {
+      console.warn('[PWA] Update failed:', error);
+      isApplyingRef.current = false;
       setApplyTimedOut(true);
-    }, 12000);
-
-    /*
-     * 某些浏览器可能已经激活但没有及时触发 controllerchange。
-     * 这里不立即刷新，优先等待新 SW 接管，避免刷新过早。
-     */
+    }
   };
 
   const handleRetryApply = () => {
-    isApplyingRef.current = true;
-    setIsApplying(false);
-    setApplyTimedOut(false);
-
-    if (registration?.waiting) {
-      setIsApplying(true);
-      registration.waiting.postMessage(UPDATE_MESSAGE);
-
-      applyTimerRef.current = window.setTimeout(() => {
-        setApplyTimedOut(true);
-      }, 12000);
-
-      return;
-    }
-
-    window.location.reload();
+    void handleApplyUpdate();
   };
 
   const handleDismiss = () => {

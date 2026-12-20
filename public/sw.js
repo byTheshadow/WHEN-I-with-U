@@ -1,7 +1,7 @@
 // public/sw.js
 
 // 每次发布一个需要用户更新的版本时，递增此版本号以激活新 SW
-const CACHE_NAME = 'when-i-with-u-v20';
+const CACHE_NAME = 'when-i-with-u-v21';
 
 // 由 Service Worker 的注册 scope 自动确定实际部署路径
 const APP_SCOPE = self.registration.scope;
@@ -115,23 +115,18 @@ self.addEventListener('fetch', (event) => {
   // 永远检测不出更新），并顺手把拿到的新 index.html 写进缓存，这样页面确认更新
   // 后重新加载，直接就是新版，不用再开第二次。离线或失败时请求直接失败，页面静默忽略。
   if (requestUrl.searchParams.has('__vc')) {
-    event.respondWith(
-      fetch(APP_INDEX_URL, { cache: 'reload' }).then((response) => {
-        if (response && response.ok) {
-          const responseCopy = response.clone();
-
-          event.waitUntil(
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put(APP_INDEX_URL, responseCopy))
-              .catch(() => {}),
-          );
+    event.respondWith((async () => {
+      const response = await fetch(APP_INDEX_URL, { cache: 'reload' });
+      if (response.ok) {
+        const html = await response.clone().text();
+        if (!/<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/assets\/[^"']+["']/i.test(html)) {
+          return new Response('Invalid application entry', { status: 502 });
         }
-
-        return response;
-      }),
-    );
-
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(APP_INDEX_URL, response.clone());
+      }
+      return response;
+    })());
     return;
   }
   // 圣诞纸艺场景曾经在 public 目录缺失时被历史 fallback 响应污染过缓存。
