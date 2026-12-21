@@ -4,7 +4,8 @@ import { createRadioGame, remaining, validateClue, submitClue, guessCard, endLis
 import { requestRadioAction } from './moonlightRadioAi';
 import RadioSignal from './RadioSignal';
 import RadioHelpDialog from './RadioHelpDialog';
-import { CircleHelp, AlertCircle, RotateCcw, Radio } from 'lucide-react';
+import RadioChatPicker from './RadioChatPicker';
+import { CircleHelp, AlertCircle, RotateCcw, Radio, MessageSquareText } from 'lucide-react';
 import { listRadioChats, writeRadioResult } from './moonlightRadioResult';
 import '../textGameShared.css';
 import './moonlightRadio.css';
@@ -62,9 +63,11 @@ export default function MoonlightRadioGame({ onExitToHall }) {
   const openChat = (item, chat) => {
     let next = sessions.get(chat.id);
     if (!next) {
-      next = { ...createRadioGame(), chatId: chat.id, characterId: item.id };
+      next = { ...createRadioGame(), chatId: chat.id, chatTitle: chat.title || item.name + '的聊天窗', characterId: item.id };
       sessions.set(chat.id, next);
     }
+    next = { ...next, chatTitle: chat.title || item.name + '的聊天窗' };
+    sessions.set(chat.id, next);
     setCharacter(item);
     setPendingCharacter(null);
     setGame(next);
@@ -91,7 +94,7 @@ export default function MoonlightRadioGame({ onExitToHall }) {
   };
   const restart = () => {
     if (locked.current) return;
-    commit({ ...createRadioGame(), chatId: game.chatId, characterId: character.id });
+    commit({ ...createRadioGame(), chatId: game.chatId, chatTitle: game.chatTitle, characterId: character.id });
     setDraft('');
     setCount(1);
   };
@@ -147,20 +150,16 @@ export default function MoonlightRadioGame({ onExitToHall }) {
       <span>交换暗号，点亮四张目标词卡</span>
       <RadioSignal active={busy} />
     </header>
-    {!character && pendingCharacter ? <section className="radio-panel">
-      <h3>选择聊天窗</h3>
-      <p>{pendingCharacter.name}</p>
-      {chatChoices === null ? <p>正在读取聊天窗……</p> : chatChoices.length === 0 ?
-        <p>没有可用的聊天窗，请先为该角色建立聊天。</p> :
-        chatChoices.map(chat => <button className="radio-action" key={chat.id}
-          onClick={() => openChat(pendingCharacter, chat)}>{chat.title || '聊天窗 ' + chat.id}</button>)}
-      {error && <p role="alert">{error}</p>}
-      <button className="radio-back" onClick={() => {
+    {!character && pendingCharacter ? <RadioChatPicker
+      character={pendingCharacter} chats={chatChoices} error={error} sessions={sessions}
+      onSelect={chat => openChat(pendingCharacter, chat)}
+      onRetry={() => pick(pendingCharacter)}
+      onBack={() => {
         selectionVersion.current++;
         setPendingCharacter(null);
         setError('');
-      }}>返回选择搭档</button>
-    </section> : !character ? <>
+      }}
+    /> : !character ? <>
       <h3>选择搭档</h3>
       {error && <p role="alert">{error}</p>}
       {characters === null ? <p>正在读取角色……</p> : !characters.length ? <p>还没有可用角色。</p> :
@@ -181,7 +180,12 @@ export default function MoonlightRadioGame({ onExitToHall }) {
       <button onClick={restart} disabled={writeStatus !== 'saved'}>再开一局</button><button onClick={onExitToHall}>回大厅</button>
     </section> : <>
       <div className="radio-status"><strong>搭档 · {character.name}</strong>
+        <span>词组 · {game.deckTitle || '街角夜色'}</span>
         <span>第 {game.round + 1} / 6 回合</span><span>已点亮 {game.lit.length} / 4</span>
+      </div>
+      <div className="radio-bound-chat">
+        <MessageSquareText size={17} aria-hidden="true" />
+        <div><small>已绑定聊天窗 · #{game.chatId}</small><strong>{game.chatTitle || character.name + '的聊天窗'}</strong></div>
       </div>
       <section className="radio-panel" aria-live="polite">
         <h3>{userClue ? '你在发信' : userGuess ? '你在收听' :

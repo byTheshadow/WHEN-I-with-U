@@ -1,8 +1,4 @@
-export const RADIO_DECKS = [
-  ['路灯', '围巾', '车票', '旧书', '橘子', '收音机', '手套', '水杯', '雨伞'],
-  ['海风', '贝壳', '灯塔', '船票', '沙滩', '帆船', '浪花', '码头', '月亮'],
-  ['钢琴', '唱片', '琴弦', '舞鞋', '剧院', '麦克风', '乐谱', '掌声', '幕布'],
-];
+import { RADIO_DECKS, RADIO_DECK_TITLES } from './moonlightRadioDecks.js';
 
 export const otherSide = side => side === 'char' ? 'user' : 'char';
 
@@ -16,11 +12,12 @@ export function shuffle(items, random = Math.random) {
 }
 
 export function createRadioGame(random = Math.random) {
-  const words = shuffle(RADIO_DECKS[Math.floor(random() * RADIO_DECKS.length)], random);
+  const deckIndex = Math.floor(random() * RADIO_DECKS.length);
+  const words = shuffle(RADIO_DECKS[deckIndex], random);
   const ids = shuffle(words.map((_, i) => i), random);
   return {
     sessionId: globalThis.crypto?.randomUUID?.() || (Date.now() + '-' + Math.random().toString(36).slice(2)),
-    words, targets: { char: ids.slice(0, 2), user: ids.slice(2, 4) },
+    deckTitle: RADIO_DECK_TITLES[deckIndex], words, targets: { char: ids.slice(0, 2), user: ids.slice(2, 4) },
     lit: [], host: 'char', round: 0, phase: 'clue', clue: '', allowance: 0,
     guesses: 0, notice: '', history: [],
   };

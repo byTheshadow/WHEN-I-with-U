@@ -150,3 +150,62 @@
   background: #353052; color: white; cursor: pointer;
 }
 .radio-help-dialog button:focus-visible { outline: 2px solid #7568bc; outline-offset: 3px; }
+
+.radio-chat-picker {
+  margin: 16px 0; padding: 18px; border: 1px solid var(--tgh-hairline);
+  border-radius: 18px; background: var(--tgh-paper-card);
+}
+.radio-picker-heading { display: flex; align-items: center; gap: 12px; }
+.radio-picker-icon {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 13px; background: #e7e3fa; color: #53488e; flex: 0 0 auto;
+}
+.radio-picker-heading h3, .radio-picker-heading p { margin: 0; }
+.radio-picker-heading h3 { font-size: 18px; }
+.radio-picker-heading p { font-size: 12px; color: var(--tgh-ink-soft); margin-top: 3px; }
+.radio-picker-explainer { font-size: 13px; line-height: 1.65; color: var(--tgh-ink-soft); margin: 14px 0; }
+.radio-chat-list { display: grid; gap: 9px; }
+.radio-screen .radio-chat-option {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 14px; text-align: left; border: 1px solid #d6d2e8; border-radius: 13px;
+  background: #f7f5fd; color: #302b4a;
+}
+.radio-chat-option-text { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.radio-chat-option-text strong { font-size: 15px; }
+.radio-chat-option-text small { font-size: 11px; color: #625b7d; }
+.radio-chat-badge { justify-self: start; font-size: 10px; border-radius: 8px; padding: 3px 7px; background: #e5dffb; color: #51458a; }
+.radio-chat-option > svg { flex: 0 0 auto; color: #695b9d; }
+.radio-screen .radio-picker-back {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 14px;
+  background: transparent; border: 0; padding: 6px 0; color: var(--tgh-ink-soft); font-size: 13px;
+}
+.radio-picker-empty { padding: 12px; background: #f0edf9; border-radius: 12px; color: #514b73; font-size: 13px; line-height: 1.6; }
+
+/* 聊天窗名称优先占据独立一行，辅助信息按可用宽度换行 */
+.radio-screen .radio-chat-option {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; justify-items: start; gap: 12px;
+}
+.radio-chat-option-text { display: grid; width: 100%; min-width: 0; gap: 6px; }
+.radio-chat-title, .radio-bound-chat strong {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal;
+  line-height: 1.4;
+}
+.radio-chat-meta { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: 4px 10px; }
+.radio-chat-meta small { min-width: 0; overflow-wrap: anywhere; }
+.radio-chat-option-text > small { line-height: 1.45; overflow-wrap: anywhere; }
+.radio-screen .radio-chat-option.is-bound {
+  background: #222238; border-color: #454264; color: #f5f3ff;
+}
+.radio-chat-option.is-bound .radio-chat-option-text small,
+.radio-chat-option.is-bound > svg { color: #c3bfea; }
+.radio-chat-option.is-bound .radio-chat-badge { background: #444063; color: #eeeaff; }
+.radio-bound-chat {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
+  gap: 10px; margin-top: 12px; padding: 11px 13px; border-radius: 13px;
+  background: #222238; border: 1px solid #454264; color: #f5f3ff;
+}
+.radio-bound-chat > svg { margin-top: 2px; color: #b9b1fa; }
+.radio-bound-chat > div { display: grid; gap: 3px; min-width: 0; }
+.radio-bound-chat small { color: #c3bfea; font-size: 11px; overflow-wrap: anywhere; }
+.radio-bound-chat strong { font-size: 14px; }

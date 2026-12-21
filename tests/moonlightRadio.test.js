@@ -95,3 +95,18 @@ test('persona is included and missing or invalid character lines require a retry
   assert.equal(parseRadioResponse('{"card":1,"line":""}', listening), null);
   assert.deepEqual(parseRadioResponse('{"card":1,"line":"我选这个。"}', listening), { id: 0, line: '我选这个。' });
 });
+test('all themed decks have nine distinct cards and a matching title', async () => {
+  const { RADIO_DECKS, RADIO_DECK_TITLES } = await import('../src/apps/textgames/moonlightRadio/moonlightRadioDecks.js');
+  assert.equal(RADIO_DECKS.length, RADIO_DECK_TITLES.length);
+  assert.ok(RADIO_DECKS.length >= 15);
+  assert.equal(new Set(RADIO_DECK_TITLES).size, RADIO_DECK_TITLES.length);
+  for (let index = 0; index < RADIO_DECKS.length; index++) {
+    const deck = RADIO_DECKS[index];
+    assert.equal(deck.length, 9);
+    assert.equal(new Set(deck).size, 9);
+    assert.ok(deck.every(word => word.trim() && word.length <= 6));
+    const game = createRadioGame(() => (index + .1) / RADIO_DECKS.length);
+    assert.equal(game.deckTitle, RADIO_DECK_TITLES[index]);
+    assert.deepEqual(new Set(game.words), new Set(deck));
+  }
+});
