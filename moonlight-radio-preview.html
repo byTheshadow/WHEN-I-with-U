@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月光电台 · 界面预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10111b;color:#eeeef7;font-family:system-ui,"Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9187ff;outline-offset:3px}
+.stage{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;gap:48px;padding:36px 20px;background:radial-gradient(ellipse at 35% 20%,#292942,transparent 60%)}
+.notes{width:240px;padding-top:30px}.notes h1{font-family:serif;font-size:32px;margin:8px 0}.notes p{font-size:13px;line-height:1.8;color:#b8b8ce}.notes button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid #46465d;border-radius:10px;background:#222333;color:#eeeef7}.notes button[aria-pressed=true]{background:#393651;border-color:#a49aff}
+.phone{width:390px;max-width:100%;border-radius:28px;background:#f6f6f4;color:#17171c;padding:20px 18px 36px;box-shadow:0 24px 80px #0007}
+.back{border:1px solid #d9d8dd;border-radius:12px;padding:8px 12px;background:white;color:#24242b;font-size:13px}
+.hero{position:relative;overflow:hidden;margin:18px 0 24px;padding:26px 22px 16px;border-radius:20px;color:#f6f6f4;border:1px solid #41435c;background:radial-gradient(ellipse at 80% 0%,#3e426a,transparent 65%),#171827}
+.hero .label{font-size:10px;letter-spacing:.22em;color:#c0bff4;margin:0}.hero h2{font-family:"Songti SC","SimSun",serif;font-size:34px;letter-spacing:.08em;margin:8px 0}.hero span{font-size:13px;color:#c6c6dc}.signal{height:42px;margin-top:16px;color:#b9b6ff}.signal svg{width:100%;height:100%;overflow:visible}
+.status{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:#555563}.panel{margin:16px 0;padding:16px;border:1px solid #dedce6;border-left:3px solid #827bc7;border-radius:16px;background:white}.panel h3{margin:0 0 6px;font-size:19px}.panel p{margin:6px 0;font-size:14px}.private,.clue{font-weight:700;color:#50478f}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.card{min-height:68px;border:1px solid #dedce6;border-radius:12px;background:white;color:#17171c;display:flex;flex-direction:column;align-items:center;justify-content:center}.card:disabled{cursor:default}.card.lit{background:#e1dfff;border-color:#827bc7;color:#29234e}.card small{font-size:10px}.action{border:0;border-radius:12px;padding:11px 16px;background:#23232c;color:white;margin:8px 6px 0 0}.form{display:grid;gap:9px}.form label{font-size:13px;display:grid;gap:5px}.form input,.form select{border:1px solid #d9d8dd;border-radius:10px;background:white;padding:10px;color:#17171c}
+@media(max-width:680px){.stage{flex-direction:column;align-items:center;gap:18px;padding:14px}.notes{width:min(390px,100%);padding:0}.notes h1{font-size:22px}.notes p{margin:4px 0}.notes button{display:inline-block;width:auto;margin:4px 3px;padding:8px}.phone{border-radius:18px}}
+</style></head><body><main class="stage">
+<aside class="notes"><h1>月光电台</h1><p>界面交互预览。使用示例词卡切换不同阶段，角色行动为本地演示。</p>
+<div id="views"></div></aside>
+<section class="phone"><button class="back" id="back">返回大厅</button>
+<header class="hero"><p class="label">MOONLIGHT RADIO</p><h2>月光电台</h2><span>交换暗号，点亮四张目标词卡</span>
+<div class="signal" aria-hidden="true"><svg viewBox="0 0 320 54" preserveAspectRatio="none"><path d="M0 27H320" stroke="currentColor" opacity=".22" fill="none"/><path d="M0 27h24l5 -3 6 6 6 -9 5 12 7 -21 6 30 7 -38 7 45 7 -42 7 31 6 -19 5 9 8 -5 6 4h19l5 -5 6 10 6 -18 6 25 6 -32 7 40 7 -35 6 26 7 -16 6 8 6 -4h22l5 -4 5 8 6 -13 7 18 6 -22 7 26 6 -21 7 15 6 -9 6 4h25" fill="none" stroke="currentColor" stroke-width="1.4" style="filter:drop-shadow(0 0 4px #938bff)"/></svg></div></header>
+<div id="content"></div></section></main>
+<script>
+const words=['路灯','围巾','车票','旧书','橘子','收音机','手套','水杯','雨伞'];
+const views=['你在收听','你在发信','点亮词卡','结算页'];
+const content=document.getElementById('content');let view=0,lit=[1],clue='保暖',message='';
+function render(){
+ document.getElementById('views').innerHTML=views.map((v,i)=>'<button aria-pressed="'+(i===view)+'" data-view="'+i+'">'+v+'</button>').join('');
+ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=+b.dataset.view;lit=view===3?[1,6,0,2]:[1];message='';render()});
+ if(view===3){content.innerHTML='<section class="panel"><h3>通关了</h3><p>共 3 回合，点亮 4 / 4 张。</p><p>目标词卡：围巾、手套、路灯、车票</p><p class="private">已写回聊天窗</p><button class="action" id="again">再开一局</button><button class="action" id="hall">回大厅</button></section>';document.getElementById('again').onclick=()=>{view=0;lit=[1];render()};document.getElementById('hall').onclick=hall;return}
+ const host=view===1;
+ content.innerHTML='<div class="status"><strong>搭档 · TA</strong><span>第 '+(host?'2':'1')+' / 6 回合</span><span>已点亮 '+lit.length+' / 4</span></div><section class="panel"><h3>'+(host?'你在发信':'你在收听')+'</h3><p>'+(host?'给自己的剩余目标写一个暗号。':'根据暗号选择词卡。')+'</p><p class="'+(host?'private':'clue')+'">'+(host?'你的目标：路灯、车票':'暗号 · '+clue+'　2 张')+'</p>'+(message?'<p>'+message+'</p>':'')+'</section><div class="board">'+words.map((w,i)=>'<button class="card '+(lit.includes(i)?'lit':'')+'" data-card="'+i+'" '+(host||lit.includes(i)?'disabled':'')+'>'+w+(lit.includes(i)?'<small>已点亮</small>':'')+'</button>').join('')+'</div>'+
+ (host?'<form class="form" id="form"><label>短暗号<input id="draft" required maxlength="24" placeholder="输入短词或短语"></label><label>提示张数<select><option>1</option><option>2</option></select></label><button class="action">发送暗号</button></form>':'<button class="action" id="stop">结束收听</button>');
+ document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{let i=+b.dataset.card;if(i===1||i===6){lit=[...lit,i];message='点亮了 '+words[i];if(i===6)view=1}else{message='串台了';view=1}render()});
+ if(host)document.getElementById('form').onsubmit=e=>{e.preventDefault();clue=document.getElementById('draft').value;view=2;message='';render()};
+ else document.getElementById('stop').onclick=()=>{view=1;message='本轮收听结束';render()};
+}
+function hall(){view=0;lit=[1];message='';render()}
+document.getElementById('back').onclick=hall;render();
+</script></body></html>

@@ -21,6 +21,7 @@ import UndercoverGame from './undercover/UndercoverGame';
 import LiarsDiceGame from './liarsDice/LiarsDiceGame';
 import SkullGame from './skull/SkullGame';
 import TwoTruthsOneLieGame from './twoTruthsOneLie/TwoTruthsOneLieGame';
+import MoonlightRadioGame from './moonlightRadio/MoonlightRadioGame';
 import FoodJudgeGame from './foodJudge/FoodJudgeGame';
 import './textGameHall.css';
 
@@ -35,6 +36,7 @@ const GAME_COMPONENTS = {
   'skull': SkullGame,
   'two-truths-one-lie': TwoTruthsOneLieGame,
   'food-judge': FoodJudgeGame,
+  'moonlight-radio': MoonlightRadioGame,
 };
 
 const ChevronIcon = () => (

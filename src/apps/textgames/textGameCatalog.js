@@ -16,6 +16,15 @@ export const TEXT_GAME_STATUS = {
 
 export const TEXT_GAME_CATALOG = [
   {
+    id: 'moonlight-radio',
+    title: '月光电台',
+    titleEn: 'Moonlight Radio',
+    desc: '轮流发出暗号，在六回合内合作点亮四张词卡。',
+    mode: '双人合作',
+    modeEmphasis: true,
+    status: TEXT_GAME_STATUS.AVAILABLE,
+  },
+  {
     id: 'tic-tac-toe',
     title: '井字棋',
     titleEn: 'Three in a row',
