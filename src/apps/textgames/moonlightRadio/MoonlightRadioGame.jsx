@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { listCharactersForPicker } from '../textGameSharedService';
 import { createRadioGame, remaining, validateClue, submitClue, guessCard, endListening } from './moonlightRadioEngine.js';
 import { requestRadioAction } from './moonlightRadioAi';
 import RadioSignal from './RadioSignal';
+import RadioHelpDialog from './RadioHelpDialog';
+import { CircleHelp, AlertCircle, RotateCcw, Radio } from 'lucide-react';
 import { listRadioChats, writeRadioResult } from './moonlightRadioResult';
 import '../textGameShared.css';
 import './moonlightRadio.css';
@@ -23,6 +25,9 @@ export default function MoonlightRadioGame({ onExitToHall }) {
   const [busy, setBusy] = useState(false);
   const [writeStatus, setWriteStatus] = useState('');
   const [writeAttempt, setWriteAttempt] = useState(0);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+  const autoStep = useRef(null);
   const locked = useRef(false);
   const mounted = useRef(true);
 
@@ -125,12 +130,22 @@ export default function MoonlightRadioGame({ onExitToHall }) {
   const userGuess = game?.phase === 'guess' && game.host === 'char';
   const needsAi = game && !finished && !userClue && !userGuess;
 
+  useEffect(() => {
+    if (!needsAi || !character || autoStep.current === game) return;
+    autoStep.current = game;
+    actAsCharacter();
+  }, [game, character, needsAi]);
   return <div className="radio-screen">
     <button className="radio-back" type="button" onClick={onExitToHall}>返回大厅</button>
     <header className="radio-head">
-      <p>MOONLIGHT RADIO</p><h2>月光电台</h2>
+      <p>MOONLIGHT RADIO</p>
+      <div className="radio-head-title">
+        <h2>月光电台</h2>
+        <button className="radio-help-button" type="button" aria-label="打开帮助手册"
+          title="帮助手册" onClick={() => setHelpOpen(true)}><CircleHelp size={21} /></button>
+      </div>
       <span>交换暗号，点亮四张目标词卡</span>
-      <RadioSignal />
+      <RadioSignal active={busy} />
     </header>
     {!character && pendingCharacter ? <section className="radio-panel">
       <h3>选择聊天窗</h3>
@@ -193,10 +208,21 @@ export default function MoonlightRadioGame({ onExitToHall }) {
         <button type="submit">发送暗号</button>
       </form>}
       {userGuess && <button className="radio-action" onClick={() => commit(endListening(game))}>结束收听</button>}
-      {needsAi && <button className="radio-action" disabled={busy} onClick={actAsCharacter}>
-        {busy ? '电台连接中……' : error ? '重 roll 当前步骤' : game.phase === 'clue' ? '请搭档发信' : '让搭档猜一张'}
-      </button>}
-      {error && <p role="alert">{error}</p>}
+      {needsAi && !error && <div className="radio-connection" role="status">
+        <Radio size={17} /><span>正在接收搭档的信号……</span>
+      </div>}
+      {needsAi && error && <div className="radio-error" role="alert">
+        <AlertCircle size={20} />
+        <div><strong>信号接收失败</strong><p>{error}</p><small>当前回合已保留，可以重新连接。</small>
+          <button className="radio-retry" disabled={busy} onClick={actAsCharacter}>
+            <RotateCcw size={15} />重 roll 当前步骤
+          </button>
+        </div>
+      </div>}
+      {!needsAi && error && <div className="radio-error" role="alert">
+        <AlertCircle size={18} /><p>{error}</p>
+      </div>}
     </>}
+    {helpOpen && <RadioHelpDialog onClose={closeHelp} />}
   </div>;
 }
