@@ -30,6 +30,7 @@
 // 自动扫描"处理，间隔选跟 almanacPortrait/parallelOrbit 一样的 60 分钟
 // ——完全没冷却的动作，靠检查间隔本身来避免太频繁。
 import db from '../db';
+import { runVisitScheduler } from '../apps/messages/visits/visitScheduler';
 import { runRhythmScheduler } from './rhythmScheduler';
 import { runCallScheduler } from './callScheduler';
 import { runParallelOrbitScheduler } from './parallelOrbitScheduler';
@@ -64,6 +65,8 @@ const REGISTRATIONS = [
   // 同一个"不在启动瞬间自动扫描"处理，60 分钟一次。
   { name: 'pixelDoll', intervalMs: 60 * 60 * 1000, run: runPixelDollScheduler },
   { name: 'privateAreaNightly', intervalMs: 3 * 60 * 1000, run: runPrivateAreaNightly },
+  // 来访可能等待网络请求，放在已有任务之后执行。
+  { name: 'visits', intervalMs: 60 * 60 * 1000, run: runVisitScheduler },
 ];
 
 // 原本就不在启动瞬间立即检查一次的调度器，见文件顶部说明。

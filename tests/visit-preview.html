@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>来访提示预览</title>
+  <style>
+    body { margin: 0; background: #e9e9eb; font-family: system-ui, sans-serif; }
+    .preview { --bg-surface: #faf8f5; --card-bg: #fffaf5; --card-border: #d9d2cb; --text-main: #292522; --text-muted: #746c66; --accent-color: #98745c; --control-soft-bg: #eee5dd; width: min(360px, 100%); height: min(680px, 85dvh); margin: 20px auto; display: flex; flex-direction: column; background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--card-border); border-radius: 18px; overflow: hidden; }
+    .preview header, .preview footer { padding: 14px; }
+    .preview main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px; }
+    .sample { width: fit-content; padding: 9px 13px; border-radius: 14px; background: #e9e0d6; margin: 8px 0; }
+    .preview footer { border-top: 1px solid var(--card-border); }
+    .preview input { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid var(--card-border); border-radius: 12px; }
+  </style>
+</head>
+<body><div id="root"></div><script type="module" src="/tests/visitPreview.jsx"></script></body>
+</html>

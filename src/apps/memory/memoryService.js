@@ -896,6 +896,8 @@ export const destroyChatWithMemories = async (chatId) => {
     db.pixelDollProfiles,
     db.pixelDollParts,
     db.pixelDollGifts,
+    db.visitLogs,
+    db.visitStates,
     async () => {
       await db.messages
         .where('chatId')
@@ -942,6 +944,8 @@ export const destroyChatWithMemories = async (chatId) => {
         .equals(chatId)
         .delete();
 
+      await db.visitLogs.where('chatId').equals(chatId).delete();
+      await db.visitStates.delete(chatId);
       await db.chats.delete(chatId);
     }
   );

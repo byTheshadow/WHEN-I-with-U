@@ -233,6 +233,8 @@ export const ChatSettingsModal = ({
   const [rhythmEnabled, setRhythmEnabled] = useState(
     chat?.rhythmEnabled !== false
   );
+  const [visitsEnabled, setVisitsEnabled] = useState(chat?.visitsEnabled === true);
+  const [visitSettingBusy, setVisitSettingBusy] = useState(false);
 
   // 角色是否可以自己主动重新布置DIY小屋（不限次数，由角色自己把握
   // 节奏）。未设置时默认视为开启，跟 rhythmEnabled 同一个取舍。
@@ -657,6 +659,32 @@ const handleToggleLocation = async () => {
     }
   };
 
+    const handleToggleVisits = async () => {
+    if (chat?.id == null || visitSettingBusy) return;
+    const next = !visitsEnabled;
+    setVisitSettingBusy(true);
+    try {
+      const updated = await db.transaction('rw', db.chats, db.visitStates, async () => {
+        const count = await db.chats.update(chat.id, { visitsEnabled: next });
+        if (!next && count) {
+          await db.visitStates.update(chat.id, { attemptId: null });
+        }
+        if (next && count) {
+          const state = await db.visitStates.get(chat.id);
+          await db.visitStates.put({ ...state, chatId: chat.id, lastAttemptAt: Date.now(), attemptId: null });
+        }
+        return count;
+      });
+      if (!updated) return;
+      setVisitsEnabled(next);
+      onUpdatedUserPersona?.({ visitsEnabled: next });
+    } catch (error) {
+      console.warn('[ChatSettingsModal] 来访设置保存失败', error);
+    } finally {
+      setVisitSettingBusy(false);
+    }
+  };
+
     const handleToggleRhythmEnabled = async () => {
     if (!chat?.id) return;
 
@@ -753,7 +781,9 @@ const handleToggleLocation = async () => {
       .filter((message) => message.type === 'photo')
       .primaryKeys();
 
-    await db.transaction('rw', db.chats, db.messages, db.chatHtmlCards, async () => {
+    await db.transaction('rw', db.chats, db.messages, db.chatHtmlCards, db.visitLogs, db.visitStates, async () => {
+      await db.visitLogs.where('chatId').equals(chat.id).delete();
+      await db.visitStates.delete(chat.id);
       await db.chats.delete(chat.id);
       await db.messages.where('chatId').equals(chat.id).delete();
       await db.chatHtmlCards.where('chatId').equals(chat.id).delete();
@@ -1444,6 +1474,25 @@ const handleToggleLocation = async () => {
 </button>
 
 </div>
+
+        <div
+          className="flex items-center justify-between gap-4 rounded-2xl border p-3"
+          style={{ background: 'var(--control-soft-bg)', borderColor: 'var(--card-border)' }}
+        >
+          <div className="min-w-0">
+            <p className="text-xs font-medium">TA 来过</p>
+            <p className="mt-1 text-[10px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              开启后，角色偶尔安静来访。命中时会调用一次 AI，不发送消息。默认关闭。
+            </p>
+          </div>
+          <button type="button" role="switch" aria-label="TA 来过" aria-checked={visitsEnabled}
+            disabled={visitSettingBusy} onClick={handleToggleVisits}
+            className="relative h-5 w-10 shrink-0 overflow-hidden rounded-full transition-colors"
+            style={{ background: visitsEnabled ? 'var(--accent-color)' : 'var(--divider)' }}>
+            <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full transition-transform"
+              style={{ background: 'var(--bg-main)', transform: visitsEnabled ? 'translateX(20px)' : 'translateX(0)' }} />
+          </button>
+        </div>
 
         {/* Rhythm 主动寄语 */}
         <div

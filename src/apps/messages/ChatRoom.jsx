@@ -52,6 +52,7 @@ import {
 
 import Dexie, { liveQuery } from 'dexie';
 import db from '../../db';
+const VisitBanner = lazy(() => import('./visits/VisitBanner'));
 import { clearPhotoMessageMedia } from './chatMediaCleanupService';
 import {
   releasePhotoObjectUrl,
@@ -3027,6 +3028,9 @@ const handleCancelAiResponse = () => {
         />
         </>
         )}
+        <Suspense fallback={null}>
+          <VisitBanner key={chatId} chatId={chatId} onExpand={() => { isPinnedToBottomRef.current = false; }} />
+        </Suspense>
       </section>
 
       <div className="winter-bottom-scene" aria-hidden="true">

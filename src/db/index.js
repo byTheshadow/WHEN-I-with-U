@@ -5289,4 +5289,10 @@ db.version(128).stores({
   yearEndSummaries: '++id, &[chatId+characterId+year], chatId, characterId, year, status, templateVersion, updatedAt',
 });
 
+// 角色安静来访。记录与每个聊天窗的抽签状态独立保存。
+db.version(129).stores({
+  visitLogs: '++id, &eventId, chatId, characterId, createdAt, [chatId+createdAt]',
+  visitStates: '&chatId',
+});
+
 export default db;
