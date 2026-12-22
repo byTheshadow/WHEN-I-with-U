@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import book from './assets/bookshop.svg';
 import gazebo from './assets/gazebo-construction.svg';
 import garden from './assets/garden.svg';
@@ -21,9 +21,24 @@ const statusNames = { complete: '已完成', building: '施工中', available: '
 
 export default function TownMap({ world, onPlace }) {
   const [selected, setSelected] = useState(null);
+  const trigger = useRef(null);
+  const closeButton = useRef(null);
+  useEffect(() => {
+    if (!selected) return;
+    closeButton.current?.focus();
+    const handleKey = event => {
+      if (event.key === 'Escape') { event.preventDefault(); setSelected(null); }
+      if (event.key === 'Tab') { event.preventDefault(); closeButton.current?.focus(); }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      trigger.current?.focus();
+    };
+  }, [selected]);
   const locations = world.locations;
   const place = selected && selected;
-  const select = id => { setSelected(id); onPlace?.(id); };
+  const select = (id, element) => { trigger.current = element; setSelected(id); onPlace?.(id); };
   const image = (src, x, y, size, key) => <image key={key} href={src} x={x-size/2} y={y-size*.7} width={size} height={size} />;
   const names = { cottage:'湖畔小屋', book:'旧书店', gazebo:'湖边木亭', garden:'旧花圃', ferry:'旧渡口', hill:'山坡观景台' };
   return <section className="town-map-section">
@@ -51,18 +66,19 @@ export default function TownMap({ world, onPlace }) {
         const status=locations[id].status;
         const src=status==='building'?gazebo:id==='cottage'?cottage:id==='book'?book:id==='gazebo'?finishedGazebo:id==='garden'?garden:id==='ferry'?ferry:hill;
         const size=id==='book'?118:id==='cottage'?69:78;
-        return <g key={id} className={"town-map-place town-place-" + status + (locations[id].completedTurn === world.turn ? " town-just-completed" : "")} role="button" tabIndex="0" aria-label={names[id]+' '+statusNames[status]} onClick={()=>select(id)}
-          onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id);}}}>
+        return <g key={id} className={"town-map-place town-place-" + status + (locations[id].completedTurn === world.turn ? " town-just-completed" : "")} role="button" tabIndex="0" aria-label={names[id]+' '+statusNames[status]} onClick={e=>select(id, e.currentTarget)}
+          onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id, e.currentTarget);}}}>
           {status==='vacant' || status==='available' ? <path d={'M'+(x-22)+' '+y+'l24 11 23-13-24-10z'} fill="#c4ad80" stroke="#8b7656"/> : image(src,x,y,size,id)}
           <rect x={x-38} y={y+11} width="76" height="17" rx="1" fill="#eee0bd" stroke="#aa936f" strokeWidth=".8"/>
           <text x={x} y={y+23} textAnchor="middle" fontSize="10" fill="#594632">{names[id]}</text>
+          <rect x={x-26} y={y-24} width="52" height="52" fill="transparent" />
         </g>;
       })}
       <rect width="390" height="310" filter="url(#townTooth)" opacity=".06" pointerEvents="none" style={{mixBlendMode:'multiply'}}/>
     </svg>
     <div className="town-map-caption"><span>图 01 · {world.terrain==='woodland'?'林间湖畔':world.terrain==='meadow'?'草甸湖畔':'湖畔地貌'}</span><span>点选地点查看</span></div>
     {place && <div className="town-place-sheet" role="dialog" aria-modal="true" aria-label="地点故事" onClick={()=>setSelected(null)}>
-      <section onClick={e=>e.stopPropagation()}><button className="town-close" onClick={()=>setSelected(null)} autoFocus>关闭</button>
+      <section onClick={e=>e.stopPropagation()}><button ref={closeButton} className="town-close" onClick={()=>setSelected(null)}>关闭</button>
       <small>{statusNames[locations[place].status]}</small><h2>{names[place]}</h2>
       <p>{locations[place].status==='building'?'工程正在进行，还需 '+(world.projects.find(p=>p.target===place)?.remaining||1)+' 回合。':
         locations[place].status==='complete'?'这处地点已可以使用，故事会继续在这里发生。':'这里还留着建设或修复的空间。'}</p></section>

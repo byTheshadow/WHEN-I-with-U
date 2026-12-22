@@ -10,3 +10,6 @@
 @media(prefers-reduced-motion:no-preference){.town-just-completed image{animation:town-fold .65s ease-out;transform-box:fill-box;transform-origin:50% 100%}@keyframes town-fold{0%{transform:perspective(350px) rotateX(-80deg)}75%{transform:perspective(350px) rotateX(7deg)}100%{transform:perspective(350px) rotateX(0)}}}
 
 @media(prefers-reduced-motion:no-preference){.town-chapter-turn{animation:town-page .5s ease-out;transform-origin:left center}@keyframes town-page{from{transform:perspective(900px) rotateY(-8deg)}to{transform:perspective(900px) rotateY(0)}}}
+.town-actions .town-ai-draft .town-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.town-actions .town-ai-draft .town-options button { min-height: 42px; white-space: normal; }
+.town-app select { color-scheme: light; }

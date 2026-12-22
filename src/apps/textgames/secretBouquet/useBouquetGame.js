@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { offerFlower, chooseFlower, nextChapter } from './bouquetEngine.js';
 import { loadBouquet, startBouquet, saveBouquet } from './bouquetStore.js';
 import { requestBouquetAction, requestBouquetLetter } from './bouquetAi.js';
+import { useGameAiDraft } from '../useGameAiDraft';
 
 export function useBouquetGame(chatId, characterId) {
   const [game, setGame] = useState(null);
@@ -10,7 +11,10 @@ export function useBouquetGame(chatId, characterId) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const lock = useRef(false), alive = useRef(true), attempted = useRef('');
+  const aiDraft = useGameAiDraft();
   async function reload() {
+    aiDraft.clear();
+    attempted.current = '';
     setLoading(true); setError('');
     try {
       const data = await loadBouquet(chatId, characterId);
@@ -44,13 +48,16 @@ export function useBouquetGame(chatId, characterId) {
   const needsChar = game?.phase === 'playing' &&
     ((game.current.phase === 'offer' && game.current.giver === 'char') ||
      (game.current.phase === 'choose' && game.current.giver === 'user'));
-  const charStep = () => run(async () => {
-    const action = await requestBouquetAction(chatId, characterId, game);
-    if (!alive.current) return;
+  const charStep = () => aiDraft.generate(signal =>
+    requestBouquetAction(chatId, characterId, game, signal));
+  const confirmChar = () => run(async () => {
+    const action = aiDraft.candidate;
+    if (!action) return;
     const next = game.current.phase === 'offer' ? offerFlower(game, action.face, 'char')
       : chooseFlower(game, action.choice, 'char');
     if (action.line && next !== game) next.lastLine = action.line;
     await commit(next);
+    aiDraft.clear();
   });
   const generateLetter = () => run(async () => {
     if (game.summarySent) throw new Error("摘要已回传，无法修改花笺。");
@@ -64,5 +71,5 @@ export function useBouquetGame(chatId, characterId) {
     attempted.current = token;
     charStep();
   }, [game, needsChar, busy, loading]);
-  return { game, unlocked, loading, busy, error, needsChar, start, offer, choose, advance, charStep, reload, generateLetter };
+  return { game, unlocked, loading, busy, error, needsChar, aiDraft, start, offer, choose, advance, charStep, confirmChar, reload, generateLetter };
 }

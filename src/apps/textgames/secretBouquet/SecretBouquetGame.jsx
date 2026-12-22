@@ -113,9 +113,26 @@ function Play({ character, chat, onExit }) {
             <div className="sb-cards"><FlowerCard id={c.pending.face} label="明牌"/><FlowerCard back label="暗牌"/></div>
             <div className="sb-actions"><button disabled={busy} onClick={() => api.choose('face')}>选择明牌</button>
               <button disabled={busy} onClick={() => api.choose('hidden')}>选择暗牌</button></div>
-          </> : <div className="sb-wait"><FlowerCard back label="花牌交换"/>
-            <p role="status">{error ? '角色步骤暂未完成' : character.name + ' 正在挑选花牌……'}</p>
-            {error && <button disabled={busy} onClick={api.charStep}><RotateCcw size={16}/> 重 roll 当前步骤</button>}
+          </> : <div className="sb-char-draft">
+            <p className="sb-instruction">搭档行动草稿</p>
+            {api.aiDraft.busy && <p role="status">正在生成花牌选择……</p>}
+            {api.aiDraft.error && <p className="sb-error" role="alert">{api.aiDraft.error}</p>}
+            {api.aiDraft.candidate && <div className="sb-draft-preview">
+              {c.phase === 'offer'
+                ? '展示明牌 · ' + FLOWER_BY_ID[api.aiDraft.candidate.face]?.name
+                : '选择 · ' + (api.aiDraft.candidate.choice === 'face' ? '明牌' : '暗牌')}
+              {api.aiDraft.candidate.line && <p>{api.aiDraft.candidate.line}</p>}
+            </div>}
+            <div className="sb-draft-actions">
+              {api.aiDraft.busy
+                ? <button onClick={api.aiDraft.cancel}>取消生成</button>
+                : <button disabled={busy} onClick={api.charStep}><RotateCcw size={16}/>
+                  {api.aiDraft.candidate ? '重新生成' : '重 roll 当前步骤'}</button>}
+              {api.aiDraft.candidate && !api.aiDraft.busy && <>
+                <button disabled={busy} onClick={api.confirmChar}>确认行动</button>
+                <button disabled={busy} onClick={api.aiDraft.clear}>丢弃候选</button>
+              </>}
+            </div>
           </div>}
         </section>
         <section className="sb-bunch-row sb-own"><div><h2>我的花束</h2><small>已收集 {c.flowers.user.length} / 4</small></div>

@@ -2,11 +2,14 @@ import { getGenerationContext } from '../../messages/interactions/interactionAiS
 import { FLOWER_BY_ID, THEMES } from './bouquetData.js';
 import { buildActionPrompt, cleanBouquetText, parseBouquetAction } from './bouquetProtocol.js';
 
-async function complete(chatId, characterId, prompt) {
+async function complete(chatId, characterId, prompt, signal) {
   const context = await getGenerationContext(chatId);
   if (!context || context.character.id !== characterId) throw new Error('请检查角色聊天和 AI 接口配置。');
   const { apiConfig, character } = context;
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(() => controller.abort(), 45000);
   try {
     const response = await fetch(String(apiConfig.baseUrl).replace(/\/$/, '') + '/chat/completions', {
@@ -25,10 +28,10 @@ async function complete(chatId, characterId, prompt) {
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('角色请求超时，请重试当前步骤。');
     throw error;
-  } finally { clearTimeout(timer); }
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
 }
-export async function requestBouquetAction(chatId, characterId, game) {
-  const raw = await complete(chatId, characterId, buildActionPrompt(game));
+export async function requestBouquetAction(chatId, characterId, game, signal) {
+  const raw = await complete(chatId, characterId, buildActionPrompt(game), signal);
   return parseBouquetAction(raw, game);
 }
 export async function requestBouquetLetter(chatId, characterId, game) {

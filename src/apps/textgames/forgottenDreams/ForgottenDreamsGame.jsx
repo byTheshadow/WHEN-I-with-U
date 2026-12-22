@@ -23,6 +23,8 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
   const generation = useRef(0);
+  const selectionVersion = useRef(0);
+  const controller = useRef(null);
   const lock = useRef(false);
   const current = useRef(null);
   const alive = useRef(true);
@@ -32,12 +34,23 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
     alive.current = true;
     listCharactersForPicker().then(setCharacters).catch(() => setError('角色读取失败。'));
     refresh().catch(() => setError('收藏记录读取失败。'));
-    return () => { alive.current = false; };
+    return () => {
+      alive.current = false;
+      selectionVersion.current++;
+      generation.current++;
+      controller.current?.abort();
+    };
   }, []);
   const chooseCharacter = async c => {
+    if (!c) return;
+    const version = ++selectionVersion.current;
     setCharacter(c); setChat(null); setChats([]); setError('');
-    try { const rows = await listRadioChats(c.id); setChats(rows); if (rows.length === 1) setChat(rows[0]); }
-    catch { setError('聊天窗读取失败，请重新选择角色。'); }
+    try {
+      const rows = (await listRadioChats(c.id)).filter(row => row.characterId === c.id);
+      if (!alive.current || version !== selectionVersion.current) return;
+      setChats(rows); if (rows.length === 1) setChat(rows[0]);
+    }
+    catch { if (alive.current && version === selectionVersion.current) setError('聊天窗读取失败，请重新选择角色。'); }
   };
   const save = async transform => {
     if (lock.current || !current.current) return;
@@ -47,7 +60,7 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
     finally { lock.current = false; if (alive.current) setWorking(false); }
   };
   const start = async () => {
-    if (!character || !chat || lock.current) return;
+    if (!character || !chat || chat.characterId !== character.id || lock.current) return;
     lock.current = true; setWorking(true); setError('');
     try {
       const fresh = { ...createMuseum(role), characterId: character.id, chatId: chat.id, characterName: character.name, chatTitle: chat.title };
@@ -63,6 +76,7 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
     if (lock.current || !current.current) return;
     lock.current = true; setWorking(true); setError('');
     const requestVersion = ++generation.current;
+    controller.current = new AbortController();
     let reserved;
     try {
       const g = current.current;
@@ -74,7 +88,7 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
       });
       show(reserved);
       const c = { id: reserved.characterId, name: reserved.characterName };
-      const candidate = await generateMuseumCandidate(reserved.chatId, reserved, c, kind, free);
+      const candidate = await generateMuseumCandidate(reserved.chatId, reserved, c, kind, free, controller.current.signal);
       if (requestVersion !== generation.current) return;
       const next = await updateMuseum(g.id, reserved.revision, old => {
         if (old.pending?.token !== token) throw new Error('生成已取消。');
@@ -93,7 +107,10 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
     // 取消后旧请求的版本检查会拒绝迟到结果。
     const g = current.current;
     if (!g?.pending) return;
-    try { show(await updateMuseum(g.id, g.revision, old => ({ ...old, pending: null }))); generation.current++; lock.current = false; setWorking(false); }
+    try {
+      show(await updateMuseum(g.id, g.revision, old => ({ ...old, pending: null })));
+      generation.current++; controller.current?.abort(); lock.current = false; setWorking(false);
+    }
     catch (e) { setError(e.message); }
   };
   const confirm = () => save(old => {
@@ -151,8 +168,11 @@ export default function ForgottenDreamsGame({ onExitToHall }) {
         <h3>{game.phase === 'display' ? '馆员展品' : '本轮展示'}</h3>
         <div className="museum-items">{(game.phase === 'display' ? (game.userRole === 'curator' ? availableItems(h) : []) : h.items.filter(i => h.shown.includes(i.id))).map(i =>
           <button className={selection.includes(i.id) || itemId === i.id ? 'chosen' : ''} key={i.id} disabled={!userTurn}
+            aria-pressed={selection.includes(i.id) || itemId === i.id}
             onClick={() => game.phase === 'display' ? setSelection(s => s.includes(i.id) ? s.filter(x => x !== i.id) : [...s.slice(-1), i.id]) : setItemId(i.id)}>
-            <MuseumSpecimen item={i}/><strong>{i.name}</strong>{game.userRole === 'curator' && <small>{i.attribute}</small>}
+            <MuseumSpecimen item={i}/><strong>{i.name}</strong>
+            {(selection.includes(i.id) || itemId === i.id) && <small>✓ 已选择</small>}
+            {game.userRole === 'curator' && <small>{i.attribute}</small>}
           </button>)}</div>
       </>}
       {userTurn && game.phase === 'display' && <button disabled={selection.length !== 2 || working} onClick={() => { save(old => display(old, selection)); setSelection([]); }}>展示两件</button>}

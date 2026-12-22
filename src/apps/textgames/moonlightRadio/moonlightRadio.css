@@ -209,3 +209,7 @@
 .radio-bound-chat > div { display: grid; gap: 3px; min-width: 0; }
 .radio-bound-chat small { color: #c3bfea; font-size: 11px; overflow-wrap: anywhere; }
 .radio-bound-chat strong { font-size: 14px; }
+.radio-draft { margin: 14px 0; }
+.radio-draft-preview { padding: 14px; border: 1px solid #aaa2dc; border-radius: 14px; background: #ece9ff; color: #302858; }
+.radio-draft-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.radio-draft-actions button { min-height: 42px; padding: 8px 12px; border: 1px solid #b8b0d5; border-radius: 10px; background: #f2efff; color: #302858; display: inline-flex; align-items: center; gap: 6px; }

@@ -29,3 +29,4 @@
 .museum-poem { text-align:center; font:20px/2.2 "Songti SC",serif; letter-spacing:.1em; color:#e4d9ff; padding:20px 0; }
 .museum-notice { padding:12px; border:1px solid #8d7da9; border-radius:12px; background:#514360; font-size:13px; }
 @media(prefers-reduced-motion:reduce) { .museum-page * { animation:none!important; transition:none!important; } }
+.museum-section select { color-scheme: dark; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

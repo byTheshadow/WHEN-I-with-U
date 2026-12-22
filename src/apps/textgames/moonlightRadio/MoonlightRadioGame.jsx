@@ -8,6 +8,7 @@ import RadioHelpDialog from './RadioHelpDialog';
 import RadioChatPicker from './RadioChatPicker';
 import { CircleHelp, AlertCircle, RotateCcw, Radio, MessageSquareText } from 'lucide-react';
 import { listRadioChats, writeRadioResult } from './moonlightRadioResult';
+import { useGameAiDraft } from '../useGameAiDraft';
 import '../textGameShared.css';
 import './moonlightRadio.css';
 
@@ -32,6 +33,7 @@ export default function MoonlightRadioGame({ onExitToHall }) {
   const autoStep = useRef(null);
   const locked = useRef(false);
   const mounted = useRef(true);
+  const aiDraft = useGameAiDraft();
 
   useEffect(() => {
     mounted.current = true;
@@ -60,7 +62,8 @@ export default function MoonlightRadioGame({ onExitToHall }) {
       const updated = await saveRadioSession(game, { ...next, characterLine });
       sessions.set(updated.chatId, updated);
       if (mounted.current) { setGame(updated); setError(''); }
-    } catch (err) { if (mounted.current) setError(err.message); }
+      return true;
+    } catch (err) { if (mounted.current) setError(err.message); return false; }
   };
   const openChat = async (item, chat) => {
     try {
@@ -105,19 +108,17 @@ export default function MoonlightRadioGame({ onExitToHall }) {
     setDraft('');
     setCount(1);
   };
-  const actAsCharacter = async () => {
-    if (locked.current || !game || !character) return;
+  const actAsCharacter = () => aiDraft.generate(signal =>
+    requestRadioAction(game.chatId, game, character, signal));
+  const confirmCharacter = async () => {
+    if (locked.current || !aiDraft.candidate || !game) return;
     locked.current = true;
     setBusy(true);
-    setError('');
     try {
-      const action = await requestRadioAction(game.chatId, game, character);
-      if (!mounted.current) return;
+      const action = aiDraft.candidate;
       const next = game.phase === 'clue' ? submitClue(game, action.clue, action.count)
         : action.end ? endListening(game) : guessCard(game, action.id);
-      await commit(next, action.line);
-    } catch (err) {
-      if (mounted.current) setError(err.message || '电台连接失败，请重试。');
+      if (await commit(next, action.line)) aiDraft.clear();
     } finally {
       locked.current = false;
       if (mounted.current) setBusy(false);
@@ -130,10 +131,10 @@ export default function MoonlightRadioGame({ onExitToHall }) {
   const needsAi = game && !finished && !userClue && !userGuess;
 
   useEffect(() => {
-    if (!needsAi || !character || autoStep.current === game) return;
+    if (!needsAi || !character || busy || autoStep.current === game) return;
     autoStep.current = game;
     actAsCharacter();
-  }, [game, character, needsAi]);
+  }, [game, character, needsAi, busy]);
   return <div className="radio-screen">
     <button className="radio-back" type="button" onClick={onExitToHall}>返回大厅</button>
     <header className="radio-head">
@@ -208,15 +209,30 @@ export default function MoonlightRadioGame({ onExitToHall }) {
         <button type="submit">发送暗号</button>
       </form>}
       {userGuess && <button className="radio-action" onClick={() => commit(endListening(game))}>结束收听</button>}
-      {needsAi && !error && <div className="radio-connection" role="status">
-        <Radio size={17} /><span>正在接收搭档的信号……</span>
-      </div>}
-      {needsAi && error && <div className="radio-error" role="alert">
-        <AlertCircle size={20} />
-        <div><strong>信号接收失败</strong><p>{error}</p><small>当前回合已保留，可以重新连接。</small>
-          <button className="radio-retry" disabled={busy} onClick={actAsCharacter}>
-            <RotateCcw size={15} />重 roll 当前步骤
-          </button>
+      {needsAi && <div className="radio-draft">
+        {aiDraft.busy && <div className="radio-connection" role="status">
+          <Radio size={17} /> 正在接收搭档的信号……
+        </div>}
+        {aiDraft.error && <div className="radio-error" role="alert">
+          <AlertCircle size={20} /><span>{aiDraft.error} 当前回合已保留。</span>
+        </div>}
+        {aiDraft.candidate && <div className="radio-draft-preview">
+          <strong>待确认信号</strong>
+          <p>{game.phase === 'clue'
+            ? aiDraft.candidate.clue + ' · ' + aiDraft.candidate.count + ' 张'
+            : aiDraft.candidate.end ? '结束收听' : '选择 · ' + game.words[aiDraft.candidate.id]}</p>
+          <p>{aiDraft.candidate.line}</p>
+        </div>}
+        <div className="radio-draft-actions">
+          {aiDraft.busy
+            ? <button onClick={aiDraft.cancel}>取消生成</button>
+            : <button className="radio-retry" disabled={busy} onClick={actAsCharacter}>
+              <RotateCcw size={15} />{aiDraft.candidate ? '重新生成' : '重 roll 当前步骤'}
+            </button>}
+          {aiDraft.candidate && !aiDraft.busy && <>
+            <button disabled={busy} onClick={confirmCharacter}>确认提交</button>
+            <button disabled={busy} onClick={aiDraft.clear}>丢弃候选</button>
+          </>}
         </div>
       </div>}
       {!needsAi && error && <div className="radio-error" role="alert">

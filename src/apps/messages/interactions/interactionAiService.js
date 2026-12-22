@@ -55,11 +55,12 @@ export const getGenerationContext = async (chatId) => {
  * 失败时仍然返回空字符串（调用方依赖这个行为），但会在控制台打印状态码
  * 和响应体，方便排查。
  */
-export const requestAiText = async ({ apiConfig, systemPrompt }) => {
+export const requestAiText = async ({ apiConfig, systemPrompt, signal }) => {
   const baseUrl = String(apiConfig.baseUrl).replace(/\/$/, '');
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
+    signal,
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiConfig.apiKey}`,
