@@ -1,0 +1,31 @@
+.museum-page { min-height:100vh; padding:20px 16px 60px; color:#e7e3ff; background:radial-gradient(ellipse at 80% 15%,#39365e,transparent 50%),#171a31; }
+.museum-page * { box-sizing:border-box; }
+.museum-page button,.museum-page select { font:inherit; }
+.museum-page button { cursor:pointer; color:inherit; border:1px solid #615b87; border-radius:12px; background:#35334e; padding:9px 12px; }
+.museum-page button:disabled { opacity:.6; cursor:default; }
+.museum-page button:focus-visible { outline:2px solid #bcb0ff; outline-offset:3px; }
+.museum-back { display:inline-flex; align-items:center; gap:6px; }
+.museum-heading { margin:20px 0; padding:18px 0; border-bottom:1px solid #77719966; }
+.museum-heading small,.museum-section small { color:#bfb7ec; font-size:11px; letter-spacing:.1em; }
+.museum-heading h1,.museum-section h2 { font-family:"Songti SC",serif; margin:8px 0; }
+.museum-heading h1 { font-size:clamp(26px,7vw,38px); }
+.museum-heading p,.museum-section p { font-size:14px; line-height:1.65; color:#ccc6e8; }
+.museum-section,.museum-draft { padding:16px; margin:14px 0; border:1px solid #736b9a88; border-radius:20px; background:#55507738; backdrop-filter:blur(10px); }
+.museum-section label { display:grid; gap:5px; margin:10px 0; font-size:13px; }
+.museum-section select { width:100%; border:1px solid #716a99; border-radius:10px; padding:9px; background:#292944; color:#eeeaff; }
+.museum-page .museum-primary { background:#bdb0ff; color:#211c3e; }
+.museum-list-row { display:block; width:100%; text-align:left; margin:8px 0; }
+.museum-progress { display:flex; flex-wrap:wrap; gap:6px; }
+.museum-progress span { font-size:11px; border:1px solid #605b80; padding:5px 8px; border-radius:14px; color:#aaa6cb; }
+.museum-progress .current { color:#e9e1ff; background:#51476e; }
+.museum-cabinets,.museum-items { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0; }
+.museum-cabinet { min-width:0; text-align:center; border:1px solid #8279b6; border-radius:14px; background:linear-gradient(150deg,#7773aa44,#26284388); padding:6px; overflow-wrap:anywhere; box-shadow:inset 0 1px #d5caff33; }
+.museum-specimen { width:100%; height:auto; display:block; filter:drop-shadow(0 0 7px #a69dff66); }
+.museum-empty-glass { aspect-ratio:160/110; display:grid; place-items:center; background:repeating-linear-gradient(0deg,transparent 0 4px,#bcb2ff0b 5px); color:#a69bdf; }
+.museum-items { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.museum-items button { min-width:0; text-align:left; overflow-wrap:anywhere; }
+.museum-items .chosen { border-color:#c6b8ff; background:#514873; }
+.museum-draft button,.museum-section > button { margin:5px 5px 0 0; }
+.museum-poem { text-align:center; font:20px/2.2 "Songti SC",serif; letter-spacing:.1em; color:#e4d9ff; padding:20px 0; }
+.museum-notice { padding:12px; border:1px solid #8d7da9; border-radius:12px; background:#514360; font-size:13px; }
+@media(prefers-reduced-motion:reduce) { .museum-page * { animation:none!important; transition:none!important; } }

@@ -3,14 +3,16 @@ import { generateVisit } from './visitGenerator';
 import {
   notifyVisitsChanged, pruneVisits, purgeExpiredVisits,
 } from './visitService';
-import { canRollVisit, isQuietTime, localDay, VISIT_CHANCE } from './visitPolicy';
+import { canRollVisit, isQuietTime, localDay, VISIT_CHANCE, VISIT_INTERVAL_MS, nextVisitCheck, firstVisitCheck } from './visitPolicy';
+import { enqueueBackgroundApi } from '../../../services/backgroundTasks/backgroundApiQueue';
 
 let checking = false;
+let lastPurgeAt = 0;
 const MAX_GENERATIONS_PER_RUN = 2;
 
 const allowed = (chat, character, settings, now) =>
   chat?.visitsEnabled === true && !!character && character.isAutoMessageActive !== false
-  && settings.autoMessage !== false && !isQuietTime(settings.quietHours);
+  && settings.autoMessage !== false && !isQuietTime(settings.quietHours, now);
 
 const readSettings = async () => {
   const [auto, quiet, api] = await db.settings.bulkGet(['autoMessage', 'quietHours', 'apiConfig']);
@@ -25,10 +27,18 @@ const reserve = async (chatId, now) => db.transaction('rw', db.chats, db.charact
   const settings = await readSettings();
   if (!allowed(chat, character, settings, now) || !settings.api?.baseUrl || !settings.api?.apiKey) return null;
   const state = await db.visitStates.get(chatId) || { chatId };
+  if (!Number.isFinite(state.nextCheckAt)) {
+    await db.visitStates.put({ ...state, nextCheckAt: firstVisitCheck(now) });
+    return null;
+  }
+  if (now < state.nextCheckAt) return null;
+  // Advance from the present time after a refresh or long suspension.
+  const nextState = { ...state, nextCheckAt: nextVisitCheck(now) };
+  await db.visitStates.put(nextState);
   if (!canRollVisit(state, now)) return null;
   const attemptId = crypto.randomUUID?.()
     ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16).padStart(8, '0')).join('');
-  await db.visitStates.put({ ...state, lastAttemptAt: now, attemptId });
+  await db.visitStates.put({ ...nextState, lastAttemptAt: now, attemptId });
   if (Math.random() >= VISIT_CHANCE) return null;
   return { chat, character, apiConfig: settings.api, attemptId };
 });
@@ -58,37 +68,59 @@ const saveVisit = async (job, narrative) => {
   if (saved) notifyVisitsChanged(chatId);
 };
 
+const isCurrentJobAllowed = async job => db.transaction('r', db.chats, db.characters, db.settings, db.visitStates, async () => {
+  const chat = await db.chats.get(job.chat.id);
+  const character = chat && await db.characters.get(chat.characterId);
+  const settings = await readSettings();
+  const state = await db.visitStates.get(job.chat.id);
+  return allowed(chat, character, settings, Date.now()) && chat.characterId === job.character.id
+    && state?.attemptId === job.attemptId && settings.api?.baseUrl && settings.api?.apiKey
+    ? settings.api : null;
+});
+
 export const runVisitScheduler = async (providedChats = null) => {
   if (checking) return;
   checking = true;
   try {
-    await purgeExpiredVisits();
+    const now = Date.now();
+    if (now - lastPurgeAt >= VISIT_INTERVAL_MS) {
+      await purgeExpiredVisits(now);
+      lastPurgeAt = now;
+    }
     const chats = (providedChats || await db.chats.toArray())
       .filter(chat => chat?.visitsEnabled === true && chat.id != null);
+    const states = await db.visitStates.bulkGet(chats.map(chat => chat.id));
+    const candidates = chats.filter((chat, index) => !Number.isFinite(states[index]?.nextCheckAt)
+      || states[index].nextCheckAt <= now);
     // Rotate candidates so the same chats do not always receive the budget first.
-    for (let index = chats.length - 1; index > 0; index--) {
+    for (let index = candidates.length - 1; index > 0; index--) {
       const other = Math.floor(Math.random() * (index + 1));
-      [chats[index], chats[other]] = [chats[other], chats[index]];
+      [candidates[index], candidates[other]] = [candidates[other], candidates[index]];
     }
     let generations = 0;
-    for (const chat of chats) {
+    for (const chat of candidates) {
       if (generations >= MAX_GENERATIONS_PER_RUN) break;
       try {
         const job = await reserve(chat.id, Date.now());
         if (!job) continue;
         generations++;
-        let result = null;
-        try {
-          result = await generateVisit(job);
-        } catch {
-          // A failed request is never retried.
-        }
+        const outcome = await enqueueBackgroundApi(async signal => {
+          try {
+            return await generateVisit(job, { authorize: () => isCurrentJobAllowed(job), signal });
+          } catch {
+            // An actual generation failure may use the local fallback.
+            return null;
+          }
+        });
+        if (outcome.status !== 'completed' || outcome.value?.skipped) continue;
+        // Recheck even after a failed request before writing a local fallback.
+        const result = outcome.value;
         await saveVisit(job, result || {
           reason: '对方刚才想了一下，随后离开了。',
           outcome: 'considered', source: 'local-fallback',
         });
-      } catch (error) {
-        console.warn('[visits] 来访处理失败', error);
+      } catch {
+        console.warn('[visits] 来访处理失败');
       }
     }
   } finally {

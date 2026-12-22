@@ -4,6 +4,12 @@ export const VISIT_INTERVAL_MS = 60 * 60 * 1000;
 export const VISIT_COOLDOWN_MS = 4 * 60 * 60 * 1000;
 export const VISIT_CHANCE = 0.15;
 
+// Independent intervals spread checks across chats and survive page reloads.
+export const nextVisitCheck = (now, random = Math.random) =>
+  now + VISIT_INTERVAL_MS + Math.floor(random() * VISIT_INTERVAL_MS);
+export const firstVisitCheck = (now, random = Math.random) =>
+  now + Math.floor(random() * VISIT_INTERVAL_MS);
+
 export const localDay = (time = Date.now()) => {
   const date = new Date(time);
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');

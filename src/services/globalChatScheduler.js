@@ -66,15 +66,16 @@ const REGISTRATIONS = [
   { name: 'pixelDoll', intervalMs: 60 * 60 * 1000, run: runPixelDollScheduler },
   { name: 'privateAreaNightly', intervalMs: 3 * 60 * 1000, run: runPrivateAreaNightly },
   // 来访可能等待网络请求，放在已有任务之后执行。
-  { name: 'visits', intervalMs: 60 * 60 * 1000, run: runVisitScheduler },
+  { name: 'visits', intervalMs: BASE_TICK_MS, run: runVisitScheduler },
 ];
 
 // 原本就不在启动瞬间立即检查一次的调度器，见文件顶部说明。
 const SKIP_IMMEDIATE_RUN_ON_START = new Set(['call', 'parallelOrbit', 'challenge', 'pixelDoll']);
 let baseTimer = null;
 let lastRunAt = new Map();
+let schedulerRunning = false;
 
-const runDueSchedulers = async () => {
+const runDueSchedulersOnce = async () => {
   const now = Date.now();
 
   const due = REGISTRATIONS.filter((reg) => {
@@ -106,6 +107,18 @@ const runDueSchedulers = async () => {
     } catch (error) {
       console.error(`[globalChatScheduler] ${reg.name} 检查失败：`, error);
     }
+  }
+};
+
+const runDueSchedulers = async () => {
+  if (schedulerRunning) return;
+  schedulerRunning = true;
+  try {
+    await runDueSchedulersOnce();
+  } catch (error) {
+    console.error('[globalChatScheduler] 调度失败：', error);
+  } finally {
+    schedulerRunning = false;
   }
 };
 

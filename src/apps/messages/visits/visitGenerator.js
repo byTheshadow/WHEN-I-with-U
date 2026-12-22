@@ -3,7 +3,7 @@ import db from '../../../db';
 
 const OUTCOMES = new Set(['reviewed', 'considered', 'checked', 'remembered']);
 
-export const generateVisit = async ({ chat, character, apiConfig, attemptId }) => {
+export const generateVisit = async ({ chat, character, attemptId }, { authorize, signal } = {}) => {
   const messages = await db.messages.where('[chatId+timestamp]')
     .between([chat.id, Dexie.minKey], [chat.id, Dexie.maxKey])
     .reverse().limit(20).toArray();
@@ -17,8 +17,12 @@ export const generateVisit = async ({ chat, character, apiConfig, attemptId }) =
     const state = await db.visitStates.get(chat.id);
     return current?.visitsEnabled === true && current.characterId === character.id && state?.attemptId === attemptId;
   });
-  if (!stillEnabled) return null;
+  if (!stillEnabled) return { skipped: true };
+  const apiConfig = await authorize?.();
+  if (!apiConfig || signal?.aborted) return { skipped: true };
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
   const timeout = setTimeout(() => controller.abort(), 30000);
   try {
     const response = await fetch(`${String(apiConfig.baseUrl).replace(/\/$/, '')}/chat/completions`, {
@@ -49,5 +53,6 @@ export const generateVisit = async ({ chat, character, apiConfig, attemptId }) =
     return { reason, outcome: parsed.outcome, source: 'ai' };
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
   }
 };

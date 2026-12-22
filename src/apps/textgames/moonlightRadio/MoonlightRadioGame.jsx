@@ -3,6 +3,7 @@ import { listCharactersForPicker } from '../textGameSharedService';
 import { createRadioGame, remaining, validateClue, submitClue, guessCard, endListening } from './moonlightRadioEngine.js';
 import { requestRadioAction } from './moonlightRadioAi';
 import RadioSignal from './RadioSignal';
+import { openRadioSession, saveRadioSession } from './moonlightRadioStore';
 import RadioHelpDialog from './RadioHelpDialog';
 import RadioChatPicker from './RadioChatPicker';
 import { CircleHelp, AlertCircle, RotateCcw, Radio, MessageSquareText } from 'lucide-react';
@@ -53,27 +54,22 @@ export default function MoonlightRadioGame({ onExitToHall }) {
     });
     return () => { cancelled = true; };
   }, [character, game, writeAttempt]);
-  const commit = (next, characterLine = '') => {
-    if (!character) return;
-    const updated = { ...next, characterLine };
-    sessions.set(updated.chatId, updated);
-    setGame(updated);
-    setError('');
+  const commit = async (next, characterLine = '') => {
+    if (!character || !game) return;
+    try {
+      const updated = await saveRadioSession(game, { ...next, characterLine });
+      sessions.set(updated.chatId, updated);
+      if (mounted.current) { setGame(updated); setError(''); }
+    } catch (err) { if (mounted.current) setError(err.message); }
   };
-  const openChat = (item, chat) => {
-    let next = sessions.get(chat.id);
-    if (!next) {
-      next = { ...createRadioGame(), chatId: chat.id, chatTitle: chat.title || item.name + '的聊天窗', characterId: item.id };
+  const openChat = async (item, chat) => {
+    try {
+      const next = await openRadioSession(chat, item);
+      if (!mounted.current) return;
       sessions.set(chat.id, next);
-    }
-    next = { ...next, chatTitle: chat.title || item.name + '的聊天窗' };
-    sessions.set(chat.id, next);
-    setCharacter(item);
-    setPendingCharacter(null);
-    setGame(next);
-    setError('');
-    setDraft('');
-    setCount(1);
+      setCharacter(item); setPendingCharacter(null); setGame(next);
+      setError(''); setDraft(''); setCount(1);
+    } catch (err) { if (mounted.current) setError(err.message); }
   };
   const pick = async item => {
     const version = ++selectionVersion.current;
@@ -119,7 +115,7 @@ export default function MoonlightRadioGame({ onExitToHall }) {
       if (!mounted.current) return;
       const next = game.phase === 'clue' ? submitClue(game, action.clue, action.count)
         : action.end ? endListening(game) : guessCard(game, action.id);
-      commit(next, action.line);
+      await commit(next, action.line);
     } catch (err) {
       if (mounted.current) setError(err.message || '电台连接失败，请重试。');
     } finally {

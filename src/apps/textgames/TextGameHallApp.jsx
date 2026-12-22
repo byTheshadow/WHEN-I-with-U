@@ -9,7 +9,7 @@
 // 视觉是用户自己确认过的黑白弥散杂志风预览（封面墨卡 + 目录条目），这
 // 里原样照搬排版，只是从裸 HTML 换成 React 组件，类名见 textGameHall.css。
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 import { TEXT_GAME_CATALOG, TEXT_GAME_STATUS } from './textGameCatalog';
 import TicTacToeGame from './ticTacToe/TicTacToeGame';
@@ -25,7 +25,14 @@ import MoonlightRadioGame from './moonlightRadio/MoonlightRadioGame';
 import FoodJudgeGame from './foodJudge/FoodJudgeGame';
 import './textGameHall.css';
 
+const ForgottenDreamsGame = lazy(() => import('./forgottenDreams/ForgottenDreamsGame'));
+const HundredDaysGame = lazy(() => import('./hundredDays/HundredDaysGame'));
+const SecretBouquetGame = lazy(() => import('./secretBouquet/SecretBouquetGame'));
+
 const GAME_COMPONENTS = {
+  'forgotten-dreams': ForgottenDreamsGame,
+  'hundred-days': HundredDaysGame,
+  'secret-bouquet': SecretBouquetGame,
   'tic-tac-toe': TicTacToeGame,
   'twenty-questions': TwentyQuestionsGame,
   'witchs-poison': WitchsPoisonGame,
@@ -103,7 +110,7 @@ const TextGameHallApp = ({ onBackHub }) => {
       {activeGameId ? (
         (() => {
           const ActiveGame = GAME_COMPONENTS[activeGameId];
-          return <ActiveGame onExitToHall={() => setActiveGameId(null)} />;
+          return <Suspense fallback={<p>正在打开游戏……</p>}><ActiveGame onExitToHall={() => setActiveGameId(null)} /></Suspense>;
         })()
       ) : (
         <div className="tgh-container">

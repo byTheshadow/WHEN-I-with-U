@@ -5295,4 +5295,10 @@ db.version(129).stores({
   visitStates: '&chatId',
 });
 
+// Secret Bouquet games and collections, scoped by chat and character.
+db.version(130).stores({
+  bouquetGames: '++id, &[chatId+characterId], chatId, characterId, updatedAt',
+  bouquetCollections: '++id, &[chatId+characterId], chatId, characterId',
+});
+
 export default db;

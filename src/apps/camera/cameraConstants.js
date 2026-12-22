@@ -7,6 +7,7 @@
 //   - 贴纸专用正/负面约束词与存储上限常量
 
 import { CAMERA_CLASSIC_FILMS } from './cameraClassicFilms.js';
+import { CAMERA_ADDITIONAL_FILMS } from './cameraAdditionalFilms.js';
 
 export const CAMERA_FILMS = [
   {
@@ -95,6 +96,7 @@ export const CAMERA_FILMS = [
     note: '复古即显色调，一盒十张',
   },
   ...CAMERA_CLASSIC_FILMS,
+  ...CAMERA_ADDITIONAL_FILMS,
 ];
 
 export const STICKER_STYLES = [
