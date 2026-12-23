@@ -1,4 +1,5 @@
 import db from '../db';
+import { createAdditionalStickers } from './additionalStickerPacks.js';
 
 // 15 款专属预设表情包
 export const DEFAULT_STICKERS = [
@@ -115,6 +116,7 @@ export const DEFAULT_STICKERS = [
   { name: '我是小国王', url: 'https://u2.fukit.cn/ov8Xckdy0', category: 'preset' },
   { name: '变成问号', url: 'https://u2.fukit.cn/gbL2VM51I', category: 'preset' },
 
+  ...createAdditionalStickers(import.meta.env.BASE_URL),
 ];
 
 

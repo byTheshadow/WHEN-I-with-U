@@ -1,0 +1,250 @@
+{
+  "metaVersion": 2,
+  "host": "icy.wyvern.rip",
+  "exportedAt": "2026-10-31T09:27:00Z",
+  "emojis": [
+    {
+      "downloaded": true,
+      "fileName": "minwlfAngel.png",
+      "emoji": {
+        "name": "minwlfAngel",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfAngry.png",
+      "emoji": {
+        "name": "minwlfAngry",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfBlank.png",
+      "emoji": {
+        "name": "minwlfBlank",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfBlep.png",
+      "emoji": {
+        "name": "minwlfBlep",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfCofe.png",
+      "emoji": {
+        "name": "minwlfCofe",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfCool.png",
+      "emoji": {
+        "name": "minwlfCool",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfCry.png",
+      "emoji": {
+        "name": "minwlfCry",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfFlush.png",
+      "emoji": {
+        "name": "minwlfFlush",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfHeart.png",
+      "emoji": {
+        "name": "minwlfHeart",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfHowl.png",
+      "emoji": {
+        "name": "minwlfHowl",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfHug.png",
+      "emoji": {
+        "name": "minwlfHug",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfHyper.png",
+      "emoji": {
+        "name": "minwlfHyper",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfNervous.png",
+      "emoji": {
+        "name": "minwlfNervous",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfNom.png",
+      "emoji": {
+        "name": "minwlfNom",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfNotice.png",
+      "emoji": {
+        "name": "minwlfNotice",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfPat.png",
+      "emoji": {
+        "name": "minwlfPat",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfPensive.png",
+      "emoji": {
+        "name": "minwlfPensive",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfPlead.png",
+      "emoji": {
+        "name": "minwlfPlead",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlf.png",
+      "emoji": {
+        "name": "minwlf",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfScream.png",
+      "emoji": {
+        "name": "minwlfScream",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfSmile.png",
+      "emoji": {
+        "name": "minwlfSmile",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfSmug.png",
+      "emoji": {
+        "name": "minwlfSmug",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfSparkle.png",
+      "emoji": {
+        "name": "minwlfSparkle",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfThink.png",
+      "emoji": {
+        "name": "minwlfThink",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfTired.png",
+      "emoji": {
+        "name": "minwlfTired",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfUwu.png",
+      "emoji": {
+        "name": "minwlfUwu",
+        "category": "minwlf",
+        "aliases": []
+      }
+    },
+    {
+      "downloaded": true,
+      "fileName": "minwlfWoozy.png",
+      "emoji": {
+        "name": "minwlfWoozy",
+        "category": "minwlf",
+        "aliases": []
+      }
+    }
+  ]
+}

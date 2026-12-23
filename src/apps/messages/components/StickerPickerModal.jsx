@@ -380,6 +380,16 @@ export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
 
         {/* 表情库 */}
         {tab === 'list' && renderStickerGrid(stickers, '暂无表情包')}
+        {(tab === 'list' || tab === 'favorites') && (
+          <a
+            href={`${import.meta.env.BASE_URL}sticker-assets/credits.html`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-right text-[10px] opacity-60 hover:opacity-100 underline"
+          >
+            表情包来源与授权
+          </a>
+        )}
 
         {/* 收藏 */}
         {tab === 'favorites' && renderStickerGrid(
