@@ -1,3 +1,4 @@
+import { buildStickerInstruction } from './stickerSearch/stickerInstruction.js';
 import Dexie from 'dexie';
 import db from '../db';
 import { updateLockscreenMediaSession } from './lockscreenService';
@@ -1485,24 +1486,7 @@ export const buildChatSystemPrompt = async (chatId, chat, character, options = {
     : '';
 
   const allTodos = await db.todos.toArray();
-  // 动态获取当前全站可用的表情包名称
-  const stickers = await db.stickers.toArray();
-
-  const stickerNameList = stickers
-    .map((sticker) => sticker.name)
-    .filter(Boolean)
-    .join('、');
-
-  const stickerInstruction = `
-【表情包交互规范】
-- 你可以根据当前对话的情绪与氛围，主动发送表情包。
-- 发送语法：[STICKER: 表情包名称]
-- 只填写表情包名称，不要填写 URL。
-- 当前全站支持的表情包名称有：${
-    stickerNameList || '摸摸头、抱抱、暗中观察、委屈'
-  }。
-- 示例：当你想安慰 User 时，可以回复“别难过啦 [STICKER: 摸摸头]”。
-`;
+  const stickerInstruction = await buildStickerInstruction(chatId, getRecentChatMessages, options.stickerMessages);
 
   const pendingTodos = allTodos
     .filter((todo) => !todo.isCompleted && (!todo.characterId || todo.characterId === character.id))
@@ -3819,8 +3803,6 @@ export const rerollAiResponse = async (chatId, messageId) => {
     const apiSettings = await db.settings.get('apiConfig');
     const apiConfig = apiSettings?.value || {};
 
-    const systemPrompt = await buildChatSystemPrompt(chatId, chat, character);
-
         const allMessages = (await db.messages
       .where('chatId')
       .equals(chatId)
@@ -3832,6 +3814,8 @@ export const rerollAiResponse = async (chatId, messageId) => {
     const historyMessages = targetIndex >= 0
       ? allMessages.slice(0, targetIndex)
       : allMessages;
+
+    const systemPrompt = await buildChatSystemPrompt(chatId, chat, character, { stickerMessages: historyMessages });
 
   const historyContext = buildHistoryContext(
   historyMessages

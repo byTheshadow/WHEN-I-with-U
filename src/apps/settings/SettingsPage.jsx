@@ -1,3 +1,4 @@
+import StickerCandidateSetting from './StickerCandidateSetting';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -1329,6 +1330,8 @@ setPreloaderQuoteConfig(cleanPreloaderQuoteConfig);
           <p className="text-[10px] opacity-60">调校你的空间与专属记忆</p>
         </div>
       </header>
+
+      <GlassCard><StickerCandidateSetting /></GlassCard>
 
       {/* 1. 主题与视觉设置 */}
       <GlassCard className="space-y-4 text-left">
