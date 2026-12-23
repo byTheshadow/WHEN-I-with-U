@@ -1,3 +1,4 @@
+import { optimizedStaticImageUrl } from '../../utils/optimizedStaticImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CHRISTMAS_ASSET_ROOT, findDecoration } from './christmasConstants';
 
@@ -58,7 +59,7 @@ function DragItem({ item, type, disabled, onPick, onDrop }) {
     onClick={() => onPick(payload)}
     aria-label={`拖动${item.label || item.name}`}
   >
-    <span className="workshop-drag-item__art"><img src={`${CHRISTMAS_ASSET_ROOT}/${item.assetPath}`} alt="" /></span>
+    <span className="workshop-drag-item__art"><img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/${item.assetPath}`)} decoding="async" loading="lazy" alt="" /></span>
     <span className="workshop-drag-item__copy"><strong>{item.label || item.name}</strong><small>{item.materialName || item.description || '拖到工作台'}</small></span>
   </button>;
 }
@@ -215,7 +216,7 @@ function HousePiece({ piece, index, selected, interactive, onSelect, onUpdate })
       onUpdate(index, { scale: clampScale(scale + (event.deltaY > 0 ? -0.08 : 0.08)) }, true);
     } : undefined}
   >
-    <img src={`${CHRISTMAS_ASSET_ROOT}/${item.assetPath}`} alt={item.name} draggable={false} />
+    <img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/${item.assetPath}`)} decoding="async" loading="lazy" alt={item.name} draggable={false} />
     {selected && interactive && <>
       <div className="workshop-piece__tools">
         <button type="button" aria-label={`缩小${item.name}`} onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); onUpdate(index, { scale: clampScale(scale - 0.12) }, true); }}>-</button>
@@ -230,7 +231,7 @@ function HousePiece({ piece, index, selected, interactive, onSelect, onUpdate })
 function HousePortrait({ placedPieces = [], interactive = false, onDrop, onMove }) {
   const [selected, setSelected] = useState(null);
   return <div className="workshop-house-frame">
-    <img className="workshop-house-stage__base" src={`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-base.png`} alt="姜饼小屋" />
+    <img className="workshop-house-stage__base" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-base.png`)} decoding="async" alt="姜饼小屋" />
     <div
       className="workshop-house-layer"
       data-drop-slot="house"
@@ -252,9 +253,9 @@ function HouseStage({ step, placedParts, placedPieces, assemblyParts, onDrop, on
   if (step === 'build') {
     return <div className={houseClass}>
       <div className="workshop-house-frame">
-        <img className="workshop-house-stage__base" src={`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-base.png`} alt="姜饼屋工作台" />
+        <img className="workshop-house-stage__base" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-base.png`)} decoding="async" alt="姜饼屋工作台" />
         {assemblyParts.map((part) => <DropSlot key={part.id} slot={part.slot} label={part.label} hint={part.materialName} active={hoverSlot === part.slot} onDrop={onDrop} onDragOver={setHoverSlot} className={`workshop-house-slot workshop-house-slot--${part.slot}`}>
-          {placedPartIds.has(part.id) ? <div className="workshop-house-part"><img className="workshop-house-part__image" src={`${CHRISTMAS_ASSET_ROOT}/${part.assetPath}`} alt={`${part.label}已就位`} /><span className="workshop-house-part__label"><b>{part.label}</b><small>已就位</small></span></div> : null}
+          {placedPartIds.has(part.id) ? <div className="workshop-house-part"><img className="workshop-house-part__image" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/${part.assetPath}`)} decoding="async" loading="lazy" alt={`${part.label}已就位`} /><span className="workshop-house-part__label"><b>{part.label}</b><small>已就位</small></span></div> : null}
         </DropSlot>)}
       </div>
       <div className="workshop-house-stage__status"><span>{builtCount} / {assemblyParts.length} 个构件已就位</span></div>

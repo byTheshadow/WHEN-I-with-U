@@ -1,3 +1,4 @@
+import { optimizedStaticImageUrl } from '../../../utils/optimizedStaticImage';
 // src/apps/messages/abebe/AbebeArtParts.jsx
 //
 // 角色的玩偶阿贝贝 —— 共享 SVG 插图与基础交互按钮组件（v2 纯净柔光升级版）：
@@ -62,7 +63,7 @@ import {
 import { FABRICS, getAbebePlushAsset } from './abebeConstants';
 
 export const AbebePlushAsset = ({ kind = 'hedgehog', fabric = 'coral', assetId = '', alt = '手作毛绒玩偶' }) => {
-  const src = assetId || getAbebePlushAsset(kind, fabric);
+  const src = optimizedStaticImageUrl(assetId || getAbebePlushAsset(kind, fabric));
   if (!src) return null;
   return <img className="abebe-plush-asset" src={src} alt={alt} loading="eager" decoding="async" />;
 };

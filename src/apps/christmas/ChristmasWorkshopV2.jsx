@@ -1,3 +1,4 @@
+import { optimizedStaticImageUrl } from '../../utils/optimizedStaticImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import ChristmasWorkshopCanvas, { DragItem, HousePortrait } from './ChristmasWorkshopCanvas';
@@ -264,7 +265,7 @@ export default function ChristmasWorkshopV2({ chat, character, event, onBack, on
           <p className="christmas-workshop__companion" aria-live="polite"><b>{companionName}</b><span>{aiBusy ? '正在想一句合适的话……' : companionLine}</span>{aiError && <button type="button" onClick={() => requestCompanionLine(aiPromptContext)} disabled={aiBusy}>重roll</button>}</p>
           <p className="christmas-workshop__note">{STEP_NOTES[activeStep]}</p>
           {memoryReview && <section className="christmas-workshop__memory-review" aria-label="圣诞记忆预览">
-            <div className="christmas-workshop__memory-window" aria-hidden="true"><span className="christmas-workshop__memory-snow christmas-workshop__memory-snow--far" /><span className="christmas-workshop__memory-snow christmas-workshop__memory-snow--near" /><img src={`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`} alt="" /></div>
+            <div className="christmas-workshop__memory-window" aria-hidden="true"><span className="christmas-workshop__memory-snow christmas-workshop__memory-snow--far" /><span className="christmas-workshop__memory-snow christmas-workshop__memory-snow--near" /><img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`)} decoding="async" alt="" /></div>
             <span className="christmas-workshop__memory-kicker">先看一眼这段记忆</span>
             <h3>这是准备写进你们共同记忆的内容</h3>
             <p>AI 先整理了一版，你可以直接修改。只有点击保存后，才会写入角色记忆。</p>
@@ -279,7 +280,7 @@ export default function ChristmasWorkshopV2({ chat, character, event, onBack, on
           </section>}
           {!memoryReview && <div className="christmas-workshop__workspace">
             {activeStep === 'cocoa'
-              ? <div className="christmas-workshop__studio christmas-workshop__studio--cocoa"><div className="christmas-workshop__cocoa"><HousePortrait placedPieces={placedPieces} /><div className="christmas-workshop__cocoa-panel"><p className="christmas-workshop__cocoa-intro">小屋已经挂好了。选一样小料，作为今晚的收尾。</p><div className="christmas-workshop__cocoa-grid">{COCOA_OPTIONS.map((option) => <button key={option.id} type="button" className={`christmas-workshop__cocoa-card${workshop.cocoaId === option.id ? ' is-selected' : ''}`} onClick={() => chooseCocoa(option.id)}><img src={`${CHRISTMAS_ASSET_ROOT}/${option.assetPath}`} alt="" /><span>{option.label}</span></button>)}</div></div></div></div>
+              ? <div className="christmas-workshop__studio christmas-workshop__studio--cocoa"><div className="christmas-workshop__cocoa"><HousePortrait placedPieces={placedPieces} /><div className="christmas-workshop__cocoa-panel"><p className="christmas-workshop__cocoa-intro">小屋已经挂好了。选一样小料，作为今晚的收尾。</p><div className="christmas-workshop__cocoa-grid">{COCOA_OPTIONS.map((option) => <button key={option.id} type="button" className={`christmas-workshop__cocoa-card${workshop.cocoaId === option.id ? ' is-selected' : ''}`} onClick={() => chooseCocoa(option.id)}><img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/${option.assetPath}`)} decoding="async" loading="lazy" alt="" /><span>{option.label}</span></button>)}</div></div></div></div>
               : <ChristmasWorkshopCanvas step={activeStep} placedIngredients={placedIngredients} placedParts={placedParts} placedPieces={placedPieces} assemblyParts={WORKSHOP_ASSEMBLY_PARTS} onDrop={place} onMove={movePiece} />}
             <aside className="christmas-workshop__tray">
               <div className="christmas-workshop__tray-head"><div><strong>{activeStep === 'mix' ? '原料托盘' : activeStep === 'build' ? '纸艺构件' : activeStep === 'decorate' ? '装饰抽屉' : '制作收尾'}</strong><small>{activeStep === 'mix' ? '拖进红碗，合成面团' : activeStep === 'build' ? '拖到小屋上对应的槽位' : activeStep === 'decorate' ? '拖到小屋上；也可以点击后用方向键微调' : '选择今晚的味道'}</small></div><span className="christmas-workshop__tray-count">{activeStep === 'mix' ? `${placedIngredients.length}/5` : activeStep === 'build' ? `${placedParts.length}/3` : activeStep === 'decorate' ? decorationCount : workshop.cocoaId ? '已选' : '—'}</span></div>

@@ -1,3 +1,4 @@
+import { optimizedStaticImageUrl } from '../../utils/optimizedStaticImage';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Gift, Maximize2, Minimize2, X } from 'lucide-react';
@@ -75,10 +76,10 @@ export default function ChristmasActivityEntry() {
       <span className="christmas-entry__scene" aria-hidden="true">
         <span className="christmas-entry__moon" />
         <span className="christmas-entry__snowbank" />
-        <img className="christmas-entry__tree christmas-entry__tree--back" src={`${CHRISTMAS_ASSET_ROOT}/04-decorations/little-tree.png`} alt="" />
-        <img className="christmas-entry__house" src={`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`} alt="" />
-        <img className="christmas-entry__tree christmas-entry__tree--front" src={`${CHRISTMAS_ASSET_ROOT}/04-decorations/little-tree.png`} alt="" />
-        <img className="christmas-entry__gift" src={`${CHRISTMAS_ASSET_ROOT}/06-event-ui/daily-gift.png`} alt="" />
+        <img className="christmas-entry__tree christmas-entry__tree--back" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/04-decorations/little-tree.png`)} decoding="async" alt="" />
+        <img className="christmas-entry__house" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`)} decoding="async" alt="" />
+        <img className="christmas-entry__tree christmas-entry__tree--front" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/04-decorations/little-tree.png`)} decoding="async" alt="" />
+        <img className="christmas-entry__gift" src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/06-event-ui/daily-gift.png`)} decoding="async" alt="" />
       </span>
     </button>
     {open && createPortal(
@@ -112,7 +113,7 @@ function ChatPicker({ options, busy, error, onSelect }) {
       <div className="christmas-picker__stamp" aria-hidden="true"><Gift size={22} /><span>10<br />扇小门</span></div>
     </div>
     <div className="christmas-picker__scene" aria-hidden="true">
-      <img src={`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`} alt="" />
+      <img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`)} decoding="async" alt="" />
       <span className="christmas-picker__scene-copy">先选一扇属于你们的<br />小小厨房门</span>
     </div>
     {busy ? <div className="christmas-empty-state">正在整理聊天窗口……</div> : options.length ? <div className="christmas-chat-list">{options.map(({ chat, character }) => <button key={`${chat.id}-${character.id}`} type="button" onClick={() => onSelect({ chat, character })}><span className="christmas-chat-list__avatar">{character.avatar ? <img src={character.avatar} alt="" /> : <Gift size={18} />}</span><span><strong>{character.name || '未命名角色'}</strong><small>{chat.title || '聊天窗口'}</small></span><ArrowRight size={16} /></button>)}</div> : <div className="christmas-empty-state">还没有可以参加活动的聊天窗口。</div>}
@@ -258,7 +259,7 @@ function ChristmasCalendar({ selected, event, busy, error, stageExpanded, onStag
                 const claimed = claimedByDay.get(gift.day);
                 return (
                   <div key={gift.day} className={`christmas-wk-spot${claimed ? ' is-on' : ''}`}>
-                    {claimed ? <img src={`${CHRISTMAS_ASSET_ROOT}/${claimed.decorationAssetPath || claimed.assetPath}`} alt={claimed.decorationName || claimed.name} /> : null}
+                    {claimed ? <img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/${claimed.decorationAssetPath || claimed.assetPath}`)} decoding="async" loading="lazy" alt={claimed.decorationName || claimed.name} /> : null}
                   </div>
                 );
               })}

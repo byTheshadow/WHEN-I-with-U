@@ -2504,8 +2504,8 @@ const handleCancelAiResponse = () => {
       style={{
         background: 'var(--bg-main)',
         color: 'var(--text-main)',
-        '--winter-day-bg': `url("${WINTER_ASSET_BASE}winter-day-snow-bg.png")`,
-        '--winter-night-bg': `url("${WINTER_ASSET_BASE}winter-night-snow-bg.png")`,
+        '--winter-day-bg': `url("${WINTER_ASSET_BASE}winter-day-snow-bg.webp")`,
+        '--winter-night-bg': `url("${WINTER_ASSET_BASE}winter-night-snow-bg.webp")`,
         '--winter-menu-icon': `url("${WINTER_ASSET_BASE}winter-menu.svg")`,
         '--winter-more-icon': `url("${WINTER_ASSET_BASE}winter-more.svg")`,
         '--winter-send-icon': `url("${WINTER_ASSET_BASE}winter-send.svg")`,
@@ -3036,7 +3036,7 @@ const handleCancelAiResponse = () => {
       <div className="winter-bottom-scene" aria-hidden="true">
         <img
           className="winter-house-fence"
-          src={`${WINTER_ASSET_BASE}winter-house-fence.png`}
+          src={`${WINTER_ASSET_BASE}winter-house-fence.webp`}
           alt=""
         />
       </div>

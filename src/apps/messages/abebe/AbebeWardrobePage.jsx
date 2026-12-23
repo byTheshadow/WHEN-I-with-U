@@ -1,3 +1,4 @@
+import { optimizedStaticImageUrl } from '../../../utils/optimizedStaticImage';
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Search, Sparkles } from 'lucide-react';
 import { ABEBE_APPEARANCE_OPTIONS } from './abebeAppearanceCatalog';
@@ -63,7 +64,7 @@ const AbebeWardrobePage = ({ characterName, doll, onBack, onSelect }) => {
               return (
                 <button key={item.id} type="button" className={`abebe-doll-card ${active ? 'is-selected' : ''}`} onClick={() => onSelect(item)} aria-pressed={active}>
                   <span className="abebe-doll-photo" style={{ '--doll-tone': item.tone }}>
-                    <img src={item.asset} alt={item.label} loading="lazy" decoding="async" />
+                    <img src={optimizedStaticImageUrl(item.asset)} alt={item.label} loading="lazy" decoding="async" />
                     {active && <span className="abebe-doll-selected"><Check size={14} /></span>}
                   </span>
                   <span className="abebe-doll-copy"><b>{item.label}</b><small>{item.note}</small></span>

@@ -1,3 +1,4 @@
+import { optimizedStaticImageUrl } from '../../../../utils/optimizedStaticImage';
 import React from 'react';
 import { CHRISTMAS_ASSET_ROOT } from '../../../christmas/christmasConstants';
 import './ChristmasWorkshopSummaryCard.css';
@@ -13,7 +14,7 @@ const ChristmasWorkshopSummaryCard = ({ message }) => {
         <div className="christmas-summary-window" aria-hidden="true">
           <div className="christmas-summary-snow christmas-summary-snow--far" />
           <div className="christmas-summary-snow christmas-summary-snow--near" />
-          <img src={`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`} alt="" />
+          <img src={optimizedStaticImageUrl(`${CHRISTMAS_ASSET_ROOT}/01-house/gingerbread-house-finished.png`)} decoding="async" alt="" />
         </div>
         <div className="christmas-summary-body">
           <div className="christmas-summary-en">MERRY CHRISTMAS</div>
