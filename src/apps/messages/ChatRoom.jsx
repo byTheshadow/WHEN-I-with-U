@@ -53,6 +53,7 @@ import {
 import Dexie, { liveQuery } from 'dexie';
 import db from '../../db';
 const VisitBanner = lazy(() => import('./visits/VisitBanner'));
+const DailyTracePage = lazy(() => import('./dailyTrace/DailyTracePage'));
 import { clearPhotoMessageMedia } from './chatMediaCleanupService';
 import {
   releasePhotoObjectUrl,
@@ -252,6 +253,26 @@ const getOlderMessagesBefore = (chatId, beforeTimestamp, limit) => (
     .toArray()
     .then((rows) => rows.reverse())
 );
+
+const getMessagesAroundTarget = async (chatId, messageId, limit = 100) => {
+  const target = await db.messages.get(messageId);
+  if (!target || String(target.chatId) !== String(chatId)
+    || target.mode === 'offline' || target.mode === 'bubble') return [];
+  const boundedLimit = Math.max(1, Math.trunc(Number(limit) || 1));
+  const beforeLimit = Math.floor((boundedLimit - 1) / 2);
+  const beforeRange = db.messages.where('[chatId+timestamp]')
+    .between([chatId, Dexie.minKey], [chatId, target.timestamp], true, false)
+    .reverse()
+    .filter(message => message.mode !== 'offline' && message.mode !== 'bubble')
+    .limit(beforeLimit).toArray();
+  const afterRange = db.messages.where('[chatId+timestamp]')
+    .between([chatId, target.timestamp], [chatId, Dexie.maxKey])
+    .filter(message => message.mode !== 'offline' && message.mode !== 'bubble')
+    .limit(boundedLimit - beforeLimit).toArray();
+  const [before, after] = await Promise.all([beforeRange, afterRange]);
+  const { selectMessageWindow } = await import('./dailyTrace/dailyTraceModel');
+  return selectMessageWindow(before, after, target, boundedLimit);
+};
 // 点单窗口只有用户点开时才加载，不占用聊天页的首屏体积
 const OrderRequestModal = lazy(() => import('./components/OrderRequestModal'));
 
@@ -390,12 +411,16 @@ const forceScrollMessageIdRef = useRef(null);
 // 记录"用户当前是否贴在底部"，只由滚动事件更新，不在消息刚渲染完时临时测量
 const isPinnedToBottomRef = useRef(true);
 const isLoadingMoreRef = useRef(false);
+const pendingTraceMessageIdRef = useRef(null);
+const pendingTraceVisitRef = useRef(false);
 
 // 打开表情包面板前，记录当时聊天是否已经贴在底部，
 // 用来在面板弹出后（尤其是手机上收起键盘的过程中）把滚动位置纠正回去
 const stickerPanelWasNearBottomRef = useRef(false);
 
  const [showParallelOrbit, setShowParallelOrbit] = useState(false);
+ const [showDailyTrace, setShowDailyTrace] = useState(false);
+ const [dailyTraceStoryId, setDailyTraceStoryId] = useState(null);
 const [showInnerWorld, setShowInnerWorld] = useState(false);
 const [showPlaceBooklet, setShowPlaceBooklet] = useState(false);
 const [pendingNamePlace, setPendingNamePlace] = useState(null);
@@ -1462,6 +1487,28 @@ void openChatAndMarkMessagesAsRead();
   if (!scrollArea) return;
 
   const lastMessage = messages[messages.length - 1];
+  const pendingTraceMessageId = pendingTraceMessageIdRef.current;
+  if (pendingTraceVisitRef.current) {
+    const visitNode = scrollArea.querySelector('[aria-label="角色来访记录"]');
+    if (visitNode) {
+      visitNode.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      pendingTraceVisitRef.current = false;
+      isPinnedToBottomRef.current = false;
+      hasScrolledToLatestRef.current = true;
+      return;
+    }
+  }
+  if (pendingTraceMessageId != null) {
+    const targetNode = Array.from(scrollArea.querySelectorAll('[data-message-id]'))
+      .find(node => String(node.dataset.messageId) === String(pendingTraceMessageId));
+    if (targetNode) {
+      targetNode.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      pendingTraceMessageIdRef.current = null;
+      isPinnedToBottomRef.current = false;
+      hasScrolledToLatestRef.current = true;
+      return;
+    }
+  }
   const isForcedBySend = Boolean(
     lastMessage && lastMessage.id === forceScrollMessageIdRef.current,
   );
@@ -1487,6 +1534,7 @@ void openChatAndMarkMessagesAsRead();
   isAiTyping,
   mcpTrace,
   showParallelOrbit,
+  showDailyTrace,
   showInnerWorld,
   showPlaceBooklet,
   showCompanionPage,
@@ -1526,6 +1574,7 @@ void openChatAndMarkMessagesAsRead();
   }, [
     Boolean(chat),
     showParallelOrbit,
+    showDailyTrace,
     showInnerWorld,
     showPlaceBooklet,
     showCompanionPage,
@@ -2297,11 +2346,50 @@ const handleCancelAiResponse = () => {
       <ParallelOrbit
         chatId={chatId}
         character={character}
+        readOnly={dailyTraceStoryId != null}
+        initialLogId={dailyTraceStoryId}
         onBack={() => {
           hasScrolledToLatestRef.current = false;
+          setDailyTraceStoryId(null);
           setShowParallelOrbit(false);
         }}
       />
+    );
+  }
+
+  if (showDailyTrace) {
+    return (
+      <Suspense fallback={null}>
+        <DailyTracePage
+          chat={chat}
+          character={character}
+          onBack={() => {
+            hasScrolledToLatestRef.current = false;
+            setShowDailyTrace(false);
+          }}
+          onOpenStory={(logId) => {
+            setDailyTraceStoryId(logId);
+            setShowDailyTrace(false);
+            setShowParallelOrbit(true);
+          }}
+          onOpenMessage={async (messageId) => {
+            try {
+              const nearbyMessages = await getMessagesAroundTarget(chatId, messageId);
+              if (!nearbyMessages.length) return false;
+              pendingTraceMessageIdRef.current = messageId;
+              setShowDailyTrace(false);
+              setMessages(nearbyMessages);
+              return true;
+            } catch {
+              return false;
+            }
+          }}
+          onOpenVisit={() => {
+            pendingTraceVisitRef.current = true;
+            setShowDailyTrace(false);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -2772,6 +2860,18 @@ const handleCancelAiResponse = () => {
                       >
                         <BookHeart className="h-4 w-4" />
                         <span>回忆录</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowTopMenu(false);
+                          setShowDailyTrace(true);
+                        }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
+                      >
+                        <NotebookPen className="h-4 w-4" />
+                        <span>TA 的日常足迹</span>
                       </button>
 
                       <button

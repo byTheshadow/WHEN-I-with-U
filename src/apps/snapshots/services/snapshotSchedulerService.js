@@ -216,10 +216,10 @@ class SnapshotScheduler {
         }
       }
 
-      // 3. 本地生活速报：独立冷却（6小时）+ 50%概率，不占用角色/NPC的发帖机会，
-      // 但同样受本轮预算限制。
+      // 3. 本地生活速报：独立冷却（6小时）+ 50%概率，跟角色共用主动发帖许可，
+      // 不占用角色/NPC的发帖机会，但同样受本轮预算限制。
       let hasNewsPosted = false;
-      if (postsThisRound < MAX_POSTS_PER_ROUND) {
+      if (characterAutoPostEnabled && postsThisRound < MAX_POSTS_PER_ROUND) {
         const lastNewsPost = await db.snapshots
           .where('chatId')
           .equals(this.activeChatId)
@@ -230,24 +230,27 @@ class SnapshotScheduler {
         if (newsOffCooldown && Math.random() < NEWS_TRIGGER_PROBABILITY) {
           try {
             const postData = await generateNewsPost(this.activeChatId);
-            await db.snapshots.add({
-              chatId: this.activeChatId,
-              authorType: 'news',
-              characterId: null,
-              npcId: null,
-              authorName: NEWS_ACCOUNT.name,
-              authorAvatar: NEWS_ACCOUNT.avatar,
-              mediaUrl: '',
-              imagePrompt: postData.imagePrompt,
-              content: postData.content,
-              location: postData.location,
-              likes: 0,
-              isLiked: false,
-              timestamp: now,
-              createdAt: now
-            });
-            postsThisRound += 1;
-            hasNewsPosted = true;
+            // 用户可能在生成期间关闭开关；落库前再确认一次。
+            if (await isCharacterAutoPostEnabled()) {
+              await db.snapshots.add({
+                chatId: this.activeChatId,
+                authorType: 'news',
+                characterId: null,
+                npcId: null,
+                authorName: NEWS_ACCOUNT.name,
+                authorAvatar: NEWS_ACCOUNT.avatar,
+                mediaUrl: '',
+                imagePrompt: postData.imagePrompt,
+                content: postData.content,
+                location: postData.location,
+                likes: 0,
+                isLiked: false,
+                timestamp: now,
+                createdAt: now
+              });
+              postsThisRound += 1;
+              hasNewsPosted = true;
+            }
           } catch (err) {
             console.error('[SnapshotScheduler] 新闻速报生成失败:', err);
           }

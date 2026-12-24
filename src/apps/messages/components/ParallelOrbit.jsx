@@ -3,7 +3,7 @@ import { BookOpen, ArrowLeft, RefreshCw, ChevronRight, Trash2 } from 'lucide-rea
 import db from '../../../db';
 import { checkAndTriggerParallelOrbit } from '../../../services/parallelOrbitService';
 
-export default function ParallelOrbit({ chatId, character, onBack }) {
+export default function ParallelOrbit({ chatId, character, onBack, readOnly = false, initialLogId = null }) {
   const [logs, setLogs] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -115,17 +115,37 @@ export default function ParallelOrbit({ chatId, character, onBack }) {
   };
 
 useEffect(() => {
-  loadLogs();
+  let active = true;
+  if (readOnly && initialLogId != null) {
+    db.parallelOrbits.get(initialLogId).then(row => {
+      if (!active) return;
+      if (!row || String(row.chatId) !== String(chatId) || String(row.characterId) !== String(character?.id)) {
+        setLogs([]);
+        setErrorMsg('原片段已删除或不属于当前聊天窗。');
+        return;
+      }
+      setLogs([row]);
+      setActiveIndex(0);
+      setShowDeleteConfirm(false);
+    }).catch(() => {
+      if (active) setErrorMsg('原片段暂时无法读取。');
+    });
+  } else {
+    loadLogs();
+  }
 
   // 页面打开时自检：
   // - 超过 10 小时未聊天：按真实时间段补写有限历史记录；
   // - 正常独处超过 10 分钟且冷却结束：生成一条此刻轨迹；
   // - 正在密集聊天或刚生成过：不重复生成。
-  handleGenerate({
-    forceGenerate: false,
-    source: 'page-open'
-  });
-}, [chatId]);
+  if (!readOnly) {
+    handleGenerate({
+      forceGenerate: false,
+      source: 'page-open'
+    });
+  }
+  return () => { active = false; };
+}, [chatId, readOnly, initialLogId, character?.id]);
 
 
   const renderRichText = (text) => {
@@ -346,7 +366,7 @@ useEffect(() => {
           PRIVATE ISSUE <strong>NO. {String(logs.length - activeIndex).padStart(3, '0')}</strong>
         </div>
 
-        <button
+        {!readOnly && <button
           type="button"
          onClick={() => handleGenerate({
   forceGenerate: true,
@@ -362,7 +382,7 @@ useEffect(() => {
           aria-label="生成新轨迹"
         >
           <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-        </button>
+        </button>}
       </header>
 
       <div className="flex-1 overflow-y-auto no-scrollbar">
@@ -607,7 +627,7 @@ useEffect(() => {
               </div>
 
               {/* 撕去此页面板，无原生弹窗，符合 Zine 排版调性 */}
-              <div
+              {!readOnly && <div
                 className="pt-6 border-t border-dashed flex flex-col items-end"
                 style={{ borderColor: 'var(--card-border)' }}
               >
@@ -654,7 +674,7 @@ useEffect(() => {
                     </div>
                   </div>
                 )}
-              </div>
+              </div>}
             </div>
           </div>
         ) : null}

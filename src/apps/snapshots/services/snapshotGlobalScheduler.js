@@ -222,8 +222,8 @@ const tryPostForNpc = async (chat, character, now, budget, npcAutoPostEnabled) =
   return posted;
 };
 
-// 本地生活速报（虚构媒体账号）：跟角色/NPC各自独立判定，每个chat自己的
-// 冷却（6小时）+ 50%概率，不占用角色/NPC的发帖机会。
+// 本地生活速报（虚构媒体账号）：跟角色共用主动发帖许可，
+// 仍单独判定每个chat的冷却（6小时）+ 50%概率，不占用角色/NPC的发帖机会。
 const isNewsOffCooldown = async (chat, now) => {
   const lastNewsPost = await db.snapshots
     .where('chatId')
@@ -234,8 +234,8 @@ const isNewsOffCooldown = async (chat, now) => {
   return !lastNewsPost || now - lastNewsPost.timestamp > NEWS_POST_COOLDOWN_MS;
 };
 
-const tryPostForNews = async (chat, now, budget) => {
-  if (budget.remaining <= 0) return null;
+const tryPostForNews = async (chat, now, budget, characterAutoPostEnabled) => {
+  if (!characterAutoPostEnabled || budget.remaining <= 0) return null;
 
   const offCooldown = await isNewsOffCooldown(chat, now);
   if (!offCooldown) return null;
@@ -243,6 +243,8 @@ const tryPostForNews = async (chat, now, budget) => {
 
   try {
     const postData = await generateNewsPost(chat.id);
+    // 用户可能在生成期间关闭开关；落库前再确认一次。
+    if (!(await isCharacterAutoPostEnabled())) return null;
     const record = {
       chatId: chat.id,
       authorType: 'news',
@@ -290,7 +292,7 @@ const processChat = async (
   // （只补这一次，见 snapshotNpcService.ensureAutoNpcPool 的注释）。
   await ensureAutoNpcPool(chat.id, character, chat);
 
-  // 角色 / NPC / 本地资讯速报 各自独立判定，互不占用彼此的发帖机会，
+  // 角色 / NPC / 本地资讯速报各自判定冷却；速报与角色共用主动发帖许可，
   // 但共同消耗同一份跨chat的全局预算（budget）。
   const charPost = await tryPostForCharacter(
     chat,
@@ -300,7 +302,7 @@ const processChat = async (
     characterAutoPostEnabled,
   );
   const npcPosts = await tryPostForNpc(chat, character, now, budget, npcAutoPostEnabled);
-  const newsPost = await tryPostForNews(chat, now, budget);
+  const newsPost = await tryPostForNews(chat, now, budget, characterAutoPostEnabled);
 
   return [charPost, ...npcPosts, newsPost].filter(Boolean);
 };

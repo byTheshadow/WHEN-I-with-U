@@ -1802,7 +1802,7 @@ setPreloaderQuoteConfig(cleanPreloaderQuoteConfig);
             <div>
               <p className="font-medium">角色本人主动发帖</p>
               <p className="mt-0.5 text-[10px] opacity-50">
-                关闭后，角色不会再自己往动态圈发帖；上面的 NPC 开关不受影响
+                关闭后，角色和本地生活速报不再自动发帖；上面的 NPC 开关不受影响
               </p>
             </div>
             <button

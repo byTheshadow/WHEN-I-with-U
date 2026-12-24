@@ -63,7 +63,7 @@ const MessageList = ({
         && dayKey !== toDayKey(prevMsg?.timestamp);
 
       return (
-        <React.Fragment key={msg.id}>
+        <div key={msg.id} data-message-id={msg.id}>
           {showDateDivider && <DateDivider timestamp={msg.timestamp} />}
 
           <MessageRow
@@ -93,7 +93,7 @@ const MessageList = ({
                   onToggleSelected={onToggleSelected}
           onEnterSelectionMode={onEnterSelectionMode}
           />
-        </React.Fragment>
+        </div>
       );
     })}
 
