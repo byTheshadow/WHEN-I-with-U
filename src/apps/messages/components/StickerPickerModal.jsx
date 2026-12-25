@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const KaomojiPanel = lazy(() => import('../kaomoji/KaomojiPanel'));
 import {
   Smile,
   Plus,
@@ -19,7 +20,8 @@ import {
   setStickerFavorite,
 } from '../../../services/stickerService';
 
-export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
+export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker, onInsertKaomoji }) => {
+  const kaomojiTabRef = useRef(null);
   const [stickers, setStickers] = useState([]);
 
   // 'list' | 'favorites' | 'add' | 'batch'
@@ -273,8 +275,9 @@ export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
     return (
       <button
         type="button"
+        ref={targetTab === 'kaomoji' ? kaomojiTabRef : undefined}
         onClick={() => changeTab(targetTab)}
-        className="px-2.5 py-1 rounded-full text-[11px] font-medium transition-all flex items-center gap-1"
+        className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-medium transition-all flex items-center gap-1"
         style={{
           backgroundColor: isActive
             ? 'var(--accent-color)'
@@ -293,6 +296,14 @@ export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
   if (!isOpen) {
     return null;
   }
+
+  if (tab === 'kaomoji') return <Suspense fallback={<div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>正在打开颜文字…</div>}>
+    <KaomojiPanel onBack={() => { setTab('list'); requestAnimationFrame(() => kaomojiTabRef.current?.focus()); }} onClose={onClose} onInsert={(value) => {
+      if (onInsertKaomoji?.(value) === false) return false;
+      onClose();
+      return true;
+    }} />
+  </Suspense>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
@@ -324,7 +335,7 @@ export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
               className="w-4 h-4"
               style={{ color: 'var(--accent-color)' }}
             />
-            <h3 className="font-bold text-xs">表情包库</h3>
+            <h3 className="font-bold text-xs">表情面板</h3>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -335,7 +346,7 @@ export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
                   setIsManaging((previous) => !previous);
                   setPendingDeleteId(null);
                 }}
-                className="px-2.5 py-1 rounded-full text-[11px] font-medium transition-all flex items-center gap-1"
+                className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-medium transition-all flex items-center gap-1"
                 style={{
                   backgroundColor: isManaging
                     ? 'var(--accent-color)'
@@ -365,7 +376,8 @@ export const StickerPickerModal = ({ isOpen, onClose, onSelectSticker }) => {
 
         {/* Tab 切换 */}
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-          {renderTabButton('list', '表情库', List)}
+          {renderTabButton('list', '表情包', List)}
+          {renderTabButton('kaomoji', '颜文字', Pencil)}
           {renderTabButton('favorites', '收藏', Star)}
           {renderTabButton('add', '添加', Plus)}
           {renderTabButton('batch', '批量导入', Upload)}

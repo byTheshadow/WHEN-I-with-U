@@ -363,6 +363,27 @@ export const ChatRoom = ({
   const mcpApprovalResolverRef = useRef(null);
   const scrollAreaRef = useRef(null);
   const inputRef = useRef(null);
+  const kaomojiSelectionRef = useRef(null);
+  const kaomojiCaretRef = useRef(null);
+  const composingInputRef = useRef(false);
+  const activeChatIdRef = useRef(chatId);
+  activeChatIdRef.current = chatId;
+  useLayoutEffect(() => {
+    kaomojiSelectionRef.current = null;
+    kaomojiCaretRef.current = null;
+    composingInputRef.current = false;
+    setShowStickerModal(false);
+  }, [chatId]);
+  useLayoutEffect(() => {
+    const pending = kaomojiCaretRef.current;
+    const input = inputRef.current;
+    if (!pending || !input || pending.chatId !== chatId) return;
+    kaomojiCaretRef.current = null;
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(pending.caret, pending.caret);
+  }, [inputText, chatId, showStickerModal]);
   const keywordWalkerRef = useRef(null);
   const hadHalloweenKeywordRef = useRef(false);
   const midnightEggRef = useRef(null);
@@ -3263,10 +3284,14 @@ const handleCancelAiResponse = () => {
                       distanceFromBottom <= AUTO_SCROLL_BOTTOM_THRESHOLD_PX;
                   }
 
-                  // 主动收起键盘，避免它和面板弹出的时机互相打架引发跳动
-                  inputRef.current?.blur();
-
-                  setShowStickerModal(true);
+                  const input = inputRef.current;
+                  kaomojiSelectionRef.current = { chatId, start: input?.selectionStart, end: input?.selectionEnd };
+                  input?.blur();
+                  const open = () => {
+                    if (activeChatIdRef.current === chatId && !composingInputRef.current) setShowStickerModal(true);
+                  };
+                  if (composingInputRef.current) requestAnimationFrame(open);
+                  else open();
                   return;
                 }
 
@@ -3456,7 +3481,10 @@ if (type === 'interaction_coupon') {
                   Math.min(event.target.scrollHeight, 160)
                 }px`;
               }}
+              onCompositionStart={() => { composingInputRef.current = true; }}
+              onCompositionEnd={() => { composingInputRef.current = false; }}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || composingInputRef.current || event.keyCode === 229) return;
                 if (event.key === 'Enter' && !event.shiftKey) {
                   event.preventDefault();
                   void handleSendMessage();
@@ -3660,6 +3688,15 @@ if (type === 'interaction_coupon') {
         isOpen={showStickerModal}
         onClose={() => setShowStickerModal(false)}
         onSelectSticker={handleSendSticker}
+        onInsertKaomoji={(value) => {
+          const selection = kaomojiSelectionRef.current;
+          if (!selection || selection.chatId !== chatId || activeChatIdRef.current !== chatId || composingInputRef.current) return false;
+          const start = Math.min(selection.start ?? inputText.length, inputText.length);
+          const end = Math.max(start, Math.min(selection.end ?? start, inputText.length));
+          kaomojiCaretRef.current = { chatId, caret: start + value.length };
+          setInputText(inputText.slice(0, start) + value + inputText.slice(end));
+          return true;
+        }}
       />
 
       
