@@ -19,25 +19,14 @@ import {
   RotateCw,
   BookOpen,
   ReceiptText,
-  Moon,
-  Compass,
   Plus,
   PawPrint,
-  Ticket,
 Phone,
   Video,
-  BookHeart,
   Forward,
   Trash2,
-  Package,
-  Stamp,
     Mic,
   Hand,
-    Shirt,
-  Music2,
-  Lock,
-  Scissors,
-  NotebookPen,
 } from 'lucide-react';
 
 import {
@@ -54,6 +43,7 @@ import Dexie, { liveQuery } from 'dexie';
 import db from '../../db';
 const VisitBanner = lazy(() => import('./visits/VisitBanner'));
 const DailyTracePage = lazy(() => import('./dailyTrace/DailyTracePage'));
+import PawMenu from './components/PawMenu';
 import { clearPhotoMessageMedia } from './chatMediaCleanupService';
 import {
   releasePhotoObjectUrl,
@@ -180,11 +170,9 @@ import OfflineChatRoom from '../offline/OfflineChatRoom';
 import OfflineInviteComposer from '../offline/OfflineInviteComposer';
 import { getPendingOfflineSession } from '../offline/offlineSessionService';
 
-import { MapPinned, Palette } from 'lucide-react';
 import PlaceBooklet from '../location/PlaceBooklet';
 import PendingPlaceBanner from './components/cards/PendingPlaceBanner';
 
-import CompanionHeartIcon from '../companion/CompanionHeartIcon';
 import { recordChatResponseForCompanion } from '../companion/companionService';
 import { recordTaskEventForChat } from '../companion/tasks/companionTaskService';
 import { recordStreakCheckin } from './streak/streakService';
@@ -425,6 +413,8 @@ const [showInnerWorld, setShowInnerWorld] = useState(false);
 const [showPlaceBooklet, setShowPlaceBooklet] = useState(false);
 const [pendingNamePlace, setPendingNamePlace] = useState(null);
 const [showTopMenu, setShowTopMenu] = useState(false);
+const pawMenuButtonRef = useRef(null);
+const closePawMenu = useCallback(() => setShowTopMenu(false), []);
 const [showCompanionPage, setShowCompanionPage] = useState(false);
   const [showMemoirPage, setShowMemoirPage] = useState(false);
   const [showCharacterDiy, setShowCharacterDiy] = useState(false);
@@ -2747,6 +2737,7 @@ const handleCancelAiResponse = () => {
 
                 <button
                   type="button"
+                  ref={pawMenuButtonRef}
                   onClick={() => setShowTopMenu((previous) => !previous)}
                   className="chat-top-toolbar-button flex items-center justify-center rounded-full p-2 opacity-85 transition-all hover:bg-neutral-100 hover:opacity-100 dark:hover:bg-neutral-800"
                   style={{
@@ -2755,6 +2746,8 @@ const handleCancelAiResponse = () => {
                   }}
                   title="更多入口"
                   aria-label="更多入口"
+                  aria-haspopup="dialog"
+                  aria-expanded={showTopMenu}
                 >
                   <PawPrint
                     className={`h-4 w-4 transition-transform duration-300 ${
@@ -2764,204 +2757,32 @@ const handleCancelAiResponse = () => {
                 </button>
 
                 {showTopMenu && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-30"
-                      onClick={() => setShowTopMenu(false)}
-                    />
-
-                    <div
-                      className="absolute left-0 top-full z-40 mt-1 w-36 overflow-hidden rounded-2xl py-1 shadow-xl"
-                      style={{
-                        background: 'var(--card-bg-gradient)',
-                        color: 'var(--text-main)',
-                        border: '1px solid var(--card-border)',
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowInnerWorld(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Moon className="h-4 w-4" />
-                        <span>内心主页</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowPlaceBooklet(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <MapPinned className="h-4 w-4" />
-                        <span>地点小册子</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowOfflineComposer(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Compass className="h-4 w-4" />
-                        <span>邀请线下见面</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowOfflineInviteArchive(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Ticket className="h-4 w-4" />
-                        <span>查看线下邀约</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowCompanionPage(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                                                                     <CompanionHeartIcon className="h-4 w-4" />
-                        <span>小伙伴</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowPixelCloset(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Shirt className="h-4 w-4" />
-                        <span>像素衣橱施工中</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowMemoirPage(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <BookHeart className="h-4 w-4" />
-                        <span>回忆录</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowDailyTrace(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <NotebookPen className="h-4 w-4" />
-                        <span>TA 的日常足迹</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowCharacterDiy(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Palette className="h-4 w-4" />
-                        <span>角色的DIY</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowParcelPage(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                                               <Package className="h-4 w-4" />
-                        <span>神秘快递</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowChallengeBoard(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                                                <Stamp className="h-4 w-4" />
-                        <span>异地任务挑战</span>
-                      </button>
-
-                      
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowCharacterArea(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Lock className="h-4 w-4" />
-                        <span>TA 的小秘密</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowHarp(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Music2 className="h-4 w-4" />
-                        <span>星光小竖琴</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowTopMenu(false);
-                          setShowAbebe(true);
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Scissors className="h-4 w-4" />
-                        <span>阿贝贝</span>
-                      </button>
-                      {((new Date().getFullYear() === 2026 && new Date().getMonth() === 11)
-                        || (new Date().getFullYear() === 2027 && new Date().getMonth() === 0)) && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowTopMenu(false);
-                            setShowYearEndSummary(true);
-                          }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs opacity-85 transition-opacity hover:opacity-100"
-                        >
-                          <NotebookPen className="h-4 w-4" />
-                          <span>年终总结</span>
-                        </button>
-                      )}
-                    </div>
-                  </>
+                  <PawMenu
+                    onClose={closePawMenu}
+                    showYearEndSummary={((new Date().getFullYear() === 2026 && new Date().getMonth() === 11)
+                      || (new Date().getFullYear() === 2027 && new Date().getMonth() === 0))}
+                    onSelect={entryId => {
+                      setShowTopMenu(false);
+                      const actions = {
+                        innerWorld: () => setShowInnerWorld(true),
+                        memoir: () => setShowMemoirPage(true),
+                        offlineComposer: () => setShowOfflineComposer(true),
+                        offlineArchive: () => setShowOfflineInviteArchive(true),
+                        companion: () => setShowCompanionPage(true),
+                        dailyTrace: () => setShowDailyTrace(true),
+                        placeBooklet: () => setShowPlaceBooklet(true),
+                        characterArea: () => setShowCharacterArea(true),
+                        challengeBoard: () => setShowChallengeBoard(true),
+                        yearEndSummary: () => setShowYearEndSummary(true),
+                        parcel: () => setShowParcelPage(true),
+                        characterDiy: () => setShowCharacterDiy(true),
+                        harp: () => setShowHarp(true),
+                        abebe: () => setShowAbebe(true),
+                        pixelCloset: () => setShowPixelCloset(true),
+                      };
+                      actions[entryId]?.();
+                    }}
+                  />
                 )}
               </>
             )}
