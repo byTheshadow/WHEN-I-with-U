@@ -5301,4 +5301,10 @@ db.version(130).stores({
   bouquetCollections: '++id, &[chatId+characterId], chatId, characterId',
 });
 
+// 共赏一轮月：每张纪念笺独立保存，偏好按聊天与角色隔离。
+db.version(131).stores({
+  moonViewingKeepsakes: 'id, chatId, characterId, createdAt, [chatId+characterId], [chatId+characterId+createdAt], [chatId+characterId+localDate]',
+  moonViewingPreferences: '[chatId+characterId]',
+});
+
 export default db;

@@ -33,6 +33,7 @@ const GROUPS = [
       { id: 'parcel', title: '神秘快递', desc: '查收不定期惊喜', Icon: Package },
       { id: 'characterDiy', title: '角色的DIY', desc: '一起动手制作', Icon: Palette },
       { id: 'harp', title: '星光小竖琴', desc: '拨动一段旋律', Icon: Music2 },
+      { id: 'moonViewing', title: '共赏一轮月', desc: '打开安静的月窗', Icon: Moon },
       { id: 'abebe', title: '阿贝贝', desc: '随身陪伴小物', Icon: Scissors },
       { id: 'pixelCloset', title: '像素衣橱施工中', desc: '看看装扮空间', Icon: Shirt },
     ],

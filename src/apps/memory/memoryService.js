@@ -1,5 +1,6 @@
 import db from '../../db';
 import { clearRiftChatData } from '../rift/riftService';
+import { deleteMoonViewingForChat } from '../moonViewing/moonViewingCleanup';
 
 import {
   MEMORY_CANDIDATE_PROPOSALS,
@@ -898,6 +899,8 @@ export const destroyChatWithMemories = async (chatId) => {
     db.pixelDollGifts,
     db.visitLogs,
     db.visitStates,
+    db.moonViewingKeepsakes,
+    db.moonViewingPreferences,
     async () => {
       await db.messages
         .where('chatId')
@@ -946,6 +949,7 @@ export const destroyChatWithMemories = async (chatId) => {
 
       await db.visitLogs.where('chatId').equals(chatId).delete();
       await db.visitStates.delete(chatId);
+      await deleteMoonViewingForChat(db, chatId);
       await db.chats.delete(chatId);
     }
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { deleteMoonViewingForChat } from '../../moonViewing/moonViewingCleanup';
 import {
   X,
   Upload,
@@ -781,9 +782,10 @@ const handleToggleLocation = async () => {
       .filter((message) => message.type === 'photo')
       .primaryKeys();
 
-    await db.transaction('rw', db.chats, db.messages, db.chatHtmlCards, db.visitLogs, db.visitStates, async () => {
+    await db.transaction('rw', db.chats, db.messages, db.chatHtmlCards, db.visitLogs, db.visitStates, db.moonViewingKeepsakes, db.moonViewingPreferences, async () => {
       await db.visitLogs.where('chatId').equals(chat.id).delete();
       await db.visitStates.delete(chat.id);
+      await deleteMoonViewingForChat(db, chat.id);
       await db.chats.delete(chat.id);
       await db.messages.where('chatId').equals(chat.id).delete();
       await db.chatHtmlCards.where('chatId').equals(chat.id).delete();

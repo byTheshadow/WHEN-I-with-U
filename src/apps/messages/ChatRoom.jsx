@@ -275,6 +275,7 @@ const CharacterDiyPage = lazy(() => import('./diy/CharacterDiyPage'));
 const ChallengeBoardPage = lazy(() => import('../challenges/ChallengeBoardPage'));
 const CharacterAreaPage = lazy(() => import('../characterArea/CharacterAreaPage'));
 const HarpPage = lazy(() => import('../harp/HarpPage'));
+const MoonViewingPage = lazy(() => import('../moonViewing/MoonViewingPage'));
 
 // 神秘快递页面，同样只有用户点开 🐾 更多入口里的入口、或者点了快递
 // 到达提示才加载
@@ -443,6 +444,7 @@ const [showCompanionPage, setShowCompanionPage] = useState(false);
   const [showChallengeBoard, setShowChallengeBoard] = useState(false);
     const [showCharacterArea, setShowCharacterArea] = useState(false);
   const [showHarp, setShowHarp] = useState(false);
+  const [showMoonViewing, setShowMoonViewing] = useState(false);
   const [showPixelCloset, setShowPixelCloset] = useState(false);
   const [showAbebe, setShowAbebe] = useState(false);
   const [showYearEndSummary, setShowYearEndSummary] = useState(false);
@@ -1555,6 +1557,7 @@ void openChatAndMarkMessagesAsRead();
        showChallengeBoard,
   showCharacterArea,
   showHarp,
+  showMoonViewing,
   showPixelCloset,
   showAbebe,
   showYearEndSummary,
@@ -1595,6 +1598,7 @@ void openChatAndMarkMessagesAsRead();
     showChallengeBoard,
     showCharacterArea,
     showHarp,
+    showMoonViewing,
     showPixelCloset,
     showAbebe,
     showYearEndSummary,
@@ -2548,6 +2552,23 @@ const handleCancelAiResponse = () => {
   );
 }
 
+  if (showMoonViewing) {
+    if (!chat || chat.id !== chatId || character?.id == null || chat.characterId !== character.id) {
+      return <button type="button" onClick={() => {
+        hasScrolledToLatestRef.current = false;
+        setShowMoonViewing(false);
+      }}>返回聊天</button>;
+    }
+    return (
+      <Suspense fallback={null}>
+        <MoonViewingPage key={JSON.stringify([chatId, character.id])} chatId={chatId} character={character} onBack={() => {
+          hasScrolledToLatestRef.current = false;
+          setShowMoonViewing(false);
+        }} />
+      </Suspense>
+    );
+  }
+
   if (showHarp) {
     return (
       <Suspense fallback={null}>
@@ -2798,6 +2819,7 @@ const handleCancelAiResponse = () => {
                         parcel: () => setShowParcelPage(true),
                         characterDiy: () => setShowCharacterDiy(true),
                         harp: () => setShowHarp(true),
+                        moonViewing: () => setShowMoonViewing(true),
                         abebe: () => setShowAbebe(true),
                         pixelCloset: () => setShowPixelCloset(true),
                       };
