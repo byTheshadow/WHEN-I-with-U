@@ -289,7 +289,9 @@ const SweetPlayKitchen = ({ run, paused, onGrade, onLockChange }) => {
           const nextStep = STEP_KEYS[customer.grades.length];
           return (
             <button key={customer.id} type="button" className="sp-ticket" onClick={() => startJob(customer)}>
-              <CustomerFigure designId={customer.designId} mood={getCustomerMood(customer)} height={52} />
+              <span className="sp-ticket-portrait">
+                <CustomerFigure designId={customer.designId} mood={getCustomerMood(customer)} height={52} />
+              </span>
               <div className="sp-ticket-info">
                 <b>{cooking?.name}</b>
                 <small>
@@ -297,7 +299,9 @@ const SweetPlayKitchen = ({ run, paused, onGrade, onLockChange }) => {
                 </small>
                 <PatienceBar customer={customer} />
               </div>
-              {cooking && <CakeArt recipeId={cooking.id} size={46} />}
+              {cooking && (
+                <span className="sp-ticket-cake"><CakeArt recipeId={cooking.id} size={46} /></span>
+              )}
             </button>
           );
         })
@@ -427,6 +431,9 @@ const SweetPlayKitchen = ({ run, paused, onGrade, onLockChange }) => {
           <button type="button" className="sp-link" disabled={!canLeave} onClick={() => setJobId(null)}>
             单子列表
           </button>
+          <span className="sp-job-portrait">
+            <CustomerFigure designId={job.designId} mood={getCustomerMood(job)} height={36} />
+          </span>
           <b>{recipe.name}</b>
           <PatienceBar customer={job} />
         </div>

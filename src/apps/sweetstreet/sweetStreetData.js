@@ -90,26 +90,30 @@ export const SWEET_INGREDIENT_IMAGES = {
 };
 
 // 装饰图标
+const sweetDecoAsset = (name) => `${import.meta.env?.BASE_URL || "/"}sweetstreet/decorations/${name}.png`;
+
 export const SWEET_DECO_IMAGES = {
-  strawberry: '',
-  sprinkles: '',
-  redBean: '',
-  mintLeaf: '',
-  lemonSlice: '',
-  honeyDrop: '',
-  chocoChip: '',
-  hazelnutCrumb: '',
-  blueberry: '',
-  powderedSugar: '',
+  strawberry: sweetDecoAsset('strawberry'),
+  sprinkles: sweetDecoAsset('sprinkles'),
+  redBean: sweetDecoAsset('redBean'),
+  mintLeaf: sweetDecoAsset('mintLeaf'),
+  lemonSlice: sweetDecoAsset('lemonSlice'),
+  honeyDrop: sweetDecoAsset('honeyDrop'),
+  chocoChip: sweetDecoAsset('chocoChip'),
+  hazelnutCrumb: sweetDecoAsset('hazelnutCrumb'),
+  blueberry: sweetDecoAsset('blueberry'),
+  powderedSugar: sweetDecoAsset('powderedSugar'),
 };
 
 // 顾客贴图：每位顾客三个表情，缺哪个就自动退回 normal，都没有就用内置小人
-export const SWEET_CUSTOMER_IMAGES = {
-  customer1: { normal: 'https://img.pagehost.cn/autoupload/amqnh/20261021/MSyG/1254X1254/gi2-e1792566489.png/webp', happy: '', sad: '' },
-  customer2: { normal: 'https://img.pagehost.cn/autoupload/amqnh/20261021/TPS2/1254X1254/gi2-e1792567118.png/webp', happy: '', sad: '' },
-  customer3: { normal: 'https://img.pagehost.cn/autoupload/amqnh/20261021/X3ak/1254X1254/gi2-e1792567480.png/webp', happy: '', sad: '' },
-  customer4: { normal: 'https://img.pagehost.cn/autoupload/amqnh/20261021/XDmE/1024X1024/gi2-e1792589423.png/webp', happy: '', sad: '' },
-};
+const sweetCustomerAsset = (id, mood) => `${import.meta.env?.BASE_URL || "/"}sweetstreet/customers/${id}-${mood}.png`;
+
+export const SWEET_CUSTOMER_IMAGES = Object.fromEntries(
+  ['customer1', 'customer2', 'customer3', 'customer4'].map((id) => [
+    id,
+    Object.fromEntries(['normal', 'happy', 'sad'].map((mood) => [mood, sweetCustomerAsset(id, mood)])),
+  ]),
+);
 
 export const SHOP_STAR_MIN = 1;
 export const SHOP_STAR_MAX = 5;

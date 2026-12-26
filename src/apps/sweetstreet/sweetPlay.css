@@ -755,3 +755,52 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-root * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Kitchen tickets and the active order */
+.sp-ticket-list {
+  padding: 12px;
+  border: 2px solid var(--sp-pink-line);
+  border-radius: 22px;
+  background: #fff6ed;
+  box-shadow: 0 4px 0 var(--sp-pink-line);
+}
+.sp-ticket-list .sp-kitchen-title { margin: 0 0 12px; }
+.sp-ticket {
+  background: linear-gradient(135deg, #fffdf7, #fff0f2);
+  border-color: #e9b4bd;
+  gap: 8px;
+}
+.sp-ticket-portrait, .sp-job-portrait, .sp-ticket-cake {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffe7e6;
+  border: 1px solid #efbfc0;
+}
+.sp-ticket-portrait { width: 58px; height: 58px; }
+.sp-ticket-cake { width: 50px; height: 50px; background: #fff4df; }
+.sp-job-head {
+  padding: 8px 10px;
+  border: 2px solid var(--sp-pink-line);
+  border-radius: 18px;
+  background: #fff6ed;
+  box-shadow: 0 3px 0 var(--sp-pink-line);
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.sp-job-head .sp-link {
+  flex: none;
+  padding: 5px 9px;
+  border: 1px solid var(--sp-pink-line);
+  border-radius: 14px;
+  background: #fff;
+  text-decoration: none;
+  font-size: 13px;
+}
+.sp-job-portrait { width: 38px; height: 38px; }
+.sp-job-head b { flex: 1; min-width: 0; white-space: normal; }
+.sp-job-head .sp-patience { flex: 1 1 100%; width: 100%; }
+.sp-steps li { background: #fff7ef; }

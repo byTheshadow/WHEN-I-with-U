@@ -6,7 +6,7 @@
  * 这样你什么时候补图都行，补一张换一张，别的代码不用动。
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   SWEET_RECIPES,
   SWEET_INGREDIENTS,
@@ -56,9 +56,11 @@ export const IngredientIcon = ({ id, size = 48 }) => {
 export const DecoIcon = ({ id, size = 40 }) => {
   const item = SWEET_DECORATIONS[id];
   const url = getDecoImage(id);
-  if (url) {
+  const [failedUrl, setFailedUrl] = useState('');
+  if (url && failedUrl !== url) {
     return (
-      <img className="sp-icon-img" src={url} alt={item?.name || ''} width={size} height={size} draggable={false} />
+      <img className="sp-icon-img" src={url} alt={item?.name || ''} width={size} height={size} draggable={false}
+        onError={() => setFailedUrl(url)} />
     );
   }
   return (
@@ -127,8 +129,10 @@ export const CakeArt = ({ recipeId, stage = 3, decoIds = [], size = 140 }) => {
 /** 顾客：mood 为 normal / happy / sad，没贴图用内置小人 */
 export const CustomerFigure = ({ designId, mood = 'normal', height = 110 }) => {
   const url = getCustomerImage(designId, mood);
-  if (url) {
-    return <img className="sp-cust-img" src={url} alt="" style={{ height }} draggable={false} />;
+  const [failedUrl, setFailedUrl] = useState('');
+  if (url && failedUrl !== url) {
+    return <img className="sp-cust-img" src={url} alt="" style={{ height }} draggable={false}
+      onError={() => setFailedUrl(url)} />;
   }
   const design = SWEET_CUSTOMERS.find((c) => c.id === designId) || SWEET_CUSTOMERS[0];
   const { skin, hair, shirt } = design.fallback;
