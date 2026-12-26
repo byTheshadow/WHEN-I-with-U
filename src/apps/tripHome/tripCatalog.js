@@ -1,3 +1,5 @@
+import { TRIP_EXPANSION_DESTINATIONS, TRIP_EXPANSION_ITEMS } from './tripExpansion.js';
+
 // src/apps/tripHome/tripCatalog.js
 //
 // 「旅行小屋」的静态目录：动物预设、物品、目的地、签到奖励，以及几个
@@ -121,6 +123,7 @@ export const TRIP_DESTINATIONS = [
     special: true, 
     sceneImageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/Y61K/1408X1056/gi2-e1792389872.png/webp' 
   },
+  ...TRIP_EXPANSION_DESTINATIONS,
 ];
 
 
@@ -136,9 +139,10 @@ export const TRIP_ITEMS = [
   { id: 'camera', cat: 'prop', name: '一次性相机', price: 35, desc: '多带回一张旅途照片', effectKey: 'extra_photo', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/1RHb/1518X1810/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D3155757863999616372%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
   { id: 'umbrella', cat: 'prop', name: '小雨伞', price: 25, desc: '雨天也能多写一段旅途小故事', effectKey: 'rain_story', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/aFlz/2028X1427/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D862788438501809633%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
   { id: 'guide', cat: 'prop', name: '旅行指南', price: 40, desc: '更容易遇到新朋友', effectKey: 'more_friends', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/iCYu/2045X1814/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D309013692404893704%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
-  { id: 'cookie', cat: 'gift', name: '手工饼干', price: 15, desc: '送给路上的朋友，关系升得更快', effectKey: 'friend_affinity', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/vveC/1971X1936/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D5917501419085854529%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
-  { id: 'sticker', cat: 'gift', name: '星星贴纸', price: 10, desc: '送给路上的朋友，关系升得更快', effectKey: 'friend_affinity', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/orVY/1790X2044/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D4852739444244690100%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
-  { id: 'honey', cat: 'gift', name: '蜂蜜罐', price: 20, desc: '送给路上的朋友，关系升得更快', effectKey: 'friend_affinity', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/VwQ8/1919X1836/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D6317146600821142457%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
+  { id: 'cookie', cat: 'gift', name: '手工饼干', price: 15, desc: '遇到新朋友时送出的小礼物', effectKey: 'friend_affinity', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/vveC/1971X1936/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D5917501419085854529%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
+  { id: 'sticker', cat: 'gift', name: '星星贴纸', price: 10, desc: '遇到新朋友时送出的小礼物', effectKey: 'friend_affinity', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/orVY/1790X2044/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D4852739444244690100%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
+  { id: 'honey', cat: 'gift', name: '蜂蜜罐', price: 20, desc: '遇到新朋友时送出的小礼物', effectKey: 'friend_affinity', imageUrl: 'https://img.pagehost.cn/autoupload/amqnh/20261019/VwQ8/1919X1836/_cgi-bin_mmwebwx-bin_webwxgetmsgimg__%26MsgID%3D6317146600821142457%26skey%3D%40crypt_5a237c93_6cb7ffc698d2e08600b05973be3db467%26mmweb_appid%3Dwx_webfilehelper.jpg/webp' },
+  ...TRIP_EXPANSION_ITEMS,
 ];
 
 
@@ -216,12 +220,34 @@ export const tripAsset = (path) => {
   return `${base}${String(path).replace(/^\//, '')}`;
 };
 
-// 目的地的风景图：目录里填了 sceneImageUrl 就用它；没填就按约定去
-// public/trip/scenes/{目的地 id}.jpg 找。文件不存在时界面自动退回占位色块。
-export const getTripSceneUrl = (destination) => {
-  if (!destination) return '';
-  return destination.sceneImageUrl || tripAsset(`trip/scenes/${destination.id}.jpg`);
+// 历史记录未保存场景键时始终使用原图。仅在出发时抽取场景键。
+const LEGACY_SCENE_VARIANTS = new Set(['park', 'riverside', 'snow-lake', 'lighthouse', 'chestnut-forest', 'rainy-konbini']);
+export const getTripSceneKeys = (destination) => {
+  if (!destination) return [];
+  if (LEGACY_SCENE_VARIANTS.has(destination.id)) return ['original', 'variant-2'];
+  return destination.sceneKeys || ['original'];
 };
+
+export const chooseTripSceneKey = (destination, rng = Math.random) => {
+  const keys = getTripSceneKeys(destination);
+  return keys[Math.min(keys.length - 1, Math.max(0, Math.floor(rng() * keys.length)))] || null;
+};
+
+export const getTripSceneUrl = (destination, sceneKey = null) => {
+  if (!destination) return '';
+  const validKey = getTripSceneKeys(destination).includes(sceneKey) ? sceneKey : null;
+  if (validKey === 'variant-2') return tripAsset(`trip/expansion/scenes/${destination.id}-2.webp`);
+  if (destination.sceneImageUrl) return destination.sceneImageUrl;
+  if (destination.sceneKeys?.includes('local-1')) return tripAsset(`trip/expansion/scenes/${destination.id}-1.webp`);
+  return tripAsset(`trip/scenes/${destination.id}.jpg`);
+};
+
+export const getTripJourneySceneUrl = (journey) =>
+  getTripSceneUrl(getTripDestination(journey?.destinationId), journey?.sceneKey);
+
+export const getTripItemImageUrl = (item) => item?.imageFile
+  ? tripAsset(`trip/expansion/items/${item.imageFile}.webp`)
+  : item?.imageUrl || '';
 
 // 用角色 id 稳定地挑一个默认动物（同一个角色每次都是同一只）。
 export const defaultAnimalIdFor = (characterId) => {

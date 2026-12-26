@@ -12,7 +12,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { getTripDestination, getTripSceneUrl } from './tripCatalog';
+import { getTripDestination, getTripJourneySceneUrl, getTripSceneUrl } from './tripCatalog';
 import { listClaimedJourneys } from './tripService';
 import { ensureJourneyPostcard } from './tripPostcardService';
 import { SafeImage, TripAvatar } from './TripParts';
@@ -120,12 +120,13 @@ const TripCollection = ({ residents }) => {
               {visibleJourneys.map((journey) => {
                 const resident = residentMap.get(journey.residentId);
                 const destination = getTripDestination(journey.destinationId);
-                const sceneUrl = destination ? getTripSceneUrl(destination) : '';
+                const sceneUrl = getTripJourneySceneUrl(journey);
                 return (
                   <button key={journey.id} type="button" className="trip-pc-thumb" onClick={() => setOpenId(journey.id)}>
                     <span className="trip-pc-thumb__img">
                       <SafeImage
                         src={sceneUrl}
+                        fallbackSrc={getTripSceneUrl(destination)}
                         className="trip-pc-thumb__img-el"
                         fallback={<span className="trip-pc-thumb__blank">{journey.destinationName}</span>}
                       />

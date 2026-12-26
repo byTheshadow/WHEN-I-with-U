@@ -459,7 +459,7 @@
 
 .trip-ico--img {
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   background: var(--trip-tool);
 }
 

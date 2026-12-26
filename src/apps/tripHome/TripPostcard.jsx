@@ -15,7 +15,7 @@
 
 import React, { useEffect, useState } from 'react';
 
-import { getTripDestination, getTripSceneUrl } from './tripCatalog';
+import { getTripDestination, getTripJourneySceneUrl, getTripSceneUrl } from './tripCatalog';
 import { SafeImage, TripAnimalFigure } from './TripParts';
 import { ensureJourneyPostcard } from './tripPostcardService';
 
@@ -30,11 +30,11 @@ const SceneBlank = ({ name }) => <div className="trip-pc-blank">{name}</div>;
 // 重新生成）就不显示"重新写一次"那一行。
 export const TripPostcardCard = ({ postcard, journey, resident, onRegenerate, regenerating }) => {
   const destination = getTripDestination(journey.destinationId);
-  const sceneUrl = destination ? getTripSceneUrl(destination) : '';
+  const sceneUrl = getTripJourneySceneUrl(journey);
   const name = resident ? resident.name : '旅客';
 
   const scene = (
-    <SafeImage src={sceneUrl} className="trip-pc-photo__img" fallback={<SceneBlank name={journey.destinationName} />} />
+    <SafeImage src={sceneUrl} fallbackSrc={getTripSceneUrl(destination)} className="trip-pc-photo__img" fallback={<SceneBlank name={journey.destinationName} />} />
   );
 
   return (

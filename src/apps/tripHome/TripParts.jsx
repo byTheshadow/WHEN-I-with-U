@@ -10,7 +10,7 @@
 
 import React, { useEffect, useState } from 'react';
 
-import { getTripAnimal } from './tripCatalog';
+import { getTripAnimal, getTripItemImageUrl } from './tripCatalog';
 
 export const CoinDot = () => <span className="trip-coin" aria-hidden="true" />;
 
@@ -102,14 +102,18 @@ const CATEGORY_PATHS = {
 };
 
 // 一个可以换成图片的图片元素：src 为空或加载失败时渲染 fallback。
-export const SafeImage = ({ src, alt = '', className, fallback }) => {
+export const SafeImage = ({ src, fallbackSrc, alt = '', className, fallback }) => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
   }, [src]);
 
-  if (!src || failed) return fallback;
+  if (!src || failed === 2) return fallback;
+  if (failed && fallbackSrc && fallbackSrc !== src) {
+    return <img src={fallbackSrc} alt={alt} className={className} onError={() => setFailed(2)} draggable={false} />;
+  }
+  if (failed) return fallback;
 
   return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} draggable={false} />;
 };
@@ -125,7 +129,7 @@ export const TripItemIcon = ({ item }) => {
     </span>
   );
 
-  return <SafeImage src={item?.imageUrl} className="trip-ico trip-ico--img" fallback={fallback} />;
+  return <SafeImage src={getTripItemImageUrl(item)} className="trip-ico trip-ico--img" fallback={fallback} />;
 };
 
 /* ---------- 动物剪影 ---------- */
