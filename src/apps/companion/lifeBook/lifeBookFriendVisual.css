@@ -1,0 +1,343 @@
+/* Smiley Sans v2.0.1, atelierAnchor, SIL OFL 1.1. See fonts/OFL-1.1.txt. */
+@font-face {
+  font-family: "LifeBook Smiley";
+  src: url("./fonts/SmileySans-Oblique.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Friendship keeps the companion palette, but uses passes, trails and tickets. */
+.lb-panel-friend {
+  background: #fff9f5;
+  box-shadow: 0 24px 54px #784d693b, 0 0 0 2px #ffc9d8;
+}
+
+.lb-panel-friend::before {
+  width: 9px;
+  background: repeating-linear-gradient(to bottom, #ff9db4 0 37px, #fff1b8 37px 74px, #b9ebdf 74px 111px);
+}
+
+.lb-panel-friend::after { display: none; }
+
+.lb-panel-friend .lb-header {
+  background: linear-gradient(115deg, #ffa8bb, #ff83a2 78%, #ef7798);
+}
+
+.lb-panel-friend .lb-header::after {
+  height: 8px;
+  border-top: 2px dashed #fff5cb;
+  background: #f6d56f;
+}
+
+.lb-panel-friend .lb-header button {
+  border-color: #fff3f6;
+  color: #dc6385;
+  box-shadow: 0 3px 0 #d86c89;
+}
+
+.lb-panel-friend .lb-header h2 {
+  font-family: "LifeBook Smiley", var(--cp-font-display, sans-serif);
+  font-size: 24px;
+  text-shadow: 0 2px 0 #d86c89;
+}
+
+.lb-panel-friend .lb-scroll {
+  gap: 16px;
+  padding-top: 23px;
+  background:
+    radial-gradient(circle at 10px 10px, #f5d9df 1.2px, transparent 1.8px) 0 0 / 25px 25px,
+    #fff9f5;
+}
+
+.lb-panel-friend .lb-section h3,
+.lb-panel-friend .lb-pair strong {
+  font-family: "LifeBook Smiley", var(--cp-font-display, sans-serif);
+  font-weight: 400;
+}
+
+.lb-panel-friend .lb-section h3 { font-size: 20px; }
+.lb-panel-friend .lb-section p,
+.lb-panel-friend .lb-line b { color: #24415a; overflow-wrap: anywhere; }
+.lb-panel-friend .lb-pair strong,
+.lb-panel-friend .lb-pair small,
+.lb-panel-friend .lb-gift p,
+.lb-panel-friend .lb-line p { overflow-wrap: anywhere; }
+
+.lb-panel-friend .lb-pair {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 3px 5px 8px;
+  padding: 22px 15px 17px;
+  border: 2px solid #ffbdce;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 12% 26%, #ffffff9c 0 27px, transparent 28px),
+    radial-gradient(circle at 87% 77%, #ffffffa6 0 34px, transparent 35px),
+    linear-gradient(125deg, #e0f4ff, #d9f4e6 58%, #fff0cc);
+  box-shadow: 0 6px 0 #ffdbe4, 0 10px 18px #c770902b;
+  transform: none;
+}
+
+.lb-panel-friend .lb-pair::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 42px;
+  height: 11px;
+  border: 2px solid #ffbdce;
+  border-radius: 99px;
+  background: #fff9f5;
+  transform: translateX(-50%);
+}
+
+.lb-panel-friend .lb-pair::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  bottom: 12px;
+  width: 43px;
+  height: 47px;
+  border-radius: 5px;
+  background: #ffb0c3;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+  transform: rotate(-12deg);
+  box-shadow: 0 4px 8px #b8618033;
+}
+
+.lb-panel-friend .lb-illust {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lb-panel-friend .lb-illust-flower {
+  left: 12px;
+  top: 10px;
+  width: 46px;
+  height: 46px;
+  transform: rotate(-13deg);
+}
+
+.lb-panel-friend .lb-illust-camera {
+  top: -5px;
+  right: 7px;
+  width: 48px;
+  height: 45px;
+  transform: rotate(9deg);
+}
+
+.lb-panel-friend .lb-illust-button {
+  top: 8px;
+  right: 22px;
+  width: 42px;
+  height: 40px;
+  transform: rotate(11deg);
+}
+
+.lb-panel-friend .lb-pair-kicker,
+.lb-panel-friend .lb-pair-avatars,
+.lb-panel-friend .lb-pair strong,
+.lb-panel-friend .lb-pair small {
+  position: relative;
+  z-index: 2;
+}
+
+.lb-pair-kicker {
+  padding: 3px 13px;
+  border-radius: 99px;
+  background: #fff;
+  color: #d75e81;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+.lb-pair-avatars { display: flex; align-items: center; gap: 15px; }
+.lb-panel-friend .lb-pair .lb-own-avatar,
+.lb-panel-friend .lb-pair .lb-friend-avatar {
+  width: 74px;
+  height: 74px;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2px #8bcdf5, 0 5px 9px #6a98b035;
+}
+
+.lb-panel-friend .lb-pair .lb-friend-avatar {
+  box-shadow: 0 0 0 2px #ffa0bb, 0 5px 9px #c7709035;
+}
+
+.lb-friend-avatar .cf-avatar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.lb-friend-avatar .cf-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lb-pair-heart {
+  width: 24px;
+  height: 24px;
+  color: #ff86a0;
+  filter: drop-shadow(0 3px 0 #fff);
+}
+
+.lb-panel-friend .lb-pair strong {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.lb-panel-friend .lb-pair small {
+  color: #5e819c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.lb-panel-friend .lb-memory {
+  margin: 0 4px;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.lb-panel-friend .lb-memory::before { display: none; }
+
+.lb-panel-friend .lb-memory h3 {
+  width: fit-content;
+  margin: 0 0 13px 0;
+  padding: 6px 18px 6px 8px;
+  border-radius: 99px;
+  background: #bdebdc;
+  color: #286d66;
+  box-shadow: 3px 3px 0 #e1f5e9;
+}
+
+.lb-panel-friend .lb-memory h3 svg {
+  color: #2a927a;
+  background: #fff;
+}
+
+.lb-panel-friend .lb-memory .lb-line {
+  margin: 0 3px 12px 24px;
+  padding: 12px 13px 11px;
+  border: 2px solid #b9e7dd;
+  border-radius: 8px 18px 18px 18px;
+  background: #effbf6;
+  box-shadow: 4px 4px 0 #d9f3eb;
+}
+
+.lb-panel-friend .lb-memory .lb-line::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: -31px;
+  width: 15px;
+  height: 15px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #ff9db4;
+  box-shadow: 0 0 0 2px #ffb8ca;
+}
+
+.lb-panel-friend .lb-memory .lb-line::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: -23px;
+  left: -24px;
+  width: 3px;
+  border-left: 3px dashed #aedfd2;
+}
+
+.lb-panel-friend .lb-memory .lb-line:last-of-type::after { display: none; }
+.lb-panel-friend .lb-memory .lb-muted { margin: 0 4px 2px; }
+.lb-panel-friend .lb-memory .lb-line small { color: #318b78; }
+
+.lb-panel-friend .lb-gift {
+  margin: 0 7px;
+  padding: 17px 24px;
+  border: 2px solid #eac35b;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(to right, #e5c66d 0 4px, transparent 4px 8px) left 0 bottom 16px / 100% 2px no-repeat,
+    #fff2ba;
+  box-shadow: 5px 5px 0 #f6e5a6;
+}
+
+.lb-panel-friend .lb-gift::before,
+.lb-panel-friend .lb-gift::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #eac35b;
+  border-radius: 50%;
+  background: #fff9f5;
+  transform: translateY(-50%);
+}
+
+.lb-panel-friend .lb-gift::before { left: -12px; }
+.lb-panel-friend .lb-gift::after { right: -12px; }
+.lb-panel-friend .lb-gift h3 { color: #956b12; }
+.lb-panel-friend .lb-gift h3 svg { color: #bd8d16; background: #fffaf0; }
+.lb-panel-friend .lb-gift p { padding-bottom: 9px; }
+
+.lb-panel-friend .lb-promise {
+  margin: 0 6px 4px;
+  border: 2px solid #ffc2d4;
+  border-radius: 22px;
+  background: #ffe8ef;
+  box-shadow: 5px 5px 0 #ffcfdd;
+}
+
+.lb-panel-friend .lb-promise::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  border: 3px dotted #ec8da8;
+  border-radius: 50%;
+  background: #fff4f7;
+}
+
+.lb-panel-friend .lb-promise h3 { color: #b84d70; }
+.lb-panel-friend .lb-promise h3 svg { color: #d86588; background: #fff; }
+
+.lb-panel-friend .lb-promise .lb-line {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 15px 15px 15px 4px;
+  background: #fff;
+  box-shadow: 2px 3px 0 #ffd7e3;
+}
+
+.lb-panel-friend .lb-promise .lb-line small { color: #c46b89; }
+
+@media (max-width: 340px) {
+  .lb-panel-friend .lb-pair { margin-right: 2px; margin-left: 2px; }
+  .lb-panel-friend .lb-illust-flower { left: 7px; top: 8px; width: 39px; height: 39px; }
+  .lb-panel-friend .lb-illust-camera { right: 0; width: 42px; }
+  .lb-panel-friend .lb-illust-button { right: 13px; width: 37px; }
+  .lb-panel-friend .lb-pair .lb-own-avatar,
+  .lb-panel-friend .lb-pair .lb-friend-avatar { width: 64px; height: 64px; }
+  .lb-panel-friend .lb-gift { padding-right: 18px; padding-left: 18px; }
+}

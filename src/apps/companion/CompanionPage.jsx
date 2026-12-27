@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const CompanionLifeBook = lazy(() => import('./lifeBook/CompanionLifeBook'));
 import {
   Activity,
   ArrowLeft,
@@ -294,6 +295,7 @@ const CompanionPage = ({ chatId, character, onBack }) => {
   // 好友广场 + 我的朋友
   const [showFriends, setShowFriends] = useState(false);
     const [showChat, setShowChat] = useState(false);
+    const [showLifeBook, setShowLifeBook] = useState(false);
     const [mealLetter, setMealLetter] = useState(null);
 
   // 每日任务：companion 对象每次更新（喂食/戳一戳/上学/……任何互动）
@@ -1459,6 +1461,10 @@ const CompanionPage = ({ chatId, character, onBack }) => {
               </span>
               日记
             </button>
+            <button type="button" onClick={() => setShowLifeBook(true)} className="cp-dock-btn" aria-label="生活簿">
+              <span className="cp-dock-ico" style={{ background: '#E1F0FE', color: '#3D9BEA' }}><BookOpen className="cp-ic" /></span>
+              生活簿
+            </button>
             <button
               type="button"
               onClick={() => setShowDailyQa(true)}
@@ -1587,6 +1593,7 @@ const CompanionPage = ({ chatId, character, onBack }) => {
         </div>
       </div>
 
+      {showLifeBook && <Suspense fallback={null}><CompanionLifeBook companion={companion} onClose={() => setShowLifeBook(false)} /></Suspense>}
       {showShop && (
         <CompanionShopModal
           hearts={companion.hearts}

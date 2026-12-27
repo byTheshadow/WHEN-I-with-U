@@ -74,48 +74,56 @@ const runFriendMealInner = async (companionId) => {
     return false;
   }
 
-  const friend = pickRandom(eligible);
-  const now = Date.now();
-
-  const friends = companion.friends || [];
-  const index = friends.findIndex((f) => f.id === friend.id);
-  if (index === -1) return false;
-
-  const nextFriends = [...friends];
-  nextFriends[index] = {
-    ...friend,
-    friendship: clamp100(friend.friendship + FRIEND_MEAL_FRIENDSHIP_GAIN),
-  };
-
-  const updated = {
-    ...companion,
-    satiety: clamp100((companion.satiety ?? 100) + FRIEND_MEAL_SATIETY_GAIN),
-    friends: nextFriends,
-    friendMealDaily: { dateStr, happened: true },
-    friendMealPendingLetter: {
-      id: now,
+  const candidate = pickRandom(eligible);
+  return db.transaction('rw', [db.companions, db.companionLogs, db.lifeBookEntries], async () => {
+    // Another tab may have changed the pet or already served today's meal.
+    const fresh = await db.companions.get(companionId);
+    const freshDay = todayDateStr();
+    if (!fresh?.custodyEnabled || (fresh.satiety ?? 100) >= FRIEND_MEAL_SATIETY_CEILING) return false;
+    if (fresh.friendMealDaily?.dateStr === freshDay && fresh.friendMealDaily?.happened) return false;
+    const friends = fresh.friends || [];
+    const index = friends.findIndex((item) => item.id === candidate.id);
+    if (index === -1 || friends[index].friendship < FRIEND_MEAL_THRESHOLD) return false;
+    const friend = friends[index];
+    const now = Date.now();
+    const line = pickRandom(MEAL_LINES);
+    const nextFriends = [...friends];
+    nextFriends[index] = {
+      ...friend,
+      friendship: clamp100(friend.friendship + FRIEND_MEAL_FRIENDSHIP_GAIN),
+    };
+    await db.companions.put({
+      ...fresh,
+      satiety: clamp100((fresh.satiety ?? 100) + FRIEND_MEAL_SATIETY_GAIN),
+      friends: nextFriends,
+      friendMealDaily: { dateStr: freshDay, happened: true },
+      friendMealPendingLetter: {
+        id: now,
+        timestamp: now,
+        friendId: friend.id,
+        friendName: friend.name,
+        friendAvatarId: friend.avatarId,
+        satietyGain: FRIEND_MEAL_SATIETY_GAIN,
+        friendshipGain: FRIEND_MEAL_FRIENDSHIP_GAIN,
+        line,
+      },
+      updatedAt: now,
+    });
+    await db.companionLogs.add({
+      companionId,
+      logType: 'friend_meal',
+      actionType: 'friend_meal',
+      content: `${friend.name}来蹭了顿饭，吃得饱饱的～`,
       timestamp: now,
-      friendId: friend.id,
-      friendName: friend.name,
-      friendAvatarId: friend.avatarId,
-      satietyGain: FRIEND_MEAL_SATIETY_GAIN,
-      friendshipGain: FRIEND_MEAL_FRIENDSHIP_GAIN,
-      line: pickRandom(MEAL_LINES),
-    },
-    updatedAt: now,
-  };
-
-  await db.companions.put(updated);
-
-  await db.companionLogs.add({
-    companionId,
-    logType: 'friend_meal',
-    actionType: 'friend_meal',
-    content: `${friend.name}来蹭了顿饭，吃得饱饱的～`,
-    timestamp: now,
+    });
+    await db.lifeBookEntries.add({
+      id: 'meal:' + companionId + ':' + freshDay,
+      companionId, friendId: friend.id, day: freshDay, kind: 'actual', source: 'meal',
+      title: '朋友来蹭饭', text: `${friend.name}来蹭饭 · ${line}`,
+      mealLetterId: now, createdAt: now,
+    });
+    return true;
   });
-
-  return true;
 };
 
 const runningIds = new Set();

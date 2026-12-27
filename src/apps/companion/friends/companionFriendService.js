@@ -414,11 +414,11 @@ export const isFriendSocialExhausted = (friend) => (
 );
 
 /*
- * 互动/送礼/串门落地的最后一步：扣额度、加友谊值（封顶 100）、覆盖
- * lastStory（已确认不存档，只留最新一条）。调用方已经自己处理完
- * "这次具体要做什么"（AI 短文/送礼扣背包），这里只管写数据。
+ * 互动/送礼/串门落地的最后一步：在同一事务中扣额度、加友谊值、
+ * 覆盖最新故事并保存从本版开始的历史。送礼的背包扣减也在事务中。
  */
-export const applyFriendSocialResult = async (companionId, friendId, { friendshipDelta, lastStory }) => {
+export const applyFriendSocialResult = async (companionId, friendId, { friendshipDelta, lastStory, kind = 'talk', giftItemId = null }) => db.transaction(
+  'rw', [db.companions, db.companionBackpack, db.lifeBookEntries], async () => {
   const companion = await db.companions.get(companionId);
   if (!companion) throw new Error('小伙伴不存在');
 
@@ -432,6 +432,13 @@ export const applyFriendSocialResult = async (companionId, friendId, { friendshi
     throw new Error('今天跟这位朋友的互动次数已经用完啦，明天再来吧。');
   }
 
+  if (giftItemId) {
+    const row = await db.companionBackpack.where({ companionId, itemId: giftItemId }).first();
+    if (!row || (row.quantity || 0) <= 0) throw new Error('背包里没有这个东西了。');
+    if (row.quantity <= 1) await db.companionBackpack.delete(row.id);
+    else await db.companionBackpack.update(row.id, { quantity: row.quantity - 1 });
+  }
+  const now = Date.now();
   const next = [...friends];
   next[index] = {
     ...friend,
@@ -440,9 +447,14 @@ export const applyFriendSocialResult = async (companionId, friendId, { friendshi
     lastStory,
   };
 
-  await db.companions.update(companionId, { friends: next, updatedAt: Date.now() });
+  await db.companions.update(companionId, { friends: next, updatedAt: now });
+  await db.lifeBookEntries.add({
+    id: `social:${companionId}:${friendId}:${now}:${Math.random().toString(36).slice(2)}`,
+    companionId, friendId, day: todayDateStr(), kind: 'actual', source: kind,
+    title: lastStory?.label || '朋友互动', text: lastStory?.text || '', createdAt: now,
+  });
   return next[index];
-};
+});
 
 /*
  * 互动（+3 友谊值）：调 AI 生成一段"小伙伴和朋友聊天/互动"的短文，
@@ -489,6 +501,7 @@ export const visitFriend = async (companionId, friendId) => {
   return applyFriendSocialResult(companionId, friendId, {
     friendshipDelta: FRIENDSHIP_DELTA.visit,
     lastStory: { text, label: '串门记' },
+    kind: 'visit',
   });
 };
 
@@ -503,17 +516,8 @@ export const giftToFriend = async (companionId, friendId, itemId) => {
   if (!friend) throw new Error('这位朋友不见了。');
   if (isFriendSocialExhausted(friend)) throw new Error('今天跟这位朋友的互动次数已经用完啦，明天再来吧。');
 
-  const row = await db.companionBackpack.where({ companionId, itemId }).first();
-  if (!row || (row.quantity || 0) <= 0) throw new Error('背包里没有这个东西了。');
-
   const item = findShopItem(itemId);
   if (!item) throw new Error('这件道具的数据不见了，没法送出。');
-
-  if ((row.quantity || 0) <= 1) {
-    await db.companionBackpack.delete(row.id);
-  } else {
-    await db.companionBackpack.update(row.id, { quantity: row.quantity - 1 });
-  }
 
   const pool = GIFT_REACTION_TEXTS[item.category] || GIFT_REACTION_TEXTS.default;
   const text = pickRandom(pool);
@@ -521,6 +525,7 @@ export const giftToFriend = async (companionId, friendId, itemId) => {
   return applyFriendSocialResult(companionId, friendId, {
     friendshipDelta: FRIENDSHIP_DELTA.gift,
     lastStory: { text, label: `送出了「${item.name}」` },
+    kind: 'gift', giftItemId: itemId,
   });
 };
 
