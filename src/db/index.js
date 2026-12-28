@@ -5307,6 +5307,10 @@ db.version(131).stores({
   moonViewingPreferences: '[chatId+characterId]',
 });
 
+db.version(132).stores({
+  wordIsleWorkspaces: 'scope, chatId, characterId, updatedAt',
+});
+
 // 生活簿。独立历史、模式与整项功能共用的每日 AI 额度。
 db.version(133).stores({
   lifeBookEntries: 'id, companionId, day, friendId, kind, createdAt, [companionId+createdAt], [companionId+day], [companionId+friendId]',

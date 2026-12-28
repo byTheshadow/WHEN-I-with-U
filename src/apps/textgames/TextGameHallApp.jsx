@@ -25,11 +25,13 @@ import MoonlightRadioGame from './moonlightRadio/MoonlightRadioGame';
 import FoodJudgeGame from './foodJudge/FoodJudgeGame';
 import './textGameHall.css';
 
+const WordIsleGame = lazy(() => import('./wordIsle/WordIsleGame'));
 const ForgottenDreamsGame = lazy(() => import('./forgottenDreams/ForgottenDreamsGame'));
 const HundredDaysGame = lazy(() => import('./hundredDays/HundredDaysGame'));
 const SecretBouquetGame = lazy(() => import('./secretBouquet/SecretBouquetGame'));
 
 const GAME_COMPONENTS = {
+  'word-isle': WordIsleGame,
   'forgotten-dreams': ForgottenDreamsGame,
   'hundred-days': HundredDaysGame,
   'secret-bouquet': SecretBouquetGame,

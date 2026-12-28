@@ -15,6 +15,7 @@ export const TEXT_GAME_STATUS = {
 };
 
 export const TEXT_GAME_CATALOG = [
+  { id: 'word-isle', title: '词屿', titleEn: 'Word Isle', desc: '拾取词片，写一首自己的诗，也可邀请搭档共作。', mode: '单人 · 共作', modeEmphasis: true, status: TEXT_GAME_STATUS.AVAILABLE },
   { id: 'forgotten-dreams', title: '失落的梦境博物馆', titleEn: 'The Museum of Forgotten Dreams', desc: '交换展品线索，修复三厅记忆，收藏共同的诗。', mode: '非对称合作', modeEmphasis: true, status: TEXT_GAME_STATUS.AVAILABLE },
   { id: 'hundred-days', title: '一百天的小镇', titleEn: 'A Hundred Days in Our Town', desc: '轮流共建一座小镇，留下属于两人的百日镇志。', mode: '双人合作', modeEmphasis: true, status: TEXT_GAME_STATUS.AVAILABLE },
   { id: 'secret-bouquet', title: '秘密花束', titleEn: 'Secret Bouquet', desc: '交换明暗花牌，读懂维多利亚花店里的秘密心意。', mode: '双人对战', modeEmphasis: true, status: TEXT_GAME_STATUS.AVAILABLE },
