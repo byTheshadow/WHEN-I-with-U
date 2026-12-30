@@ -1,0 +1,52 @@
+.six-seven-overlay {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+  overflow: hidden; background: radial-gradient(circle at 50% 45%, rgba(16,22,42,.54), rgba(7,10,22,.78));
+  backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px);
+  animation: six-seven-in .38s ease both; cursor: pointer;
+}
+@keyframes six-seven-in { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(9px); } }
+.six-seven-center { position: relative; transform: translateY(-16px); text-align: center; }
+.six-seven-digits { display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-weight: 800; font-size: clamp(64px,19vw,84px); line-height: 1.15; }
+.six-seven-prefix, .six-seven-six, .six-seven-seven {
+  color: #f4f7ff; text-shadow: 0 0 18px #ffffff88, 0 0 38px #7dd3fc77, 0 0 60px #c4b5fd55;
+}
+.six-seven-prefix, .six-seven-six { animation: six-seven-pop .52s cubic-bezier(.22,1.4,.36,1) var(--entry,225ms) both; }
+@keyframes six-seven-pop { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+.six-seven-last { position: relative; display: inline-block; width: .64em; height: 1.15em; }
+.six-seven-six, .six-seven-seven { position: absolute; inset: 0; display: grid; place-items: center; }
+.six-seven-seven { opacity: 0; transform: translateX(.68em) scale(.35); }
+.six-seven-phase-1 .six-seven-six { animation: six-seven-rock-six 1.5s ease-in-out both; }
+.six-seven-phase-1 .six-seven-seven { animation: six-seven-rock-seven 1.5s ease-in-out both; }
+@keyframes six-seven-rock-six {
+  0% { transform: translateY(0); } 16% { transform: translateY(-24px) rotate(-7deg); }
+  42% { transform: translateY(22px) rotate(6deg); } 68% { transform: translateY(-21px) rotate(-6deg); }
+  90% { transform: translateY(18px) rotate(5deg); } 100% { transform: translateY(10px) rotate(3deg); }
+}
+@keyframes six-seven-rock-seven {
+  0% { opacity: 0; transform: translateX(.68em) translateY(16px) scale(.4); }
+  16% { opacity: 1; transform: translateX(.68em) translateY(24px) rotate(7deg); }
+  42% { opacity: 1; transform: translateX(.68em) translateY(-24px) rotate(-6deg); }
+  68% { opacity: 1; transform: translateX(.68em) translateY(21px) rotate(6deg); }
+  90% { opacity: 1; transform: translateX(.68em) translateY(-20px) rotate(-5deg); }
+  100% { opacity: 1; transform: translateX(.68em) translateY(-10px); }
+}
+.six-seven-phase-2 .six-seven-six, .six-seven-phase-3 .six-seven-six { animation: six-seven-leave .34s ease-in both; }
+@keyframes six-seven-leave { from { opacity: 1; transform: translateY(10px) rotate(3deg); } to { opacity: 0; transform: translateY(42px) rotate(10deg) scale(.55); filter: blur(6px); } }
+.six-seven-phase-2 .six-seven-seven, .six-seven-phase-3 .six-seven-seven { animation: six-seven-arrive .42s cubic-bezier(.22,1,.36,1) both; }
+@keyframes six-seven-arrive { from { opacity: 1; transform: translateX(.68em) translateY(-10px); } 58% { transform: translateX(-.04em) scale(1.1); } to { opacity: 1; transform: translateX(0); } }
+.six-seven-tag { position: absolute; top: -30px; right: -12px; white-space: nowrap; font: 700 11px system-ui; letter-spacing: .14em; color: #e0f2fe; padding: 3px 9px; border: 1px solid #ffffff40; border-radius: 99px; background: #ffffff20; opacity: 0; }
+.six-seven-phase-1 .six-seven-tag { opacity: 1; }
+.six-seven-greeting { margin-top: 18px; font: 600 17px system-ui; letter-spacing: .2em; color: #f8fafc; text-shadow: 0 0 16px #ffffffaa, 0 0 32px #c4b5fd88; opacity: 0; transform: translateY(12px); transition: opacity .45s .36s, transform .55s .36s; }
+.six-seven-phase-2 .six-seven-greeting, .six-seven-phase-3 .six-seven-greeting { opacity: 1; transform: translateY(0); }
+.six-seven-sparks { position: absolute; inset: 0; pointer-events: none; }
+.six-seven-sparks i { position: absolute; width: var(--size); height: var(--size); border-radius: 50%; background: var(--spark); box-shadow: 0 0 6px var(--spark); animation: six-seven-spark .95s ease-out var(--delay) both; }
+@keyframes six-seven-spark { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx),var(--dy)) scale(.3); } }
+.six-seven-dismiss { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); color: #ffffff80; font: 12px system-ui; }
+.six-seven-phase-3 { animation: six-seven-out .57s ease both; }
+@keyframes six-seven-out { to { opacity: 0; backdrop-filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .six-seven-overlay *, .six-seven-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .six-seven-sparks { display: none; }
+  .six-seven-phase-1 .six-seven-six, .six-seven-phase-1 .six-seven-seven { opacity: 1; }
+  .six-seven-phase-2 .six-seven-seven, .six-seven-phase-3 .six-seven-seven { opacity: 1; transform: none; }
+}

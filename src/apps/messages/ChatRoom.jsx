@@ -41,6 +41,7 @@ import {
 
 import Dexie, { liveQuery } from 'dexie';
 import db from '../../db';
+const SixSevenOverlay = lazy(() => import('./interactions/sixseven/SixSevenOverlay'));
 const VisitBanner = lazy(() => import('./visits/VisitBanner'));
 const DailyTracePage = lazy(() => import('./dailyTrace/DailyTracePage'));
 import PawMenu from './components/PawMenu';
@@ -118,6 +119,7 @@ import { containsHalloweenKeyword } from './interactions/halloween/halloweenKeyw
 import KeywordWalkerLane from './interactions/halloween/KeywordWalkerLane';
 import { checkAndMarkMidnightEgg } from './interactions/halloween/midnightEgg';
 import MidnightEggOverlay from './interactions/halloween/MidnightEggOverlay';
+import { getSixSevenYear } from './interactions/sixseven/sixSevenSeason';
 import ChristmasInputEggOverlay from './interactions/christmas/ChristmasInputEggOverlay';
 import { isChristmasSeasonActive } from './interactions/christmas/christmasSeason';
 
@@ -307,6 +309,8 @@ export const ChatRoom = ({
   const [winterIsNight, setWinterIsNight] = useState(isWinterNightNow);
   const [character, setCharacter] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [sixSevenYear, setSixSevenYear] = useState(null);
+  const closeSixSeven = useCallback(() => setSixSevenYear(null), []);
   const [inputText, setInputText] = useState('');
   const [selectedType, setSelectedType] = useState('text');
   const [isAiTyping, setIsAiTyping] = useState(false);
@@ -1746,6 +1750,8 @@ useLayoutEffect(() => {
     // 早安/晚安彩蛋：改成发消息触发之后，这里是唯一的判断入口。
     // 只看纯文字消息，图片/转账这类卡片类型不参与问候判断。
       if (selectedType === 'text') {
+      const year = getSixSevenYear(newMsg.content);
+      if (year !== null) setSixSevenYear(year);
       triggerGreetingFromMessage(newMsg.content);
       triggerThanksFromMessage(newMsg.content);
       triggerSeasonalGiftFromMessage(newMsg.content);
@@ -3488,6 +3494,7 @@ if (type === 'interaction_coupon') {
           </div>
 
           <div className="christmas-input-field relative min-w-0 flex-1">
+            {sixSevenYear !== null && <Suspense fallback={null}><SixSevenOverlay year={sixSevenYear} onDone={closeSixSeven} /></Suspense>}
             {isChristmasSeasonActive() && (
               <ChristmasInputEggOverlay text={inputText} />
             )}
